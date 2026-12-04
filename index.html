@@ -1435,7 +1435,7 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
   seedFeaturedServers();renderServers();
   $("serverExport").onclick=()=>{const payload={format:"abyss-server-list",version:1,servers:readServers()};const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="abyss-servers.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast("Server list exported.");};
   $("serverImportBtn").onclick=()=>$("serverImportFile").click();
-  $("serverImportFile").onchange=async()=>{const file=$("serverImportFile").files?.[0];if(!file)return;if(file.size>512*1024){toast("Import file is too large.");return;}try{const data=JSON.parse(await file.text());if(data.format!=="abyss-server-list"||data.version!==1||!Array.isArray(data.servers))throw new Error("That is not a valid Abyss server backup.");const clean=data.servers.filter(x=>x&&typeof x.name==="string"&&typeof x.address==="string"&&typeof x.platform==="string"&&!/[\\s<>]/.test(x.address)).slice(0,100);if(!clean.length)throw new Error("No valid server entries found.");const merged=[...clean,...readServers()].filter((x,i,arr)=>arr.findIndex(y=>y.address.toLowerCase()===x.address.toLowerCase())===i).slice(0,100);saveServers(merged);renderServers();toast("Imported "+clean.length+" server entries.");}catch(err){toast(err.message);}finally{$("serverImportFile").value="";}};
+  $("serverImportFile").onchange=async()=>{const file=$("serverImportFile").files?.[0];if(!file)return;if(file.size>512*1024){toast("Import file is too large.");return;}try{const data=JSON.parse(await file.text());if(data.format!=="abyss-server-list"||data.version!==1||!Array.isArray(data.servers))throw new Error("That is not a valid Abyss server backup.");const clean=data.servers.filter(x=>x&&typeof x.name==="string"&&typeof x.address==="string"&&typeof x.platform==="string"&&!/[\s<>]/.test(x.address)).slice(0,100);if(!clean.length)throw new Error("No valid server entries found.");const merged=[...clean,...readServers()].filter((x,i,arr)=>arr.findIndex(y=>y.address.toLowerCase()===x.address.toLowerCase())===i).slice(0,100);saveServers(merged);renderServers();toast("Imported "+clean.length+" server entries.");}catch(err){toast(err.message);}finally{$("serverImportFile").value="";}};
 
   /* ---------- Modrinth ZIP-only search + project details ---------- */
   const MODRINTH_API="https://api.modrinth.com/v2";
@@ -1639,13 +1639,14 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
   $("communityServerForm").onsubmit=async e=>{
     e.preventDefault();if(!sb)return toast("Connect Abyss to Supabase first.");if(!sbUser)return toast("Sign in to Abyss Social before sharing a server.");
     const name=$("communityServerName").value.trim(),address=$("communityServerAddress").value.trim(),platform=$("communityServerPlatform").value,description=$("communityServerDescription").value.trim();
-    if(!name||!address||/[\\s<>]/.test(address))return toast("Enter a valid server name and address without spaces.");
+    if(!name||!address||/[\s<>]/.test(address))return toast("Enter a valid server name and address without spaces.");
     if(address.length>255||name.length>48||description.length>120)return toast("One of the fields is too long.");
     const {error}=await sb.from("community_servers").insert({owner_id:sbUser.id,name,address,platform,description:description||null});
     if(error){toast(error.message);return;}e.target.reset();toast("Server shared with all Abyss players!");await loadCommunityServers();
   };
   async function onSocialSession(session) {
     sbUser=session.user;
+    await loadCommunityServers();
     $("socialSetup").hidden=true; $("socialApp").hidden=false;
     const {data:profile}=await sb.from("profiles").select("username").eq("id",sbUser.id).maybeSingle();
     $("socialIdentity").textContent=profile?.username ? "@"+profile.username : "Abyss account";
@@ -1699,7 +1700,7 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
   $("chatForm").onsubmit=async e=>{e.preventDefault();const body=$("chatInput").value.trim();if(!body||!activeChat)return;const {error}=await sb.from("messages").insert({conversation_id:activeChat,sender_id:sbUser.id,body});if(error)toast(error.message);else{$("chatInput").value="";await loadMessages();}};
   $("sbConnect").onclick=async()=>{const url=$("sbUrl").value.trim(),key=$("sbKey").value.trim();try{localStorage.setItem(SB_CONFIG_KEY,JSON.stringify({url,key}));await connectSupabase(url,key);}catch(err){sbStatus("Connection failed: "+err.message);}};
   $("sbForget").onclick=()=>{localStorage.removeItem(SB_CONFIG_KEY);sb=null;sbUser=null;$("socialApp").hidden=true;renderAuthControls();sbStatus("Disconnected. Configuration cleared from this browser.");};
-  $("sbSignOut").onclick=async()=>{if(sb)await sb.auth.signOut();sbUser=null;clearInterval(presenceTimer);$("socialApp").hidden=true;$("socialSetup").hidden=false;sbStatus("Signed out.");renderAuthControls();};
+  $("sbSignOut").onclick=async()=>{if(sb)await sb.auth.signOut();sbUser=null;clearInterval(presenceTimer);$("socialApp").hidden=true;$("socialSetup").hidden=false;sbStatus("Signed out.");renderAuthControls();await loadCommunityServers();};
   async function initSocial(){
     try{const saved=JSON.parse(localStorage.getItem(SB_CONFIG_KEY)||"null");if(saved){$("sbUrl").value=saved.url;$("sbKey").value=saved.key;await connectSupabase(saved.url,saved.key);}}
     catch(err){sbStatus("Could not reconnect: "+err.message);renderAuthControls();}
