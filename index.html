@@ -1091,7 +1091,7 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
     root.style.setProperty("--line",preset.line);
     root.style.setProperty("--red-hi",accent);
     root.style.setProperty("--glow",String(settings.glow/100));
-    const vignette=$(".vignette");
+    const vignette=document.querySelector(".vignette");
     if(vignette){vignette.style.backgroundImage=settings.themeBackground?'linear-gradient(rgba(4,4,8,.72),rgba(4,4,8,.82)),url("'+settings.themeBackground+'")':'radial-gradient(ellipse at 50% 0%,rgba(229,25,45,calc(var(--glow)*.22)),transparent 55%),radial-gradient(ellipse at 50% 120%,rgba(110,11,23,calc(var(--glow)*.5)),transparent 60%),radial-gradient(ellipse at center,transparent 40%,rgba(0,0,0,.65))';vignette.style.backgroundSize=settings.themeBackground?'cover':'auto';vignette.style.backgroundPosition='center';}
     const preview=$("themePreview");if(preview)preview.style.background="linear-gradient(110deg,"+accent+","+accent+")";
     if(ui.theme)ui.theme.value=settings.theme||"abyss";
