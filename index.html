@@ -570,7 +570,7 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
   <!-- SERVER BROWSER -->
   <section class="page" data-page="servers" hidden>
     <h2 class="page-title">Server Browser</h2>
-    <p class="muted">Save your favourite Java or Eaglercraft servers on this device. Abyss stores your list locally; it does not claim to ping or verify servers.</p>
+    <p class="muted">Browse featured servers, discover servers shared by other Abyss players, or keep your own bookmarks. Community listings are not live-verified by Abyss.</p>
     <div class="panel">
       <h3 style="margin:0 0 12px;font:600 1.2rem var(--display)">Add a server</h3>
       <form id="serverForm" class="server-form">
@@ -582,8 +582,14 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
       <p class="muted" style="margin:12px 0 0">Java servers generally need a Java client. Eaglercraft servers need a compatible Eagler client and may use a WebSocket address. A saved entry is a bookmark, not a connection test.</p>
     </div>
     <div class="panel" style="margin-top:16px">
+      <div class="server-list-head"><h3 style="margin:0;font:600 1.2rem var(--display)">Abyss Community Servers</h3><span id="communityServerCount" class="gx-catalog-count">Connect to load</span></div>
+      <p class="muted">Servers submitted by Abyss players appear here for everyone using the same Abyss backend. Sign in through Abyss Social to submit one.</p>
+      <form id="communityServerForm" class="server-form" style="margin-top:12px"><label>Server name<input id="communityServerName" maxlength="48" required placeholder="My Minecraft server"></label><label>Server address<input id="communityServerAddress" maxlength="255" required placeholder="wss://... or play.example.net"></label><label>Platform<select id="communityServerPlatform"><option value="Eaglercraft">Eaglercraft</option><option value="Java Edition">Java Edition</option><option value="Both / unsure">Both / unsure</option></select></label><label>Short description (optional)<input id="communityServerDescription" maxlength="120" placeholder="Survival, minigames, SMP…"></label><button class="btn" type="submit">＋ Share with everyone</button></form>
+      <div id="communityServerList" class="social-list" style="margin-top:14px"><p class="muted">Connect Abyss to Supabase to load community servers.</p></div>
+    </div>
+    <div class="panel" style="margin-top:16px">
       <div class="server-list-head"><h3 style="margin:0;font:600 1.2rem var(--display)">Saved servers</h3><span id="serverCount" class="gx-catalog-count">0 servers</span></div>
-      <div class="btn-row" style="justify-content:flex-start;margin-top:12px"><button class="btn ghost small" id="serverExport" type="button">Export server list</button><button class="btn ghost small" id="serverImportBtn" type="button">Import server list</button><input id="serverImportFile" type="file" accept=".json,application/json" hidden></div><div id="serverList" class="social-list" style="margin-top:14px"><p class="muted">No servers saved yet. Add one above.</p></div>
+      <div class="btn-row" style="justify-content:flex-start;margin-top:12px"><button class="btn ghost small" id="serverExport" type="button">Export server list</button><button class="btn ghost small" id="serverImportBtn" type="button">Import server list</button><input id="serverImportFile" type="file" accept=".json,application/json" hidden></div><div class="btn-row" style="justify-content:flex-start;margin-top:12px"><button class="btn ghost small" id="serverExport" type="button">Export server list</button><button class="btn ghost small" id="serverImportBtn" type="button">Import server list</button><input id="serverImportFile" type="file" accept=".json,application/json" hidden></div><div id="serverList" class="social-list" style="margin-top:14px"><p class="muted">No servers saved yet. Add one above.</p></div>
     </div>
   </section>
 
@@ -1388,6 +1394,18 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
 
   /* ---------- Local server browser ---------- */
   const SERVER_KEY = "abyss.servers.v1";
+  const FEATURED_SERVERS=[
+    {name:"ArchMC",address:"wss://arch.mc",platform:"Eaglercraft"},
+    {name:"TuffNET",address:"wss://tuff.ws",platform:"Eaglercraft"},
+    {name:"WebMC",address:"wss://play.webmc.fun",platform:"Eaglercraft"},
+    {name:"Pixel Craft",address:"wss://pcsmp.net",platform:"Eaglercraft"},
+    {name:"Heart SMP",address:"wss://play.heartsmp.net",platform:"Eaglercraft"},
+    {name:"Hypixel",address:"mc.hypixel.net",platform:"Java Edition"},
+    {name:"CubeCraft",address:"play.cubecraft.net",platform:"Java Edition"},
+    {name:"Wynncraft",address:"play.wynncraft.com",platform:"Java Edition"},
+    {name:"2b2t",address:"2b2t.org",platform:"Java Edition"},
+    {name:"PikaNetwork",address:"play.pika-network.net",platform:"Java Edition"}
+  ];
   function readServers(){try{const v=JSON.parse(localStorage.getItem(SERVER_KEY)||"[]");return Array.isArray(v)?v:[];}catch(_){return[];}}
   function saveServers(rows){try{localStorage.setItem(SERVER_KEY,JSON.stringify(rows));}catch(_){toast("Could not save servers in this browser.");}}
   function renderServers(){
@@ -1413,7 +1431,8 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
     const rows=readServers();rows.unshift({name,address,platform,addedAt:Date.now()});saveServers(rows.slice(0,100));
     e.target.reset();renderServers();toast("Server saved on this device.");
   });
-  renderServers();
+  function seedFeaturedServers(){const rows=readServers(),known=new Set(rows.map(x=>(x.address||"").toLowerCase()));let added=0;for(const item of FEATURED_SERVERS){if(!known.has(item.address.toLowerCase())){rows.push({...item,featured:true,addedAt:Date.now()});known.add(item.address.toLowerCase());added++;}}if(added)saveServers(rows.slice(0,100));}
+  seedFeaturedServers();renderServers();
   $("serverExport").onclick=()=>{const payload={format:"abyss-server-list",version:1,servers:readServers()};const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="abyss-servers.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast("Server list exported.");};
   $("serverImportBtn").onclick=()=>$("serverImportFile").click();
   $("serverImportFile").onchange=async()=>{const file=$("serverImportFile").files?.[0];if(!file)return;if(file.size>512*1024){toast("Import file is too large.");return;}try{const data=JSON.parse(await file.text());if(data.format!=="abyss-server-list"||data.version!==1||!Array.isArray(data.servers))throw new Error("That is not a valid Abyss server backup.");const clean=data.servers.filter(x=>x&&typeof x.name==="string"&&typeof x.address==="string"&&typeof x.platform==="string"&&!/[\\s<>]/.test(x.address)).slice(0,100);if(!clean.length)throw new Error("No valid server entries found.");const merged=[...clean,...readServers()].filter((x,i,arr)=>arr.findIndex(y=>y.address.toLowerCase()===x.address.toLowerCase())===i).slice(0,100);saveServers(merged);renderServers();toast("Imported "+clean.length+" server entries.");}catch(err){toast(err.message);}finally{$("serverImportFile").value="";}};
@@ -1575,8 +1594,9 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
     const { createClient } = await import("https://esm.sh/@supabase/supabase-js@2");
     sb = createClient(url.replace(/\/$/, ""), key, { auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true} });
     const {data,error}=await sb.auth.getSession(); if(error) throw error;
+    await loadCommunityServers();
     if(data.session) await onSocialSession(data.session);
-    else { $("socialSetup").hidden=false; $("socialApp").hidden=true; sbStatus("Connected. Sign in or create an account to use friends and chat."); renderAuthControls(); }
+    else { $("socialSetup").hidden=false; $("socialApp").hidden=true; sbStatus("Connected. Community servers are available; sign in to submit one or use friends and chat."); renderAuthControls(); }
     return true;
   }
   function renderAuthControls() {
@@ -1595,6 +1615,35 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
     }catch(err){sbStatus(err.message);}};
     $("authReset").onclick=async()=>{try{const email=$("authEmail").value.trim();if(!email)throw new Error("Enter your email address first.");const {error}=await sb.auth.resetPasswordForEmail(email);if(error)throw error;sbStatus("If password recovery is enabled, a reset email has been sent.");}catch(err){sbStatus(err.message);}};
   }
+  let communityChannel=null;
+  function renderCommunityServers(rows){
+    const host=$("communityServerList");if(!host)return;host.replaceChildren();
+    $("communityServerCount").textContent=rows.length+" shared server"+(rows.length===1?"":"s");
+    if(!rows.length){host.textContent="No community servers shared yet. Be the first to add one!";return;}
+    rows.forEach(item=>{
+      const row=document.createElement("div");row.className="server-entry";
+      const info=document.createElement("div"),name=document.createElement("strong"),meta=document.createElement("small");
+      name.textContent=item.name;meta.textContent=item.address+" · "+item.platform+(item.description?" · "+item.description:"");info.append(name,meta);
+      const actions=document.createElement("div");actions.className="server-actions";
+      const copy=document.createElement("button");copy.className="btn ghost small";copy.textContent="Copy address";copy.onclick=async()=>{try{await navigator.clipboard.writeText(item.address);toast("Server address copied.");}catch(_){toast("Clipboard access was blocked.");}};actions.append(copy);
+      if(sbUser&&item.owner_id===sbUser.id){const remove=document.createElement("button");remove.className="btn danger small";remove.textContent="Remove";remove.onclick=async()=>{if(!confirm("Remove this shared server for everyone?"))return;const {error}=await sb.from("community_servers").delete().eq("id",item.id);if(error)toast(error.message);else toast("Community server removed.");};actions.append(remove);}
+      row.append(info,actions);host.append(row);
+    });
+  }
+  async function loadCommunityServers(){
+    if(!sb)return;const {data,error}=await sb.from("community_servers").select("id,owner_id,name,address,platform,description,created_at").order("created_at",{ascending:false}).limit(200);
+    if(error){$("communityServerList").textContent="Could not load shared servers. Run the latest supabase-schema.sql in your Supabase SQL Editor. "+error.message;$("communityServerCount").textContent="Setup needed";return;}
+    renderCommunityServers(data||[]);
+    if(!communityChannel)communityChannel=sb.channel("abyss-community-servers").on("postgres_changes",{event:"*",schema:"public",table:"community_servers"},loadCommunityServers).subscribe();
+  }
+  $("communityServerForm").onsubmit=async e=>{
+    e.preventDefault();if(!sb)return toast("Connect Abyss to Supabase first.");if(!sbUser)return toast("Sign in to Abyss Social before sharing a server.");
+    const name=$("communityServerName").value.trim(),address=$("communityServerAddress").value.trim(),platform=$("communityServerPlatform").value,description=$("communityServerDescription").value.trim();
+    if(!name||!address||/[\\s<>]/.test(address))return toast("Enter a valid server name and address without spaces.");
+    if(address.length>255||name.length>48||description.length>120)return toast("One of the fields is too long.");
+    const {error}=await sb.from("community_servers").insert({owner_id:sbUser.id,name,address,platform,description:description||null});
+    if(error){toast(error.message);return;}e.target.reset();toast("Server shared with all Abyss players!");await loadCommunityServers();
+  };
   async function onSocialSession(session) {
     sbUser=session.user;
     $("socialSetup").hidden=true; $("socialApp").hidden=false;
