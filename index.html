@@ -258,6 +258,27 @@ input[type=range]{width:150px;accent-color:var(--red)}
 .chat-compose{display:flex;gap:8px}
 @media(max-width:720px){.social-grid{grid-template-columns:1fr}.social-item{align-items:flex-start;flex-wrap:wrap}}
 
+/* Desktop left sidebar navigation */
+@media (min-width:721px){
+  body{display:block}
+  .topbar{
+    position:fixed;inset:0 auto 0 0;width:248px;min-height:100vh;
+    flex-direction:column;align-items:stretch;justify-content:flex-start;gap:34px;
+    padding:26px 18px;background:rgba(7,7,10,.96);
+    border-right:1px solid var(--line);border-bottom:0;
+  }
+  .brand{padding:4px 8px}
+  .nav{display:flex;flex-direction:column;gap:7px;width:100%}
+  .nav a{display:flex;align-items:center;min-height:48px;padding:12px 16px;border-radius:10px}
+  main{width:calc(100% - 248px);max-width:1040px;margin:0 0 0 248px;padding:clamp(24px,4vw,56px) clamp(20px,4vw,48px) 40px}
+  .footer{margin-left:248px}
+}
+@media (max-width:720px){
+  .topbar{position:sticky;inset:auto;width:auto;min-height:68px;flex-direction:row;align-items:center;justify-content:space-between;gap:0}
+  main{width:100%;margin:0 auto}
+  .footer{margin-left:0}
+}
+
 </style>
 </head>
 <body>
