@@ -750,6 +750,7 @@ input[type=range]{width:150px;accent-color:var(--red)}
     links.forEach((a) => { a.classList.toggle("active", a.dataset.link === id); a.toggleAttribute("aria-current", a.dataset.link === id); });
     closeMenu();
     window.scrollTo(0, 0);
+    if (id === "modrinth" && $("modrinthStatus")?.textContent === "Ready to search Modrinth.") searchModrinth();
   }
   const burger = $("burger"), nav = $("nav");
   function closeMenu() { nav.classList.remove("open"); burger.setAttribute("aria-expanded", "false"); }
@@ -1232,7 +1233,6 @@ input[type=range]{width:150px;accent-color:var(--red)}
   $("modrinthSearchForm").addEventListener("submit",e=>{e.preventDefault();searchModrinth();});
   let modrinthDebounce; $("modrinthType").addEventListener("change",searchModrinth);
   $("modrinthSearch").addEventListener("input",()=>{clearTimeout(modrinthDebounce);modrinthDebounce=setTimeout(searchModrinth,450);});
-  if(location.hash==="#modrinth")searchModrinth();
 
   /* ---------- Multi-client library ---------- */
   async function renderClientLibrary() {
