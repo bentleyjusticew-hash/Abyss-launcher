@@ -885,6 +885,15 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
     burger.setAttribute("aria-expanded", String(open));
   });
   document.addEventListener("click", (e) => { if (!e.target.closest(".topbar")) closeMenu(); });
+  links.forEach((link) => {
+    link.addEventListener("click", (event) => {
+      const target = link.dataset.link;
+      if (!target || !pages.some((page) => page.dataset.page === target)) return;
+      event.preventDefault();
+      if (location.hash !== "#" + target) location.hash = "#" + target;
+      route();
+    });
+  });
   window.addEventListener("hashchange", route);
 
   /* ---------- File selection ---------- */
