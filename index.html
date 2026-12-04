@@ -617,7 +617,7 @@ input[type=range]{width:150px;accent-color:var(--red)}
     get() { return this.run("readonly", (s) => s.get("client")); },
     del() { return this.run("readwrite", (s) => s.delete("client")); },
     saveClient(record) { return this.run("readwrite", (s) => s.put(record, record.id)); },
-    getClients() { return this.run("readonly", (s) => s.getAll()); },
+    async getClients() { const rows = await this.run("readonly", (s) => s.getAll()); return (rows || []).filter((row) => row && row.id && row.file); },
     removeClient(id) { return this.run("readwrite", (s) => s.delete(id)); },
     async wipe() { try { await this.del(); } catch (_) {} },
   };
