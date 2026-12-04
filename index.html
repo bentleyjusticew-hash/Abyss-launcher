@@ -416,7 +416,7 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
 @media(max-width:720px){#profileSave{width:100%}.server-entry{align-items:flex-start;flex-direction:column}.server-actions{width:100%}}
 
 /* Account form polish */
-#accountUsername{width:100%;min-height:42px;padding:10px 12px;border-radius:9px;border:1px solid var(--line);background:#09090e;color:var(--text);font:inherit}
+#accountUsername,#accountNewPassword{width:100%;min-height:42px;padding:10px 12px;border-radius:9px;border:1px solid var(--line);background:#09090e;color:var(--text);font:inherit}
 #authControls small{display:block;margin-top:5px}
 </style>
 </head>
@@ -532,7 +532,7 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
         <div><h3 style="margin:0;font:600 1.2rem var(--display)">Installed clients</h3><p class="muted" style="margin:4px 0 0">1.8.8 · 1.12.2 · 26.2 · 26.3 · Custom builds</p></div>
         <button class="btn small" id="libraryAdd">＋ Add client</button>
       </div>
-      <div id="clientList" class="social-list" style="margin-top:18px"><p class="muted">No saved clients yet. Add an HTML client from the Play page.</p></div>
+      <div class="gx-catalog-tools" style="margin-top:16px"><input id="librarySearch" type="search" placeholder="Search saved clients…" aria-label="Search saved clients"><select id="librarySort" aria-label="Sort saved clients"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="name">Name A–Z</option><option value="version">Version</option></select></div><p class="muted" id="libraryStats" style="margin:8px 0 0">0 saved clients</p><div id="clientList" class="social-list" style="margin-top:12px"><p class="muted">No saved clients yet. Add an HTML client from the Play page.</p></div>
     </div>
     <div class="panel" style="margin-top:16px"><div class="server-list-head"><h3 style="margin:0;font:600 1.2rem var(--display)">Recently played</h3><button class="btn ghost small" id="clearRecent" type="button">Clear history</button></div><div id="recentList" class="social-list" style="margin-top:14px"></div></div>
 
@@ -583,7 +583,7 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
     </div>
     <div class="panel" style="margin-top:16px">
       <div class="server-list-head"><h3 style="margin:0;font:600 1.2rem var(--display)">Saved servers</h3><span id="serverCount" class="gx-catalog-count">0 servers</span></div>
-      <div id="serverList" class="social-list" style="margin-top:14px"><p class="muted">No servers saved yet. Add one above.</p></div>
+      <div class="btn-row" style="justify-content:flex-start;margin-top:12px"><button class="btn ghost small" id="serverExport" type="button">Export server list</button><button class="btn ghost small" id="serverImportBtn" type="button">Import server list</button><input id="serverImportFile" type="file" accept=".json,application/json" hidden></div><div id="serverList" class="social-list" style="margin-top:14px"><p class="muted">No servers saved yet. Add one above.</p></div>
     </div>
   </section>
 
@@ -624,7 +624,7 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
     </div>
     <div class="panel" id="socialApp" hidden style="margin-top:16px">
       <div class="social-head"><div><div id="socialIdentity" class="s-title">Signed in</div><div id="socialPresence" class="muted">Connecting…</div></div><button class="btn ghost small" id="sbSignOut">Sign out</button></div>
-      <section class="panel" style="margin:14px 0"><h3 style="margin:0 0 10px;font:600 1.1rem var(--display)">Your Abyss Account</h3><div class="social-form"><label>Username <input id="accountUsername" maxlength="20" minlength="3" pattern="[A-Za-z0-9_]{3,20}" placeholder="AbyssPlayer"></label><div class="btn-row" style="justify-content:flex-start"><button class="btn small" id="accountSave" type="button">Save username</button></div><p class="muted" id="accountStatus" role="status">Choose a unique username between 3 and 20 letters, numbers or underscores.</p></div></section>
+      <section class="panel" style="margin:14px 0"><h3 style="margin:0 0 10px;font:600 1.1rem var(--display)">Your Abyss Account</h3><div class="social-form"><label>Username <input id="accountUsername" maxlength="20" minlength="3" pattern="[A-Za-z0-9_]{3,20}" placeholder="AbyssPlayer"></label><div class="btn-row" style="justify-content:flex-start"><button class="btn small" id="accountSave" type="button">Save username</button></div><label>New password <input id="accountNewPassword" type="password" minlength="8" autocomplete="new-password" placeholder="At least 8 characters"></label><div class="btn-row" style="justify-content:flex-start"><button class="btn ghost small" id="accountPasswordSave" type="button">Update password</button></div><p class="muted" id="accountStatus" role="status">Choose a unique username between 3 and 20 letters, numbers or underscores.</p></div></section>
       <div class="social-grid">
         <section class="social-column">
           <h3>Friends</h3>
@@ -1414,6 +1414,9 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
     e.target.reset();renderServers();toast("Server saved on this device.");
   });
   renderServers();
+  $("serverExport").onclick=()=>{const payload={format:"abyss-server-list",version:1,servers:readServers()};const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="abyss-servers.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast("Server list exported.");};
+  $("serverImportBtn").onclick=()=>$("serverImportFile").click();
+  $("serverImportFile").onchange=async()=>{const file=$("serverImportFile").files?.[0];if(!file)return;if(file.size>512*1024){toast("Import file is too large.");return;}try{const data=JSON.parse(await file.text());if(data.format!=="abyss-server-list"||data.version!==1||!Array.isArray(data.servers))throw new Error("That is not a valid Abyss server backup.");const clean=data.servers.filter(x=>x&&typeof x.name==="string"&&typeof x.address==="string"&&typeof x.platform==="string"&&!/[\\s<>]/.test(x.address)).slice(0,100);if(!clean.length)throw new Error("No valid server entries found.");const merged=[...clean,...readServers()].filter((x,i,arr)=>arr.findIndex(y=>y.address.toLowerCase()===x.address.toLowerCase())===i).slice(0,100);saveServers(merged);renderServers();toast("Imported "+clean.length+" server entries.");}catch(err){toast(err.message);}finally{$("serverImportFile").value="";}};
 
   /* ---------- Modrinth ZIP-only search + project details ---------- */
   const MODRINTH_API="https://api.modrinth.com/v2";
@@ -1536,27 +1539,31 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
 
   /* ---------- Multi-client library ---------- */
   async function renderClientLibrary() {
-    const host = $("clientList"); if (!host) return;
-    try {
-      const items = await idb.getClients();
+    const host=$("clientList");if(!host)return;
+    try{
+      const items=await idb.getClients(),query=($("librarySearch")?.value||"").trim().toLowerCase(),sort=$("librarySort")?.value||"newest";
+      const total=items.reduce((sum,item)=>sum+(item.file?.size||0),0);
+      $("libraryStats").textContent=items.length+" saved client"+(items.length===1?"":"s")+" · "+(total/1048576).toFixed(1)+" MB stored · "+items.filter(item=>(item.name+" "+(item.version||"")).toLowerCase().includes(query)).length+" shown";
+      const filtered=items.filter(item=>(item.name+" "+(item.version||"")).toLowerCase().includes(query));
+      filtered.sort((a,b)=>sort==="oldest"?(a.addedAt||0)-(b.addedAt||0):sort==="name"?a.name.localeCompare(b.name):sort==="version"?String(a.version||"").localeCompare(String(b.version||"")):(b.addedAt||0)-(a.addedAt||0));
       host.replaceChildren();
-      if (!items.length) { host.innerHTML = '<p class="muted">No saved clients yet. Choose an HTML file on the Play page to add one.</p>'; return; }
-      items.sort((a,b) => b.addedAt - a.addedAt);
-      for (const item of items) {
-        const row = document.createElement("div"); row.className = "social-item";
-        const info = document.createElement("div");
-        const title = document.createElement("strong"); title.textContent = item.name;
-        const sub = document.createElement("small"); sub.textContent = "Minecraft " + (item.version || "Unknown version");
-        info.append(title, sub);
-        const actions = document.createElement("div"); actions.className = "btn-row";
-        const load = document.createElement("button"); load.className = "btn small"; load.textContent = "Load";
-        load.onclick = () => { const file = new File([item.file], item.name, {type:"text/html"}); location.hash="#home"; setFile(file, { fromLibrary: true, clientId:item.id }); toast("Loaded " + item.name); };
-        const remove = document.createElement("button"); remove.className = "btn danger small"; remove.textContent = "Remove";
-        remove.onclick = async () => { await idb.removeClient(item.id); renderClientLibrary(); };
-        actions.append(load, remove); row.append(info, actions); host.append(row);
+      if(!items.length){host.textContent="No saved clients yet. Choose an HTML file on the Play page to add one.";return;}
+      if(!filtered.length){host.textContent="No clients match that search.";return;}
+      for(const item of filtered){
+        const row=document.createElement("div");row.className="social-item";
+        const info=document.createElement("div"),title=document.createElement("strong"),sub=document.createElement("small");
+        title.textContent=item.name;sub.textContent="Minecraft "+(item.version||"Unknown version")+" · "+((item.file?.size||0)/1048576).toFixed(1)+" MB";info.append(title,sub);
+        const actions=document.createElement("div");actions.className="btn-row";
+        const load=document.createElement("button");load.className="btn small";load.textContent="Load";
+        load.onclick=()=>{const file=new File([item.file],item.name,{type:"text/html"});location.hash="#home";setFile(file,{fromLibrary:true,clientId:item.id});toast("Loaded "+item.name);};
+        const remove=document.createElement("button");remove.className="btn danger small";remove.textContent="Remove";
+        remove.onclick=async()=>{if(!confirm("Remove "+item.name+" from this browser's library?"))return;await idb.removeClient(item.id);renderClientLibrary();};
+        actions.append(load,remove);row.append(info,actions);host.append(row);
       }
-    } catch (_) { host.textContent = "This browser could not open the local client library."; }
+    }catch(_){host.textContent="This browser could not open the local client library.";}
   }
+  $("librarySearch").addEventListener("input",renderClientLibrary);
+  $("librarySort").addEventListener("change",renderClientLibrary);
   $("libraryAdd").onclick = () => { location.hash="#home"; setTimeout(() => el.input.click(), 100); };
   
   /* ---------- Supabase social features ---------- */
@@ -1607,6 +1614,7 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
     await sb.from("profiles").update({last_seen_at:new Date().toISOString()}).eq("id",sbUser.id);
   }
   $("accountSave").onclick=async()=>{const username=$("accountUsername").value.trim();if(!/^[A-Za-z0-9_]{3,20}$/.test(username))return $("accountStatus").textContent="Use 3–20 letters, numbers or underscores.";const {error}=await sb.from("profiles").update({username}).eq("id",sbUser.id);if(error){$("accountStatus").textContent=error.message;return;} $("socialIdentity").textContent="@"+username;$("accountStatus").textContent="Username updated successfully.";};
+  $("accountPasswordSave").onclick=async()=>{const password=$("accountNewPassword").value;if(password.length<8)return $("accountStatus").textContent="New password must be at least 8 characters.";const {error}=await sb.auth.updateUser({password});if(error){$("accountStatus").textContent=error.message;return;} $("accountNewPassword").value="";$("accountStatus").textContent="Password updated.";};
   async function loadSocialData() {
     if(!sb||!sbUser)return;
     const [{data:requests},{data:friends}] = await Promise.all([
