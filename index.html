@@ -379,6 +379,33 @@ input[type=range]{width:150px;accent-color:var(--red)}
   .footer{margin-left:0}
 }
 
+
+/* Abyss Theme Studio + collapsible desktop sidebar */
+:root{--accent:#e5192d;--accent-hi:#ff3b4e;--accent-deep:#6e0b17;--theme-panel:#0d0d12;--theme-line:#2a1519}
+body{background-color:var(--bg)}
+.panel,.load-card{background:linear-gradient(180deg,var(--panel-2),var(--theme-panel));border-color:var(--theme-line)}
+.nav a.active{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 25%,transparent),color-mix(in srgb,var(--accent) 10%,transparent));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 55%,transparent)}
+.btn,.play{background:linear-gradient(180deg,var(--accent-hi),var(--accent));}
+.btn.ghost{background:var(--panel-2)}
+.brand{border:0;background:none;cursor:pointer;text-align:left;font:inherit}
+.brand-toggle{width:100%}
+.theme-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+.theme-control{display:grid;gap:7px;min-width:0;color:var(--muted);font-size:.86rem}
+.theme-control select,.theme-control input[type=color],.theme-control input[type=file]{width:100%;min-width:0;background:#09090e;color:var(--text);border:1px solid var(--theme-line);border-radius:9px;padding:10px;font:inherit}
+.theme-control input[type=color]{height:46px;padding:4px;cursor:pointer}
+.theme-preview{height:54px;border-radius:10px;border:1px solid var(--theme-line);background:linear-gradient(110deg,var(--accent),var(--accent-hi));box-shadow:0 0 22px color-mix(in srgb,var(--accent) 35%,transparent)}
+@media(min-width:721px){
+ body.sidebar-collapsed .topbar{width:82px;padding:22px 12px;gap:26px}
+ body.sidebar-collapsed .brand{justify-content:center;padding:4px 0}
+ body.sidebar-collapsed .brand-name{display:none}
+ body.sidebar-collapsed .nav a{justify-content:center;padding:12px 8px;font-size:0;gap:0}
+ body.sidebar-collapsed .nav a::before{content:attr(data-icon);font-size:1.2rem;line-height:1}
+ body.sidebar-collapsed main{width:calc(100% - 82px);margin-left:82px}
+ body.sidebar-collapsed .footer{margin-left:82px}
+ .brand-toggle:hover{filter:drop-shadow(0 0 12px var(--accent))}
+}
+@media(max-width:720px){.theme-controls{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -386,7 +413,7 @@ input[type=range]{width:150px;accent-color:var(--red)}
 <div class="vignette" aria-hidden="true"></div>
 
 <header class="topbar" id="topbar">
-  <a class="brand" href="#home" aria-label="Abyss Client home">
+  <button class="brand brand-toggle" id="sidebarToggle" type="button" aria-label="Collapse sidebar" aria-expanded="true" title="Toggle sidebar">
     <svg class="logo serpent-logo" viewBox="0 0 64 64" role="img" aria-label="Abyss serpent emblem">
       <path d="M45 13C36 7 22 11 17 22c-6 13 2 27 15 29 11 2 20-6 19-16-1-8-8-13-15-11-7 2-9 10-4 14 3 2 7 1 9-2" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
       <path d="M40 12 53 8l-4 14-8-4z" fill="currentColor"/>
@@ -394,19 +421,19 @@ input[type=range]{width:150px;accent-color:var(--red)}
       <path d="m15 42-5 9 11-2" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>
     <span class="brand-name">Abyss <b>Client</b></span>
-  </a>
+  </button>
   <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="nav">
     <span></span><span></span><span></span>
   </button>
   <nav id="nav" class="nav" aria-label="Main">
-    <a href="#home" data-link="home">Play</a>
-    <a href="#library" data-link="library">Client Library</a>
-    <a href="#servers" data-link="servers">Server Browser</a>
-    <a href="#modrinth" data-link="modrinth">Modrinth ZIPs</a>
-    <a href="#social" data-link="social">Friends & Chat</a>
-    <a href="#settings" data-link="settings">Settings</a>
-    <a href="#about" data-link="about">About</a>
-    <a href="#help" data-link="help">Help</a>
+    <a href="#home" data-link="home" data-icon="▶" title="Play">Play</a>
+    <a href="#library" data-link="library" data-icon="▦" title="Client Library">Client Library</a>
+    <a href="#servers" data-link="servers" data-icon="◎" title="Server Browser">Server Browser</a>
+    <a href="#modrinth" data-link="modrinth" data-icon="◇" title="Modrinth ZIPs">Modrinth ZIPs</a>
+    <a href="#social" data-link="social" data-icon="♧" title="Friends & Chat">Friends & Chat</a>
+    <a href="#settings" data-link="settings" data-icon="⚙" title="Settings">Settings</a>
+    <a href="#about" data-link="about" data-icon="ⓘ" title="About">About</a>
+    <a href="#help" data-link="help" data-icon="?" title="Help">Help</a>
   </nav>
 </header>
 
@@ -726,7 +753,7 @@ input[type=range]{width:150px;accent-color:var(--red)}
   const MAX_SNIFF = 4 * 1024 * 1024;           // bytes scanned from the start of the file
   const MAX_SIZE = 600 * 1024 * 1024;          // refuse absurdly large files
   const SETTINGS_KEY = "abyss.settings.v1";
-  const DEFAULTS = { mode: "embed", full: false, remember: true, anim: true, glow: 60, timeout: 45 };
+  const DEFAULTS = { mode: "embed", full: false, remember: true, anim: true, glow: 60, timeout: 45, theme:"abyss", accent:"#e5192d", themeStyle:"glass", themeBackground:"" };
 
   const el = {
     input: $("fileInput"), drop: $("dropzone"), choose: $("chooseBtn"), customVersion: $("customVersion"),
@@ -1013,13 +1040,70 @@ input[type=range]{width:150px;accent-color:var(--red)}
   /* ---------- Settings UI ---------- */
   const ui = {
     mode: $("setMode"), full: $("setFull"), remember: $("setRemember"),
-    anim: $("setAnim"), glow: $("setGlow"), timeout: $("setTimeout"),
+    anim: $("setAnim"), glow: $("setGlow"), timeout: $("setTimeout"),\n    theme: $("themePreset"), accent: $("themeAccent"), themeStyle: $("themeStyle"), themeBackground: $("themeBackground"),
   };
+  const themePresets = {
+    abyss:{accent:"#e5192d",bg:"#050507",panel:"#0d0d12",line:"#2a1519"},
+    void:{accent:"#9b5cff",bg:"#080510",panel:"#140d20",line:"#38204d"},
+    ocean:{accent:"#168cff",bg:"#030a12",panel:"#0a1520",line:"#123a55"},
+    ghost:{accent:"#d8e0e8",bg:"#07090c",panel:"#11151a",line:"#343b45"},
+    toxic:{accent:"#8bdc28",bg:"#060a05",panel:"#10170c",line:"#31491c"},
+    galaxy:{accent:"#d05cff",bg:"#080512",panel:"#151022",line:"#3d2858"}
+  };
+  function applyTheme(){
+    const preset=themePresets[settings.theme]||themePresets.abyss;
+    const accent=settings.theme==="custom"?(settings.accent||"#e5192d"):preset.accent;
+    const root=document.documentElement;
+    root.style.setProperty("--accent",accent);
+    root.style.setProperty("--accent-hi",accent);
+    root.style.setProperty("--accent-deep",accent);
+    root.style.setProperty("--red",accent);
+    root.style.setProperty("--red-hi",accent);
+    root.style.setProperty("--red-deep",accent);
+    root.style.setProperty("--bg",preset.bg);
+    root.style.setProperty("--panel",preset.panel);
+    root.style.setProperty("--panel-2",settings.themeStyle==="solid"?preset.panel:(preset.panel+"ee"));
+    root.style.setProperty("--theme-panel",preset.panel);
+    root.style.setProperty("--theme-line",preset.line);
+    root.style.setProperty("--line",preset.line);
+    root.style.setProperty("--red-hi",accent);
+    root.style.setProperty("--glow",String(settings.glow/100));
+    document.body.style.backgroundImage=settings.themeBackground?'linear-gradient(rgba(4,4,8,.78),rgba(4,4,8,.86)),url("'+settings.themeBackground+'")':'';
+    document.body.style.backgroundSize="cover";
+    document.body.style.backgroundPosition="center";
+    document.body.style.backgroundAttachment="fixed";
+    const preview=$("themePreview");if(preview)preview.style.background="linear-gradient(110deg,"+accent+","+accent+")";
+    if(ui.theme)ui.theme.value=settings.theme||"abyss";
+    if(ui.accent)ui.accent.value=accent;
+    if(ui.themeStyle)ui.themeStyle.value=settings.themeStyle||"glass";
+  }
+  ui.theme?.addEventListener("change",()=>{settings.theme=ui.theme.value;saveSettings();applyTheme();});
+  ui.accent?.addEventListener("input",()=>{settings.theme="custom";settings.accent=ui.accent.value;saveSettings();applyTheme();});
+  ui.themeStyle?.addEventListener("change",()=>{settings.themeStyle=ui.themeStyle.value;saveSettings();applyTheme();});
+  ui.themeBackground?.addEventListener("change",async()=>{
+    const file=ui.themeBackground.files?.[0];if(!file)return;
+    if(file.size>1.5*1024*1024){toast("Choose an image smaller than 1.5 MB.");ui.themeBackground.value="";return;}
+    if(!/^image\/(png|jpeg|webp)$/.test(file.type)){toast("Choose a PNG, JPG or WebP image.");return;}
+    const reader=new FileReader();reader.onload=()=>{settings.themeBackground=String(reader.result);saveSettings();applyTheme();toast("Theme background saved.");};reader.readAsDataURL(file);
+  });
+  $("themeClearBackground").onclick=()=>{settings.themeBackground="";saveSettings();applyTheme();ui.themeBackground.value="";};
+  $("themeReset").onclick=()=>{settings.theme="abyss";settings.accent="#e5192d";settings.themeStyle="glass";settings.themeBackground="";saveSettings();applyTheme();toast("Theme reset.");};
+  const sidebarToggle=$("sidebarToggle");
+  sidebarToggle.addEventListener("click",()=>{
+    if(window.matchMedia("(min-width:721px)").matches){
+      const collapsed=document.body.classList.toggle("sidebar-collapsed");
+      try{localStorage.setItem("abyss.sidebar.collapsed",String(collapsed));}catch(_){}
+      sidebarToggle.setAttribute("aria-expanded",String(!collapsed));
+      sidebarToggle.setAttribute("aria-label",collapsed?"Expand sidebar":"Collapse sidebar");
+      sidebarToggle.title=collapsed?"Expand sidebar":"Collapse sidebar";
+    }else location.hash="#home";
+  });
+  try{if(localStorage.getItem("abyss.sidebar.collapsed")==="true"&&window.matchMedia("(min-width:721px)").matches){document.body.classList.add("sidebar-collapsed");sidebarToggle.setAttribute("aria-expanded","false");sidebarToggle.setAttribute("aria-label","Expand sidebar");}}catch(_){}
   function applySettings() {
     ui.mode.value = settings.mode; ui.full.checked = !!settings.full; ui.remember.checked = !!settings.remember;
     ui.anim.checked = !!settings.anim; ui.glow.value = settings.glow; ui.timeout.value = String(settings.timeout);
     document.documentElement.style.setProperty("--glow", String(settings.glow / 100));
-    background.enable(settings.anim);
+    background.enable(settings.anim);\n    applyTheme();
   }
   ui.mode.onchange = () => { settings.mode = ui.mode.value; saveSettings(); };
   ui.full.onchange = () => { settings.full = ui.full.checked; saveSettings(); };
