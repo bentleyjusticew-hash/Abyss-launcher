@@ -405,6 +405,9 @@ body{background-color:var(--bg)}
  .brand-toggle:hover{filter:drop-shadow(0 0 12px var(--accent))}
 }
 @media(max-width:720px){.theme-controls{grid-template-columns:1fr}}
+body.theme-solid .panel{backdrop-filter:none!important;background:var(--theme-panel)!important;box-shadow:none}
+body.theme-minimal .panel{box-shadow:none;border-radius:8px}
+body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-radius:4px}
 
 </style>
 </head>
@@ -644,6 +647,24 @@ body{background-color:var(--bg)}
       <div class="setting">
         <div><div class="s-title">Load timeout</div><div class="s-desc">How long to wait before reporting that the client did not start.</div></div>
         <select id="setTimeout"><option value="20">20 seconds</option><option value="45" selected>45 seconds</option><option value="90">90 seconds</option><option value="0">No limit</option></select>
+      </div>
+      <div class="setting" style="border:0;padding-bottom:4px">
+        <div><div class="s-title">🎨 Abyss Theme Studio</div><div class="s-desc">Customize the launcher's colours, interface style and background. Your theme is saved on this device.</div></div>
+      </div>
+      <div class="panel" style="padding:16px;margin:8px 0 18px">
+        <div class="theme-preview" id="themePreview" aria-hidden="true"></div>
+        <div class="theme-controls">
+          <label class="theme-control">Preset theme
+            <select id="themePreset"><option value="abyss">Abyss Red</option><option value="void">Void Purple</option><option value="ocean">Deep Ocean</option><option value="ghost">Ghost</option><option value="toxic">Toxic</option><option value="galaxy">Galaxy</option><option value="custom">Custom</option></select>
+          </label>
+          <label class="theme-control">Accent colour <input id="themeAccent" type="color" value="#e5192d"></label>
+          <label class="theme-control">Interface style
+            <select id="themeStyle"><option value="glass">Glass</option><option value="solid">Solid</option><option value="minimal">Minimal</option></select>
+          </label>
+          <label class="theme-control">Background image (optional) <input id="themeBackground" type="file" accept="image/png,image/jpeg,image/webp"></label>
+        </div>
+        <div class="btn-row" style="justify-content:flex-start;margin-top:14px"><button class="btn ghost small" id="themeClearBackground" type="button">Remove background</button><button class="btn ghost small" id="themeReset" type="button">Reset theme</button></div>
+        <p class="muted" style="margin:12px 0 0">Background images are stored locally (maximum 1.5 MB). Themes do not change Minecraft itself.</p>
       </div>
       <div class="setting last">
         <div><div class="s-title">Reset Abyss</div><div class="s-desc">Clears Abyss settings and any remembered client file. Your game saves are not touched.</div></div>
@@ -1065,13 +1086,13 @@ body{background-color:var(--bg)}
     root.style.setProperty("--panel-2",settings.themeStyle==="solid"?preset.panel:(preset.panel+"ee"));
     root.style.setProperty("--theme-panel",preset.panel);
     root.style.setProperty("--theme-line",preset.line);
+    document.body.classList.toggle("theme-solid",settings.themeStyle==="solid");
+    document.body.classList.toggle("theme-minimal",settings.themeStyle==="minimal");
     root.style.setProperty("--line",preset.line);
     root.style.setProperty("--red-hi",accent);
     root.style.setProperty("--glow",String(settings.glow/100));
-    document.body.style.backgroundImage=settings.themeBackground?'linear-gradient(rgba(4,4,8,.78),rgba(4,4,8,.86)),url("'+settings.themeBackground+'")':'';
-    document.body.style.backgroundSize="cover";
-    document.body.style.backgroundPosition="center";
-    document.body.style.backgroundAttachment="fixed";
+    const vignette=$(".vignette");
+    if(vignette){vignette.style.backgroundImage=settings.themeBackground?'linear-gradient(rgba(4,4,8,.72),rgba(4,4,8,.82)),url("'+settings.themeBackground+'")':'radial-gradient(ellipse at 50% 0%,rgba(229,25,45,calc(var(--glow)*.22)),transparent 55%),radial-gradient(ellipse at 50% 120%,rgba(110,11,23,calc(var(--glow)*.5)),transparent 60%),radial-gradient(ellipse at center,transparent 40%,rgba(0,0,0,.65))';vignette.style.backgroundSize=settings.themeBackground?'cover':'auto';vignette.style.backgroundPosition='center';}
     const preview=$("themePreview");if(preview)preview.style.background="linear-gradient(110deg,"+accent+","+accent+")";
     if(ui.theme)ui.theme.value=settings.theme||"abyss";
     if(ui.accent)ui.accent.value=accent;
@@ -1103,7 +1124,8 @@ body{background-color:var(--bg)}
     ui.mode.value = settings.mode; ui.full.checked = !!settings.full; ui.remember.checked = !!settings.remember;
     ui.anim.checked = !!settings.anim; ui.glow.value = settings.glow; ui.timeout.value = String(settings.timeout);
     document.documentElement.style.setProperty("--glow", String(settings.glow / 100));
-    background.enable(settings.anim);\n    applyTheme();
+    background.enable(settings.anim);
+    applyTheme();
   }
   ui.mode.onchange = () => { settings.mode = ui.mode.value; saveSettings(); };
   ui.full.onchange = () => { settings.full = ui.full.checked; saveSettings(); };
