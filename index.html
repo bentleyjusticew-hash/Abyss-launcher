@@ -1204,7 +1204,9 @@ input[type=range]{width:150px;accent-color:var(--red)}
       const params=new URLSearchParams({limit:"20",index:"relevance"});
       if(query)params.set("query",query);
       if(type!=="all")params.set("facets",JSON.stringify([["project_type:"+type]]));
-      const response=await fetch(MODRINTH_API+"/search?"+params.toString(),{headers:{"Accept":"application/json"}});
+      // Keep this a simple CORS-safelisted GET. Browsers control the User-Agent
+      // header, so do not try to set it from page JavaScript.
+      const response=await fetch(MODRINTH_API+"/search?"+params.toString(),{method:"GET",mode:"cors",cache:"no-store"});
       if(!response.ok)throw new Error("Modrinth search returned HTTP "+response.status);
       const data=await response.json();if(token!==modrinthRequest)return;
       const projects=(data.hits||[]).slice(0,20);
@@ -1255,8 +1257,15 @@ input[type=range]{width:150px;accent-color:var(--red)}
       $("modrinthCount").textContent=entries.length+" project"+(entries.length===1?"":"s");
     }catch(error){
       if(token!==modrinthRequest)return;
-      $("modrinthStatus").textContent="Could not load Modrinth: "+error.message+". Check your connection and try again.";
-      host.innerHTML='<p class="muted">The Modrinth API may be temporarily unavailable or blocked by this browser.</p>';
+      const message=error&&error.message?error.message:"Unknown network error";
+      $("modrinthStatus").textContent="Modrinth API request failed: "+message;
+      const note=document.createElement("p");note.className="muted";
+      note.textContent="The browser could not reach the Modrinth API. This can happen if the network, browser privacy settings, an extension, or the API is blocking the request.";
+      const fallback=document.createElement("a");fallback.className="btn small";
+      const route=type==="all"?"mods":type==="mod"?"mods":type==="modpack"?"modpacks":type==="resourcepack"?"resourcepacks":"shaders";
+      fallback.href="https://modrinth.com/"+route+(query?"?q="+encodeURIComponent(query):"");
+      fallback.target="_blank";fallback.rel="noopener noreferrer";fallback.textContent="Open this search on Modrinth ↗";
+      host.replaceChildren(note,fallback);
     }
   }
   $("modrinthSearchForm").addEventListener("submit",e=>{e.preventDefault();searchModrinth();});
