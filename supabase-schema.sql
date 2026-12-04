@@ -187,3 +187,28 @@ exception when duplicate_object then null; when undefined_object then null; end 
 
 -- Profile usernames are generated automatically (Player_xxxxxxxx). Users can change them
 -- through the Supabase Table Editor or a future in-client profile editor.
+
+
+-- Public Abyss community server directory. Anyone can read; signed-in users can submit and remove only their own listings.
+create table if not exists public.community_servers (
+  id uuid primary key default gen_random_uuid(),
+  owner_id uuid not null references auth.users(id) on delete cascade,
+  name text not null check(char_length(name) between 1 and 48),
+  address text not null check(char_length(address) between 1 and 255 and address !~ '[[:space:]<>]'),
+  platform text not null check(platform in ('Eaglercraft','Java Edition','Both / unsure')),
+  description text check(description is null or char_length(description)<=120),
+  created_at timestamptz not null default now()
+);
+create index if not exists abyss_community_servers_created on public.community_servers(created_at desc);
+alter table public.community_servers enable row level security;
+grant select on public.community_servers to anon, authenticated;
+grant insert, delete on public.community_servers to authenticated;
+drop policy if exists "Anyone can view community servers" on public.community_servers;
+create policy "Anyone can view community servers" on public.community_servers for select to anon, authenticated using(true);
+drop policy if exists "Signed-in users share their own servers" on public.community_servers;
+create policy "Signed-in users share their own servers" on public.community_servers for insert to authenticated with check(owner_id=auth.uid());
+drop policy if exists "Owners remove their own shared servers" on public.community_servers;
+create policy "Owners remove their own shared servers" on public.community_servers for delete to authenticated using(owner_id=auth.uid());
+do $$ begin
+  alter publication supabase_realtime add table public.community_servers;
+exception when duplicate_object then null; when undefined_object then null; end $$;
