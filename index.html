@@ -375,7 +375,7 @@ input[type=range]{width:150px;accent-color:var(--red)}
     </div>
     <div class="feature-grid" aria-label="Launcher features">
       <article class="feature-card"><div class="feature-icon" aria-hidden="true">◈</div><div><strong>Your client, your choice</strong><span>Load your own Eaglercraft HTML build without modifying it.</span></div></article>
-      <article class="feature-card"><div class="feature-icon" aria-hidden="true">⌂</div><div><strong>Runs in your browser</strong><span>Launch in-page or open your client in a separate tab.</span></div></article>
+      <article class="feature-card"><div class="feature-icon" aria-hidden="true">⌂</div><div><strong>Runs in your browser</strong><span>Every client opens in its own separate tab.</span></div></article>
       <article class="feature-card"><div class="feature-icon" aria-hidden="true">▣</div><div><strong>Local file storage</strong><span>Optionally remember your selected client on this device.</span></div></article>
     </div>
   </section>
@@ -434,7 +434,7 @@ input[type=range]{width:150px;accent-color:var(--red)}
     <div class="panel settings">
       <div class="setting">
         <div><div class="s-title">Launch mode</div><div class="s-desc">Run the game inside this page, or in its own browser tab.</div></div>
-        <select id="setMode"><option value="embed">In this page</option><option value="tab">New tab</option></select>
+        <select id="setMode"><option value="tab">New tab (required)</option></select>
       </div>
       <div class="setting">
         <div><div class="s-title">Enter fullscreen on launch</div><div class="s-desc">Only applies to in-page mode. Browsers may ask first.</div></div>
@@ -498,11 +498,11 @@ input[type=range]{width:150px;accent-color:var(--red)}
       <details><summary>It says the file does not look like Eaglercraft</summary>
         <p>Abyss scans the start of the file for Eaglercraft markers. If none are found, you get a warning but can still launch. Make sure you picked the single-file offline download, not a ZIP or a text file renamed to .html.</p></details>
       <details><summary>Loading never finishes or I get a timeout</summary>
-        <p>Large clients can take a while on slow phones. Try again, raise the load timeout in Settings, close other tabs, or use “New tab” launch mode. If it still fails, open the file directly in your browser to check that the file itself works.</p></details>
+        <p>Large clients can take a while on slow phones. Try again, raise the load timeout in Settings, or close other tabs. If it still fails, open the file directly in your browser to check that the file itself works.</p></details>
       <details><summary>The screen is blank or the game will not start</summary>
         <p>Some clients need WebGL 2 or WebAssembly. Use an up-to-date Chrome, Edge, Firefox or Safari, and make sure hardware acceleration is on.</p></details>
       <details><summary>My mouse will not lock, or keys do nothing</summary>
-        <p>Click inside the game once to give it focus. In-page mode allows pointer lock. If your browser still blocks it, switch to “New tab” mode.</p></details>
+        <p>Click inside the game once to give it focus. In-page mode allows pointer lock. If your browser blocks the new tab, allow pop-ups for this site.</p></details>
       <details><summary>Fullscreen does not work on my phone</summary>
         <p>iPhone Safari does not support fullscreen for web pages. Add this site to your Home Screen, or use “New tab” mode.</p></details>
       <details><summary>My worlds or settings disappeared</summary>
@@ -708,7 +708,7 @@ input[type=range]{width:150px;accent-color:var(--red)}
       || /(?:^|[-_.])gx(?:[-_.]|$)/i.test(file.name)
       || (wasmClient && /^26\.3$/.test(state.detectedVersion));
     if (!looksEagler) setStatus("warn", "Ready, but this file does not identify itself as an Eaglercraft/GX client. Abyss will still let you try launching it.");
-    else if (wasmClient) setStatus("ready", "WASM client detected" + (state.detectedVersion ? " (" + state.detectedVersion + ")" : "") + ". Abyss can launch the file, but cannot verify the client build.");
+    else if (wasmClient) setStatus("ready", "WASM client detected" + (state.detectedVersion ? " (" + state.detectedVersion + ")" : "") + ". Abyss will open the file in a new tab, but cannot verify the client build.");
     else if (el.version.value === "auto" && !state.detectedVersion) setStatus("warn", "Client markers found. Version could not be detected automatically; choose it from the version list if you know it.");
     else setStatus("ready", "Client markers found. The launcher cannot independently verify the build or its exact version.");
 
@@ -773,8 +773,8 @@ input[type=range]{width:150px;accent-color:var(--red)}
     if (!state.ok || !state.file) return setStatus("error", "Choose an Eaglercraft HTML file first.");
     if (!window.Blob || !window.URL || !URL.createObjectURL) return showError("This browser cannot run local files. Use a current Chrome, Edge, Firefox or Safari.");
 
-    if (settings.mode === "tab") return launchTab();
-    launchEmbedded();
+    // Abyss always opens clients in a separate tab.
+    launchTab();
   }
 
   function launchTab() {
