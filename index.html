@@ -252,6 +252,18 @@ input[type=range]{width:150px;accent-color:var(--red)}
 .gx-catalog-badge{align-self:flex-start;padding:3px 7px;border-radius:99px;background:#35121a;color:#ff9aa5;font-size:.68rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
 .gx-catalog-note{margin:14px 0 0}
 @media(max-width:520px){.gx-catalog-tools{grid-template-columns:1fr}.gx-catalog-head{flex-direction:column}}
+/* Server browser and Modrinth ZIP catalogue */
+.server-form{display:grid;grid-template-columns:1fr 1.3fr 1fr auto;gap:10px;align-items:end}
+.server-form label{display:grid;gap:6px;color:var(--muted);font-size:.86rem}
+.server-form input,.server-form select,.modrinth-tools input,.modrinth-tools select{width:100%;min-width:0;background:#09090e;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:11px 12px;font:inherit}
+.server-list-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.modrinth-tools{display:grid;grid-template-columns:1fr minmax(150px,200px) auto;gap:10px;align-items:center}
+.server-entry{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#0a0a0f}
+.server-entry strong{display:block;overflow-wrap:anywhere}
+.server-entry small{color:var(--muted);overflow-wrap:anywhere}
+.server-actions{display:flex;gap:8px;flex-wrap:wrap}
+.zip-file{display:inline-flex;align-items:center;gap:6px;color:#ff9aa5;font-size:.76rem;font-weight:700}
+@media(max-width:760px){.server-form{grid-template-columns:1fr 1fr}.server-form label:nth-child(2){grid-column:1/-1}.modrinth-tools{grid-template-columns:1fr}.server-entry{align-items:flex-start;flex-direction:column}}
 /* Library and social */
 .social-list{display:grid;gap:9px}
 .social-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:#0a0a0f}
@@ -315,6 +327,8 @@ input[type=range]{width:150px;accent-color:var(--red)}
   <nav id="nav" class="nav" aria-label="Main">
     <a href="#home" data-link="home">Play</a>
     <a href="#library" data-link="library">Client Library</a>
+    <a href="#servers" data-link="servers">Server Browser</a>
+    <a href="#modrinth" data-link="modrinth">Modrinth ZIPs</a>
     <a href="#social" data-link="social">Friends & Chat</a>
     <a href="#settings" data-link="settings">Settings</a>
     <a href="#about" data-link="about">About</a>
@@ -423,6 +437,44 @@ input[type=range]{width:150px;accent-color:var(--red)}
       </div>
       <div id="gxCatalog" class="gx-catalog-grid" aria-live="polite"></div>
       <p class="muted gx-catalog-note">Clients are hosted by GX-Launcher, not copied into the Abyss repository. They open in a separate tab. Availability and compatibility depend on the source host.</p>
+    </div>
+  </section>
+
+  <!-- SERVER BROWSER -->
+  <section class="page" data-page="servers" hidden>
+    <h2 class="page-title">Server Browser</h2>
+    <p class="muted">Save your favourite Java or Eaglercraft servers on this device. Abyss stores your list locally; it does not claim to ping or verify servers.</p>
+    <div class="panel">
+      <h3 style="margin:0 0 12px;font:600 1.2rem var(--display)">Add a server</h3>
+      <form id="serverForm" class="server-form">
+        <label>Server name<input id="serverName" maxlength="48" required placeholder="Abyss SMP"></label>
+        <label>Server address<input id="serverAddress" maxlength="255" required placeholder="play.example.net or wss://..."></label>
+        <label>Platform<select id="serverPlatform"><option value="Eaglercraft">Eaglercraft</option><option value="Java Edition">Java Edition</option><option value="Both / unsure">Both / unsure</option></select></label>
+        <button class="btn" type="submit">＋ Save server</button>
+      </form>
+      <p class="muted" style="margin:12px 0 0">Java servers generally need a Java client. Eaglercraft servers need a compatible Eagler client and may use a WebSocket address. A saved entry is a bookmark, not a connection test.</p>
+    </div>
+    <div class="panel" style="margin-top:16px">
+      <div class="server-list-head"><h3 style="margin:0;font:600 1.2rem var(--display)">Saved servers</h3><span id="serverCount" class="gx-catalog-count">0 servers</span></div>
+      <div id="serverList" class="social-list" style="margin-top:14px"><p class="muted">No servers saved yet. Add one above.</p></div>
+    </div>
+  </section>
+
+  <!-- MODRINTH ZIP LIBRARY -->
+  <section class="page" data-page="modrinth" hidden>
+    <h2 class="page-title">Modrinth ZIP Library</h2>
+    <p class="muted">Search Modrinth projects and show only downloadable files whose filenames end in <code>.zip</code>. JAR, MRPACK and other file types are hidden.</p>
+    <div class="panel">
+      <form id="modrinthSearchForm" class="modrinth-tools">
+        <input id="modrinthSearch" type="search" maxlength="100" placeholder="Search mods, modpacks or resource packs…" aria-label="Search Modrinth">
+        <select id="modrinthType" aria-label="Filter Modrinth project type">
+          <option value="all">All project types</option><option value="mod">Mods</option><option value="modpack">Modpacks</option><option value="resourcepack">Resource packs</option><option value="shader">Shaders</option>
+        </select>
+        <button class="btn" type="submit">Search</button>
+      </form>
+      <div class="server-list-head" style="margin:16px 0 10px"><span id="modrinthStatus" class="muted" role="status">Ready to search Modrinth.</span><span id="modrinthCount" class="gx-catalog-count"></span></div>
+      <div id="modrinthResults" class="gx-catalog-grid" aria-live="polite"><p class="muted">Search to find ZIP downloads.</p></div>
+      <p class="muted" style="margin:16px 0 0">Downloads open on Modrinth. Abyss does not install files into Minecraft automatically. Check each file's Minecraft version and mod loader before downloading.</p>
     </div>
   </section>
 
@@ -1103,6 +1155,84 @@ input[type=range]{width:150px;accent-color:var(--red)}
   $("gxCatalogSearch")?.addEventListener("input", renderGXCatalog);
   $("gxCatalogFilter")?.addEventListener("change", renderGXCatalog);
   renderGXCatalog();
+
+  /* ---------- Local server browser ---------- */
+  const SERVER_KEY = "abyss.servers.v1";
+  function readServers(){try{const v=JSON.parse(localStorage.getItem(SERVER_KEY)||"[]");return Array.isArray(v)?v:[];}catch(_){return[];}}
+  function saveServers(rows){try{localStorage.setItem(SERVER_KEY,JSON.stringify(rows));}catch(_){toast("Could not save servers in this browser.");}}
+  function renderServers(){
+    const host=$("serverList"), rows=readServers(); host.replaceChildren();
+    $("serverCount").textContent=rows.length+" server"+(rows.length===1?"":"s");
+    if(!rows.length){host.innerHTML='<p class="muted">No servers saved yet. Add one above.</p>';return;}
+    rows.forEach((s,index)=>{
+      const row=document.createElement("div");row.className="server-entry";
+      const info=document.createElement("div"),name=document.createElement("strong"),meta=document.createElement("small");
+      name.textContent=s.name;meta.textContent=s.address+" · "+s.platform;info.append(name,meta);
+      const actions=document.createElement("div");actions.className="server-actions";
+      const copy=document.createElement("button");copy.className="btn ghost small";copy.textContent="Copy address";
+      copy.onclick=async()=>{try{await navigator.clipboard.writeText(s.address);toast("Server address copied.");}catch(_){toast("Clipboard access was blocked by the browser.");}};
+      const remove=document.createElement("button");remove.className="btn danger small";remove.textContent="Remove";
+      remove.onclick=()=>{const next=readServers();next.splice(index,1);saveServers(next);renderServers();};
+      actions.append(copy,remove);row.append(info,actions);host.append(row);
+    });
+  }
+  $("serverForm").addEventListener("submit",e=>{
+    e.preventDefault();const name=$("serverName").value.trim(),address=$("serverAddress").value.trim(),platform=$("serverPlatform").value;
+    if(!name||!address)return;
+    if(/[\s<>]/.test(address)){toast("Check the server address; spaces and angle brackets are not allowed.");return;}
+    const rows=readServers();rows.unshift({name,address,platform,addedAt:Date.now()});saveServers(rows.slice(0,100));
+    e.target.reset();renderServers();toast("Server saved on this device.");
+  });
+  renderServers();
+
+  /* ---------- Modrinth ZIP-only search ---------- */
+  const MODRINTH_API="https://api.modrinth.com/v2";
+  let modrinthRequest=0;
+  async function searchModrinth(){
+    const token=++modrinthRequest,query=$("modrinthSearch").value.trim(),type=$("modrinthType").value;
+    const host=$("modrinthResults");host.replaceChildren();
+    $("modrinthStatus").textContent="Searching Modrinth…";$("modrinthCount").textContent="";
+    try{
+      const params=new URLSearchParams({limit:"20",index:"relevance"});
+      if(query)params.set("query",query);
+      if(type!=="all")params.set("facets",JSON.stringify([["project_type:"+type]]));
+      const response=await fetch(MODRINTH_API+"/search?"+params.toString(),{headers:{"Accept":"application/json"}});
+      if(!response.ok)throw new Error("Modrinth search returned HTTP "+response.status);
+      const data=await response.json();if(token!==modrinthRequest)return;
+      const projects=(data.hits||[]).slice(0,20);
+      const versionResults=await Promise.all(projects.map(async project=>{
+        try{
+          const vr=await fetch(MODRINTH_API+"/project/"+encodeURIComponent(project.project_id)+"/version");
+          if(!vr.ok)return[];
+          const versions=await vr.json();
+          return versions.flatMap(version=>(version.files||[]).filter(file=>/\.zip$/i.test(file.filename||"")).map(file=>({project,version,file})));
+        }catch(_){return[];}
+      }));
+      if(token!==modrinthRequest)return;
+      const zips=versionResults.flat().slice(0,60);host.replaceChildren();
+      if(!zips.length){host.innerHTML='<p class="muted">No ZIP files found for these results. Try another search or project type.</p>';}
+      zips.forEach(({project,version,file})=>{
+        const card=document.createElement("article");card.className="gx-catalog-card";
+        const badge=document.createElement("span");badge.className="gx-catalog-badge";badge.textContent=project.project_type||"Project";
+        const title=document.createElement("strong");title.textContent=project.title;
+        const detail=document.createElement("small");detail.textContent=(version.name||version.version_number)+" · "+(file.filename||"ZIP file");
+        const downloads=document.createElement("a");downloads.className="btn small";downloads.href=file.url;downloads.target="_blank";downloads.rel="noopener noreferrer";downloads.textContent="Download ZIP ↗";
+        const projectLink=document.createElement("a");projectLink.className="linkbtn";projectLink.href="https://modrinth.com/"+project.project_type+"/"+project.slug;projectLink.target="_blank";projectLink.rel="noopener noreferrer";projectLink.textContent="View on Modrinth";
+        const zip=document.createElement("span");zip.className="zip-file";zip.textContent="✓ ZIP only";
+        card.append(badge,title,detail,zip,downloads,projectLink);host.append(card);
+      });
+      $("modrinthStatus").textContent="Results from Modrinth. Only .zip files are displayed.";
+      $("modrinthCount").textContent=zips.length+" ZIP file"+(zips.length===1?"":"s");
+    }catch(error){
+      if(token!==modrinthRequest)return;
+      $("modrinthStatus").textContent="Could not load Modrinth: "+error.message+". Check your connection and try again.";
+      host.innerHTML='<p class="muted">The Modrinth API may be temporarily unavailable or blocked by this browser.</p>';
+    }
+  }
+  $("modrinthSearchForm").addEventListener("submit",e=>{e.preventDefault();searchModrinth();});
+  let modrinthDebounce; $("modrinthType").addEventListener("change",searchModrinth);
+  $("modrinthSearch").addEventListener("input",()=>{clearTimeout(modrinthDebounce);modrinthDebounce=setTimeout(searchModrinth,450);});
+  if(location.hash==="#modrinth")searchModrinth();
 
   /* ---------- Multi-client library ---------- */
   async function renderClientLibrary() {
