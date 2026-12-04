@@ -1188,7 +1188,7 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
     }
     function frame(ts) {
       t = ts; ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = "#050507"; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = themeBg; ctx.fillRect(0, 0, w, h);
       rings();
       for (let i = 0; i < parts.length; i++) {
         const p = parts[i];
