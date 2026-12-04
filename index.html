@@ -656,7 +656,7 @@ input[type=range]{width:150px;accent-color:var(--red)}
   window.addEventListener("hashchange", route);
 
   /* ---------- File selection ---------- */
-  async function setFile(file, { fromStore = false } = {}) {
+  async function setFile(file, { fromStore = false, fromLibrary = false } = {}) {
     if (!file) return;
     const token = ++state.token;
     state.file = null; state.ok = false;
@@ -691,7 +691,7 @@ input[type=range]{width:150px;accent-color:var(--red)}
     else if (el.version.value === "auto" && !state.detectedVersion) setStatus("warn", "Client markers found. Version could not be detected automatically; choose it from the version list if you know it.");
     else setStatus("ready", "Client markers found. The launcher cannot independently verify the build or its exact version.");
 
-    if (!fromStore) {
+    if (!fromStore && !fromLibrary) {
       const record = { id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()), name: file.name, version: state.detectedVersion || selectedVersion(), file, addedAt: Date.now() };
       idb.saveClient(record).then(renderClientLibrary).catch(() => toast("Could not save this client to your library."));
       if (settings.remember) idb.put(file).catch(() => toast("Could not remember this file on this device."));
@@ -925,7 +925,7 @@ input[type=range]{width:150px;accent-color:var(--red)}
         info.append(title, sub);
         const actions = document.createElement("div"); actions.className = "btn-row";
         const load = document.createElement("button"); load.className = "btn small"; load.textContent = "Load";
-        load.onclick = () => { const file = new File([item.file], item.name, {type:"text/html"}); location.hash="#home"; setFile(file); toast("Loaded " + item.name); };
+        load.onclick = () => { const file = new File([item.file], item.name, {type:"text/html"}); location.hash="#home"; setFile(file, { fromLibrary: true }); toast("Loaded " + item.name); };
         const remove = document.createElement("button"); remove.className = "btn danger small"; remove.textContent = "Remove";
         remove.onclick = async () => { await idb.removeClient(item.id); renderClientLibrary(); };
         actions.append(load, remove); row.append(info, actions); host.append(row);
