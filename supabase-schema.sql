@@ -162,8 +162,12 @@ create policy "Users read own notifications" on public.notifications for select 
 drop policy if exists "Users mark own notifications read" on public.notifications;
 create policy "Users mark own notifications read" on public.notifications for update to authenticated using(user_id=auth.uid()) with check(user_id=auth.uid());
 
+create or replace function public.abyss_is_party_member(pid uuid, uid uuid default auth.uid())
+returns boolean language sql stable security definer set search_path=public as $
+  select exists(select 1 from public.party_members where party_id=pid and user_id=uid);
+$;
 drop policy if exists "Party members see parties" on public.parties;
-create policy "Party members see parties" on public.parties for select to authenticated using(leader_id=auth.uid() or exists(select 1 from public.party_members pm where pm.party_id=id and pm.user_id=auth.uid()));
+create policy "Party members see parties" on public.parties for select to authenticated using(leader_id=auth.uid() or public.abyss_is_party_member(id));
 drop policy if exists "Users create parties" on public.parties;
 create policy "Users create parties" on public.parties for insert to authenticated with check(leader_id=auth.uid());
 drop policy if exists "Party leader invites members" on public.party_members;
