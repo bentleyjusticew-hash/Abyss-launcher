@@ -238,6 +238,20 @@ input[type=range]{width:150px;accent-color:var(--red)}
 }
 
 
+/* GX premade client catalogue */
+.gx-catalog-panel{margin-top:18px}
+.gx-catalog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.gx-catalog-count{white-space:nowrap;color:var(--red-hi);font-size:.78rem;font-weight:700}
+.gx-catalog-tools{display:grid;grid-template-columns:1fr minmax(150px,210px);gap:10px;margin:16px 0}
+.gx-catalog-tools input,.gx-catalog-tools select{min-width:0;width:100%;background:#09090e;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:11px 12px;font:inherit}
+.gx-catalog-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.gx-catalog-card{display:flex;flex-direction:column;gap:8px;min-height:104px;padding:13px;border:1px solid var(--line);border-radius:11px;background:linear-gradient(145deg,#151015,#0a0a0f);color:var(--text);text-decoration:none;transition:border-color .15s,transform .15s,box-shadow .15s}
+.gx-catalog-card:hover{border-color:var(--red);transform:translateY(-2px);box-shadow:0 8px 24px rgba(229,25,45,.12)}
+.gx-catalog-card strong{font:600 .98rem var(--display);overflow-wrap:anywhere}
+.gx-catalog-card small{color:var(--muted);font-size:.78rem}
+.gx-catalog-badge{align-self:flex-start;padding:3px 7px;border-radius:99px;background:#35121a;color:#ff9aa5;font-size:.68rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.gx-catalog-note{margin:14px 0 0}
+@media(max-width:520px){.gx-catalog-tools{grid-template-columns:1fr}.gx-catalog-head{flex-direction:column}}
 /* Library and social */
 .social-list{display:grid;gap:9px}
 .social-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:#0a0a0f}
@@ -391,6 +405,24 @@ input[type=range]{width:150px;accent-color:var(--red)}
         <button class="btn small" id="libraryAdd">＋ Add client</button>
       </div>
       <div id="clientList" class="social-list" style="margin-top:18px"><p class="muted">No saved clients yet. Add an HTML client from the Play page.</p></div>
+    </div>
+
+    <div class="panel gx-catalog-panel">
+      <div class="gx-catalog-head">
+        <div><h3 style="margin:0;font:600 1.2rem var(--display)">GX Download Catalogue</h3>
+        <p class="muted" style="margin:5px 0 0">Premade Minecraft versions and custom clients. Select one to open it directly in a new tab.</p></div>
+        <span class="gx-catalog-count" id="gxCatalogCount">Loading catalogue…</span>
+      </div>
+      <div class="gx-catalog-tools">
+        <input id="gxCatalogSearch" type="search" placeholder="Search versions or clients…" aria-label="Search catalogue">
+        <select id="gxCatalogFilter" aria-label="Filter catalogue">
+          <option value="all">Everything</option><option value="release">Minecraft releases</option>
+          <option value="beta">Beta</option><option value="classic">Alpha / Indev / Classic</option>
+          <option value="client">Custom clients</option>
+        </select>
+      </div>
+      <div id="gxCatalog" class="gx-catalog-grid" aria-live="polite"></div>
+      <p class="muted gx-catalog-note">Clients are hosted by GX-Launcher, not copied into the Abyss repository. They open in a separate tab. Availability and compatibility depend on the source host.</p>
     </div>
   </section>
 
@@ -929,6 +961,148 @@ input[type=range]{width:150px;accent-color:var(--red)}
     return { enable };
   })();
 
+
+  /* ---------- GX premade catalogue ---------- */
+  const GX_CATALOG = [
+    ["26.3 (u0) WASM","Minecraft 26.3","release","game/26.3-wasm/index.html"],
+    ["26.2 (u1) WASM","Minecraft 26.2","release","game/26.2-wasm/index.html"],
+    ["26.1.2 (u1) WASM","Minecraft 26.1.2","release","game/26.1.2-wasm/index.html"],
+    ["1.21.11 (u1) WASM","Minecraft 1.21.11","release","game/1.21.11-wasm/index.html"],
+    ["1.21.11 (u1)","Minecraft 1.21.11","release","game/1.21.11/index.html"],
+    ["1.20.6 (u0) WASM","Minecraft 1.20.6","release","game/1.20.6-wasm/index.html"],
+    ["1.19.4 (u0) WASM","Minecraft 1.19.4","release","game/1.19.4-wasm/index.html"],
+    ["1.19.4 (u0)","Minecraft 1.19.4","release","game/1.19.4/index.html"],
+    ["1.17.1 (u1) WASM","Minecraft 1.17.1","release","game/1.17.1-wasm/index.html"],
+    ["1.16.5 (u3) WASM","Minecraft 1.16.5","release","game/1.16.5-wasm/index.html"],
+    ["1.16.5 (u3)","Minecraft 1.16.5","release","game/1.16.5/index.html"],
+    ["1.15.2 (u1) WASM","Minecraft 1.15.2","release","game/1.15.2-wasm/index.html"],
+    ["1.14.4 (u1) WASM","Minecraft 1.14.4","release","game/1.14.4-wasm/index.html"],
+    ["1.14.4 (u1)","Minecraft 1.14.4","release","game/1.14.4/index.html"],
+    ["1.13.2 (u1) WASM","Minecraft 1.13.2","release","game/1.13.2-wasm/index.html"],
+    ["1.13.2 (u1)","Minecraft 1.13.2","release","game/1.13.2/index.html"],
+    ["1.12.2 (u3) WASM","Minecraft 1.12.2","release","game/1.12.2-wasm/index.html"],
+    ["1.12.2 (u3)","Minecraft 1.12.2","release","game/1.12.2/index.html"],
+    ["1.9.4 (u0) WASM","Minecraft 1.9.4","release","game/1.9.4-wasm/index.html"],
+    ["1.9.4 (u0)","Minecraft 1.9.4","release","game/1.9.4/index.html"],
+    ["1.8.8 (u53) WASM","Minecraft 1.8.8","release","game/1.8.8-wasm/index.html"],
+    ["1.8.8 (u53)","Minecraft 1.8.8","release","game/1.8.8/index.html"],
+    ["1.7.10 (u0)","Minecraft 1.7.10","release","game/1.7.10/index.html"],
+    ["1.6.4","Minecraft 1.6.4","release","game/1.6.4/index.html"],
+    ["1.5.2 WASM","Minecraft 1.5.2","release","game/1.5.2-wasm/index.html"],
+    ["1.5.2 (sp2.01)","Minecraft 1.5.2","release","game/1.5.2/index.html"],
+    ["1.4.7 WASM","Minecraft 1.4.7","release","game/1.4.7-wasm/index.html"],
+    ["1.4.7","Minecraft 1.4.7","release","game/1.4.7/index.html"],
+    ["1.3.2 WASM","Minecraft 1.3.2","release","game/1.3.2-wasm/index.html"],
+    ["1.2.5 WASM","Minecraft 1.2.5","release","game/1.2.5-wasm/index.html"],
+    ["1.2.5","Minecraft 1.2.5","release","game/1.2.5/index.html"],
+    ["1.2.3 WASM","Minecraft 1.2.3","release","game/1.2.3-wasm/index.html"],
+    ["1.2.3","Minecraft 1.2.3","release","game/1.2.3/index.html"],
+    ["1.1","Minecraft 1.1","release","game/1.1/index.html"],
+    ["1.0 WASM","Minecraft 1.0","release","game/1.0-wasm/index.html"],
+    ["1.0","Minecraft 1.0","release","game/1.0/index.html"],
+    ["Beta 1.9 Pre 5 WASM","Minecraft Beta 1.9 Pre-release 5","beta","game/beta-1.9-wasm/index.html"],
+    ["Beta 1.9 Pre 5","Minecraft Beta 1.9 Pre-release 5","beta","game/beta-1.9/index.html"],
+    ["Beta 1.8.1 WASM","Minecraft Beta 1.8.1","beta","game/beta-1.8.1-wasm/index.html"],
+    ["Beta 1.8.1","Minecraft Beta 1.8.1","beta","game/beta-1.8.1/index.html"],
+    ["Beta 1.7.3","Minecraft Beta 1.7.3","beta","game/beta-1.7.3/index.html"],
+    ["Beta 1.6.4","Minecraft Beta 1.6.4","beta","game/beta-1.6.4/index.html"],
+    ["Beta 1.5","Minecraft Beta 1.5","beta","game/beta-1.5/index.html"],
+    ["Beta 1.4","Minecraft Beta 1.4","beta","game/beta-1.4/index.html"],
+    ["Beta 1.3 WASM","Minecraft Beta 1.3","beta","game/beta-1.3-wasm/index.html"],
+    ["Beta 1.3","Minecraft Beta 1.3","beta","game/beta-1.3/index.html"],
+    ["Beta 1.2","Minecraft Beta 1.2","beta","game/beta-1.2/index.html"],
+    ["Beta 1.1","Minecraft Beta 1.1","beta","game/beta-1.1/index.html"],
+    ["Beta 1.0.2 WASM","Minecraft Beta 1.0.2","beta","game/beta-1.0.2/index.html"],
+    ["Beta 1.0","Minecraft Beta 1.0","beta","game/beta-1.0/index.html"],
+    ["Alpha 1.2.6 WASM","Minecraft Alpha 1.2.6","classic","game/alpha-1.2.6-wasm/index.html"],
+    ["Alpha 1.2.6","Minecraft Alpha 1.2.6","classic","game/alpha-1.2.6/index.html"],
+    ["Alpha 1.1.2_01","Minecraft Alpha 1.1.2_01","classic","game/alpha-1.1.2_01/index.html"],
+    ["Alpha 1.0.16_02 WASM","Minecraft Alpha 1.0.16_02","classic","game/alpha-1.0.16_02-wasm/index.html"],
+    ["Alpha 1.0.6_03","Minecraft Alpha 1.0.6_03","classic","game/alpha-1.0.6_03/index.html"],
+    ["Alpha 1.0.4","Minecraft Alpha 1.0.4","classic","game/alpha-1.0.4/index.html"],
+    ["Alpha 1.0.1_01","Minecraft Alpha 1.0.1_01","classic","game/alpha-1.0.1_01/index.html"],
+    ["Infdev WASM","Minecraft Infdev","classic","game/infdev-wasm/index.html"],
+    ["Indev 20100223 WASM","Minecraft Indev 20100223","classic","game/indev-20100223-wasm/index.html"],
+    ["Indev 20100219 WASM","Minecraft Indev 20100219","classic","game/indev-20100219-wasm/index.html"],
+    ["Indev 20100214 WASM","Minecraft Indev 20100214","classic","game/indev-20100214-wasm/index.html"],
+    ["Indev 20100214","Minecraft Indev 20100214","classic","game/indev-20100214/index.html"],
+    ["Indev","Minecraft Indev","classic","game/indev/index.html"],
+    ["4K","Minecraft 4K","classic","game/4k/index.html"],
+    ["Classic 0.3.0 WASM","Minecraft Classic 0.3.0","classic","game/classic-0.3.0-wasm/index.html"],
+    ["Classic 0.0.25a_05 WASM","Minecraft Classic 0.0.25a_05","classic","game/classic-0.0.25a-05-wasm/index.html"],
+    ["Classic 0.0.24a_03 WASM","Minecraft Classic 0.0.24a_03","classic","game/classic-0.0.24a-03-wasm/index.html"],
+    ["Classic 0.0.23a_01 WASM","Minecraft Classic 0.0.23a_01","classic","game/classic-0.0.23a-01-wasm/index.html"],
+    ["Classic 0.0.22a_05 WASM","Minecraft Classic 0.0.22a_05","classic","game/classic-0.0.22a-05-wasm/index.html"],
+    ["Classic 0.0.21a WASM","Minecraft Classic 0.0.21a","classic","game/classic-0.0.21a-wasm/index.html"],
+    ["Classic 0.0.20a_02 WASM","Minecraft Classic 0.0.20a_02","classic","game/classic-0.0.20a-02-wasm/index.html"],
+    ["Classic 0.0.19a_06 WASM","Minecraft Classic 0.0.19a_06","classic","game/classic-0.0.19a-06-wasm/index.html"],
+    ["Classic 0.0.18a_02 WASM","Minecraft Classic 0.0.18a_02","classic","game/classic-0.0.18a-02-wasm/index.html"],
+    ["Classic 0.0.17a WASM","Minecraft Classic 0.0.17a","classic","game/classic-0.0.17a-wasm/index.html"],
+    ["Classic 0.0.16a_02 WASM","Minecraft Classic 0.0.16a_02","classic","game/classic-0.0.16a-02-wasm/index.html"],
+    ["Classic 0.0.15a WASM","Minecraft Classic 0.0.15a","classic","game/classic-0.0.15a-wasm/index.html"],
+    ["Classic 0.0.14a_08 WASM","Minecraft Classic 0.0.14a_08","classic","game/classic-0.0.14a-08-wasm/index.html"],
+    ["Classic 0.0.13a_03 WASM","Minecraft Classic 0.0.13a_03","classic","game/classic-0.0.13a-03-wasm/index.html"],
+    ["Classic 0.0.12a_03 WASM","Minecraft Classic 0.0.12a_03","classic","game/classic-0.0.12a-03-wasm/index.html"],
+    ["Classic 0.0.11a WASM","Minecraft Classic 0.0.11a","classic","game/classic-0.0.11a-wasm/index.html"],
+    ["Pre-Classic RD-161348 WASM","Minecraft Pre-Classic RD-161348","classic","game/pre-classic-rd-161348-wasm/index.html"],
+    ["Pre-Classic RD-160052 WASM","Minecraft Pre-Classic RD-160052","classic","game/pre-classic-rd-160052-wasm/index.html"],
+    ["Pre-Classic RD-132328 WASM","Minecraft Pre-Classic RD-132328","classic","game/pre-classic-rd-132328-wasm/index.html"],
+    ["Pre-Classic RD-132211 WASM","Minecraft Pre-Classic RD-132211","classic","game/pre-classic-rd-132211-wasm/index.html"],
+    ["Pre-Classic RD-131655 WASM","Minecraft Pre-Classic RD-131655","classic","game/pre-classic-rd-131655-wasm/index.html"],
+    ["Chromium Client (26.2)","Custom client · modern","client","game/Chromium%20Client/index.html"],
+    ["GX-Client (1.8.8)","Custom client · 1.8.8","client","game/GX-Client/index.html"],
+    ["Aero Client (1.12.2)","Custom client · 1.12.2","client","game/Aero%20Client/index.html"],
+    ["Myven Client (1.8.8)","Custom client · 1.8.8","client","game/Myven%20Client/index.html"],
+    ["Reflex Client (1.8.8)","Custom client · 1.8.8","client","game/Reflex%20Client/index.html"],
+    ["Tuff Client (1.12.2)","Custom client · 1.12.2","client","game/Tuff%20Client/index.html"],
+    ["Tuff Client Beta (1.12.2)","Custom client · 1.12.2 beta","client","game/Tuff%20Client%20Beta/index.html"],
+    ["EB Client (1.8.8)","Custom client · 1.8.8","client","game/EB%20Client/index.html"],
+    ["EB Client (1.14.4)","Custom client · 1.14.4","client","game/EB%20Client%201.14.4/index.html"],
+    ["EB Client (1.8.8 alt)","Custom client · 1.8.8","client","game/EB%20Client%201.8.8/index.html"],
+    ["Precision Client (1.8.8)","Custom client · 1.8.8","client","game/Precision%20Client/index.html"],
+    ["Huzzium Client (1.8.8)","Custom client · 1.8.8","client","game/Huzzium%20Client/index.html"],
+    ["Eclipse Client (1.8.8)","Custom client · 1.8.8","client","game/Eclipse%20Client/index.html"],
+    ["Pixel Client (1.12.2)","Custom client · 1.12.2","client","game/Pixel%20Client/index.html"],
+    ["EFI (1.12.2)","Custom client · 1.12.2","client","game/efi-1.12.2/index.html"],
+    ["EFI (1.8.8)","Custom client · 1.8.8","client","game/efi-1.8.8/index.html"],
+    ["Kozmo Client (1.12.2)","Custom client · 1.12.2","client","game/Kozmo%20Client/index.html"],
+    ["Astra Client (1.8.8)","Custom client · 1.8.8","client","game/Astra%20Client/index.html"],
+    ["Astra Client 2 (1.8.8)","Custom client · 1.8.8","client","game/Astra%20Client%202-1.8.8/index.html"],
+    ["Resent Client (1.8.8)","Custom client · 1.8.8","client","game/Resent%20Client/index.html"],
+    ["Eaglet (1.8.8)","Custom client · 1.8.8","client","game/Eaglet/index.html"],
+    ["Shadow Network (1.12.2)","Custom client · 1.12.2","client","game/Shadow%20Network/index.html"],
+    ["Larp Client (1.14.4)","Custom client · 1.14.4","client","game/Larp%20Client%201.14.4/index.html"],
+    ["Larp Client (1.12.2)","Custom client · 1.12.2","client","game/Larp%20Client%201.12.2/index.html"],
+    ["Eaglerforge (1.8.8)","Custom client · 1.8.8","client","game/Eaglerforge/index.html"],
+    ["The Broken Script (1.8.8)","Custom client · 1.8.8","client","game/The%20Broken%20Script%201.8.8/index.html"],
+    ["Forge 1.6.4","Custom client · Forge 1.6.4","client","game/Forge%201.6.4/index.html"],
+    ["Forge 1.0.0 WASM","Custom client · Forge 1.0.0","client","game/Forge%201.0.0/index.html"],
+    ["Modern Client WASM","Custom client · modern WASM","client","game/Modern%20Client/index.html"]
+  ];
+  function renderGXCatalog() {
+    const host = $("gxCatalog"), search = $("gxCatalogSearch"), filter = $("gxCatalogFilter");
+    if (!host || !search || !filter) return;
+    const q = search.value.trim().toLowerCase(), group = filter.value;
+    const items = GX_CATALOG.filter(([name,desc,type,path]) =>
+      (group === "all" || type === group) && (!q || (name+" "+desc).toLowerCase().includes(q))
+    );
+    host.replaceChildren();
+    for (const [name,desc,type,path] of items) {
+      const link = document.createElement("a");
+      link.className = "gx-catalog-card"; link.href = "https://gx-launcher.github.io/" + path;
+      link.target = "_blank"; link.rel = "noopener noreferrer";
+      const badge = document.createElement("span"); badge.className = "gx-catalog-badge";
+      badge.textContent = type === "client" ? "Custom client" : type === "beta" ? "Beta" : type === "classic" ? "Classic era" : "Release";
+      const title = document.createElement("strong"); title.textContent = name;
+      const sub = document.createElement("small"); sub.textContent = desc + " · Opens in new tab ↗";
+      link.append(badge,title,sub); host.append(link);
+    }
+    $("gxCatalogCount").textContent = items.length + " / " + GX_CATALOG.length + " entries";
+    if (!items.length) host.innerHTML = '<p class="muted">No matching clients. Try another search.</p>';
+  }
+  $("gxCatalogSearch")?.addEventListener("input", renderGXCatalog);
+  $("gxCatalogFilter")?.addEventListener("change", renderGXCatalog);
+  renderGXCatalog();
 
   /* ---------- Multi-client library ---------- */
   async function renderClientLibrary() {
