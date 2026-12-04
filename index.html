@@ -1213,7 +1213,7 @@ input[type=range]{width:150px;accent-color:var(--red)}
           const vr=await fetch(MODRINTH_API+"/project/"+encodeURIComponent(project.project_id)+"/version");
           if(!vr.ok)return null;
           const versions=await vr.json();
-          const zipVersions=versions.map(version=>({...version,zipFiles:(version.files||[]).filter(file=>/\\.zip$/i.test(file.filename||""))})).filter(version=>version.zipFiles.length);
+          const zipVersions=versions.map(version=>({...version,zipFiles:(version.files||[]).filter(file=>(file.filename||"").toLowerCase().endsWith(".zip"))})).filter(version=>version.zipFiles.length);
           return zipVersions.length?{project,versions:zipVersions}:null;
         }catch(_){return null;}
       }));
