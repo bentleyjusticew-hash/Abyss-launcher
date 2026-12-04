@@ -418,7 +418,7 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
 /* Account form polish */
 #accountUsername,#accountNewPassword{width:100%;min-height:42px;padding:10px 12px;border-radius:9px;border:1px solid var(--line);background:#09090e;color:var(--text);font:inherit}
 #authControls small{display:block;margin-top:5px}
-</style>
+\n/* Abyss Command Center */\n.feature-tool{margin:14px 0}.feature-tool h3{font:600 1.2rem var(--display);margin:0 0 8px}.tool-results{margin-top:14px;display:grid;gap:9px}.tool-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px;border:1px solid var(--line);border-radius:10px;background:#09090e;min-width:0}.tool-row small{display:block;color:var(--muted);overflow-wrap:anywhere}.tool-row strong{overflow-wrap:anywhere}.tool-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:14px}.achievement{padding:13px;border:1px solid var(--line);border-radius:10px;background:#09090e}.achievement.unlocked{border-color:#7c2633;box-shadow:inset 0 0 20px rgba(229,25,45,.08)}.achievement strong{display:block}.achievement small{color:var(--muted)}.shortcut-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.shortcut-grid>div{display:flex;align-items:center;gap:5px;flex-wrap:wrap;color:var(--muted)}.shortcut-grid span{margin-left:auto}kbd{padding:3px 7px;border:1px solid #51303a;border-radius:6px;background:#1a1115;color:#fff;font:600 .78rem var(--body)}#abyssFx{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.55;background-image:radial-gradient(circle at 20% 110%,rgba(255,70,35,.25),transparent 30%),radial-gradient(circle at 80% 100%,rgba(229,25,45,.2),transparent 35%);animation:abyssDrift 16s ease-in-out infinite alternate}#abyssFx.stars{background-image:radial-gradient(2px 2px at 20% 30%,#fff8,transparent),radial-gradient(1px 1px at 70% 65%,#fff9,transparent),radial-gradient(2px 2px at 45% 80%,#ff526588,transparent);background-size:180px 180px,240px 240px,300px 300px;animation:abyssStars 22s linear infinite}#abyssFx.waves{background:repeating-radial-gradient(ellipse at 50% 120%,transparent 0 25px,rgba(229,25,45,.12) 27px 29px,transparent 32px 55px);animation:abyssDrift 12s ease-in-out infinite alternate}#abyssFx.embers{background-image:radial-gradient(2px 2px at 15% 80%,#ff694b99,transparent),radial-gradient(3px 3px at 75% 95%,#ff352f88,transparent),radial-gradient(2px 2px at 48% 65%,#ffb15b77,transparent);background-size:140px 200px,210px 260px,170px 230px;animation:abyssStars 18s linear infinite}@keyframes abyssDrift{to{transform:translateY(-18px) scale(1.04)}}@keyframes abyssStars{to{background-position:0 -400px,0 -500px,0 -350px}}@media(prefers-reduced-motion:reduce){#abyssFx{animation:none!important}}\n</style>
 </head>
 <body>
 <canvas id="bg" aria-hidden="true"></canvas>
@@ -441,6 +441,7 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
     <a href="#home" data-link="home" data-icon="▶" title="Play">Play</a>
     <a href="#library" data-link="library" data-icon="▦" title="Client Library">Client Library</a>
     <a href="#profiles" data-link="profiles" data-icon="◈" title="Profiles">Profiles</a>
+    <a href="#command" data-link="command" data-icon="✦" title="Abyss Command Center">Command Center</a>
     <a href="#servers" data-link="servers" data-icon="◎" title="Server Browser">Server Browser</a>
     <a href="#modrinth" data-link="modrinth" data-icon="◇" title="Modrinth ZIPs">Modrinth ZIPs</a>
     <a href="#social" data-link="social" data-icon="♧" title="Friends & Chat">Friends & Chat</a>
@@ -749,6 +750,53 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
         <p>Game saves live in your browser storage. Clearing site data, private browsing, or opening the client from a different address creates a separate save space. Keep using the same launch mode to keep the same saves.</p></details>
       <details><summary>Is my file uploaded anywhere?</summary>
         <p>No. Abyss runs entirely in your browser. There is no server and no analytics.</p></details>
+    </div>
+  </section>
+
+  <!-- ABYSS COMMAND CENTER -->
+  <section class="page" data-page="command" hidden>
+    <h2 class="page-title">Abyss Command Center</h2>
+    <p class="muted">Local tools for your saved clients, downloads, appearance and launcher controls. Files and preferences stay in this browser.</p>
+    <div class="panel feature-tool">
+      <h3>Client Updater</h3>
+      <p class="muted">Paste a version-manifest URL for a client. The manifest must be JSON with <code>version</code> and <code>url</code> fields. Abyss checks versions; it never updates files without your confirmation.</p>
+      <div class="row"><label class="field grow"><span class="field-label">Update manifest URL</span><input id="updateManifest" type="url" placeholder="https://example.com/abyss-client.json"></label><button class="btn" id="checkUpdates" type="button">Check updates</button></div>
+      <div id="updateResults" class="tool-results muted">No update check yet.</div>
+    </div>
+    <div class="panel feature-tool">
+      <h3>Custom Backgrounds & Effects</h3>
+      <p class="muted">Choose an animated atmosphere. Effects are decorative and can be disabled for performance.</p>
+      <div class="row"><label class="field grow"><span class="field-label">Background effect</span><select id="fxPreset"><option value="embers">Rising embers</option><option value="stars">Starfield</option><option value="waves">Red waves</option><option value="none">Off</option></select></label><label class="field"><span class="field-label">Effect intensity</span><input id="fxIntensity" type="range" min="0" max="100" value="55"></label></div>
+      <label class="file-box" style="margin-top:12px"><span class="file-icon">▧</span><span class="file-text"><span class="file-name">Choose background image</span><span class="file-meta">PNG, JPG or WebP · stored locally</span></span><input id="fxImage" type="file" accept="image/png,image/jpeg,image/webp" hidden></label>
+      <div class="btn-row" style="margin-top:12px"><button class="btn ghost small" id="clearFxImage" type="button">Remove image</button></div>
+    </div>
+    <div class="panel feature-tool">
+      <div class="server-list-head"><h3>Abyss Achievements</h3><span class="gx-catalog-count" id="achievementCount">0 unlocked</span></div>
+      <div id="achievementList" class="tool-grid"></div>
+    </div>
+    <div class="panel feature-tool">
+      <div class="server-list-head"><h3>Plugin & Mod Manager</h3><span class="gx-catalog-count" id="addonCount">0 files</span></div>
+      <p class="muted">Organize ZIP, JAR and other downloaded files locally. Abyss stores and labels them; it does not install or execute them.</p>
+      <div class="row"><label class="file-box grow"><span class="file-icon">＋</span><span class="file-text"><span class="file-name">Import plugin or mod files</span><span class="file-meta">Multiple files supported</span></span><input id="addonFiles" type="file" multiple hidden></label><label class="field"><span class="field-label">Category</span><select id="addonCategory"><option>Mods</option><option>Plugins</option><option>Resource packs</option><option>Other</option></select></label></div>
+      <div id="addonList" class="tool-results">No files organized yet.</div>
+    </div>
+    <div class="panel feature-tool">
+      <h3>Client Comparison</h3>
+      <p class="muted">Compare saved HTML builds by detected version, file size and saved date.</p>
+      <div class="row"><label class="field grow"><span class="field-label">First client</span><select id="compareA"></select></label><label class="field grow"><span class="field-label">Second client</span><select id="compareB"></select></label><button class="btn" id="compareClients" type="button">Compare</button></div>
+      <div id="compareResult" class="tool-results muted">Save at least two clients to compare them.</div>
+    </div>
+    <div class="panel feature-tool">
+      <h3>Command Center Shortcuts</h3>
+      <div class="shortcut-grid"><div><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd><span>Go to Play</span></div><div><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>L</kbd><span>Open Client Library</span></div><div><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd><span>Open Server Browser</span></div><div><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>A</kbd><span>Open Command Center</span></div><div><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>M</kbd><span>Toggle music</span></div></div>
+    </div>
+    <div class="panel feature-tool">
+      <h3>Music Player</h3>
+      <p class="muted">Choose an audio file from your device. Playback stays local and stops when you close the page.</p>
+      <div class="row"><label class="file-box grow"><span class="file-icon">♫</span><span class="file-text"><span class="file-name" id="musicName">Choose audio file</span><span class="file-meta">MP3, OGG, WAV or supported browser audio</span></span><input id="musicFile" type="file" accept="audio/*" hidden></label><button class="btn" id="musicToggle" type="button">Play</button><button class="btn ghost" id="musicStop" type="button">Stop</button></div>
+      <div class="setting last"><div><div class="s-title">Volume</div><div class="s-desc">Music player volume</div></div><input id="musicVolume" type="range" min="0" max="100" value="35" aria-label="Music volume"></div>
+      <audio id="abyssAudio" loop></audio>
+      <p id="musicStatus" class="muted">No track selected.</p>
     </div>
   </section>
 
@@ -1763,6 +1811,52 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
       settings.theme=data.theme||"abyss";settings.accent=data.accent||"#e5192d";settings.themeStyle=["glass","solid","minimal"].includes(data.themeStyle)?data.themeStyle:"glass";settings.themeBackground=data.themeBackground||"";saveSettings();applySettings();toast("Theme imported.");
     }catch(error){toast(error.message||"Could not import that theme.");}finally{$("themeImportFile").value="";}
   };
+
+
+  /* ---------- Abyss Command Center tools ---------- */
+  const ACH_KEY="abyss.achievements.v1", ADDON_KEY="abyss.addons.v1", FX_KEY="abyss.fx.v1";
+  const readJson=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key)||"null")??fallback;}catch(_){return fallback;}};
+  const writeJson=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));}catch(_){toast("Browser storage is full.");}};
+  const achievementDefs=[
+    ["first_visit","Welcome to the Abyss","Open the launcher for the first time."],
+    ["first_launch","Into the Deep","Launch a client for the first time."],
+    ["collector","Client Collector","Save 3 clients in your library."],
+    ["five_launches","Regular Player","Launch a client 5 times."],
+    ["theme_changer","Make It Yours","Use a custom launcher theme."],
+    ["organizer","Well Organized","Add a file to the Plugin & Mod Manager."]
+  ];
+  let achievements=readJson(ACH_KEY,[]);
+  function unlockAchievement(id){if(!achievements.includes(id)){achievements.push(id);writeJson(ACH_KEY,achievements);renderAchievements();toast("Achievement unlocked: "+(achievementDefs.find(x=>x[0]===id)?.[1]||id));}}
+  function renderAchievements(){const host=$("achievementList");if(!host)return;host.replaceChildren();$("achievementCount").textContent=achievements.length+" / "+achievementDefs.length+" unlocked";achievementDefs.forEach(([id,name,desc])=>{const card=document.createElement("div");card.className="achievement"+(achievements.includes(id)?" unlocked":"");const title=document.createElement("strong"),detail=document.createElement("small");title.textContent=(achievements.includes(id)?"✦ ":"◇ ")+name;detail.textContent=desc;card.append(title,detail);host.append(card);});}
+  unlockAchievement("first_visit");
+  const fxState=readJson(FX_KEY,{preset:"embers",intensity:55,image:""});
+  let fx=document.getElementById("abyssFx");if(!fx){fx=document.createElement("div");fx.id="abyssFx";document.body.prepend(fx);}
+  function applyFx(){fx.className=fxState.preset==="none"?"":fxState.preset;fx.style.opacity=String(Math.max(0,Math.min(100,fxState.intensity))/100);fx.style.backgroundImage=fxState.image?'linear-gradient(rgba(4,4,8,.68),rgba(4,4,8,.78)),url("'+fxState.image+'")':"";fx.style.backgroundSize=fxState.image?"cover":"";}
+  $("fxPreset").value=fxState.preset;$("fxIntensity").value=fxState.intensity;applyFx();
+  $("fxPreset").onchange=()=>{fxState.preset=$("fxPreset").value;writeJson(FX_KEY,fxState);applyFx();};
+  $("fxIntensity").oninput=()=>{fxState.intensity=Number($("fxIntensity").value);writeJson(FX_KEY,fxState);applyFx();};
+  $("fxImage").onchange=async()=>{const f=$("fxImage").files?.[0];if(!f)return;if(!/^image\/(png|jpeg|webp)$/.test(f.type)||f.size>3*1024*1024){toast("Choose a PNG, JPG or WebP image under 3 MB.");return;}const reader=new FileReader();reader.onload=()=>{fxState.image=reader.result;writeJson(FX_KEY,fxState);applyFx();toast("Background image applied.");};reader.readAsDataURL(f);};
+  $("clearFxImage").onclick=()=>{fxState.image="";writeJson(FX_KEY,fxState);applyFx();};
+  const addonRows=readJson(ADDON_KEY,[]);
+  function renderAddons(){const host=$("addonList");host.replaceChildren();$("addonCount").textContent=addonRows.length+" files";if(!addonRows.length){host.textContent="No files organized yet.";return;}addonRows.forEach((item,index)=>{const row=document.createElement("div");row.className="tool-row";const info=document.createElement("div"),name=document.createElement("strong"),meta=document.createElement("small");name.textContent=item.name;meta.textContent=item.category+" · "+(item.size/1048576).toFixed(2)+" MB · "+new Date(item.addedAt).toLocaleDateString();info.append(name,meta);const del=document.createElement("button");del.className="btn danger small";del.textContent="Remove";del.onclick=()=>{addonRows.splice(index,1);writeJson(ADDON_KEY,addonRows);renderAddons();};row.append(info,del);host.append(row);});}
+  $("addonFiles").onchange=()=>{const files=[...$("addonFiles").files||[]];files.forEach(file=>{if(file.size>100*1024*1024){toast(file.name+" is too large (100 MB max).");return;}addonRows.unshift({name:file.name,size:file.size,type:file.type,category:$("addonCategory").value,addedAt:Date.now()});});writeJson(ADDON_KEY,addonRows);renderAddons();if(files.length)unlockAchievement("organizer");$("addonFiles").value="";};
+  renderAddons();renderAchievements();
+  async function fillCompare(){const clients=await idb.getClients().catch(()=>[]);for(const id of ["compareA","compareB"]){const select=$(id),old=select.value;select.replaceChildren();clients.forEach(c=>{const o=document.createElement("option");o.value=c.id;o.textContent=c.name+" · "+(c.version||"Unknown");select.append(o);});if(clients.some(c=>c.id===old))select.value=old;}return clients;}
+  $("compareClients").onclick=async()=>{const clients=await fillCompare(),a=clients.find(c=>c.id===$("compareA").value),b=clients.find(c=>c.id===$("compareB").value),host=$("compareResult");host.replaceChildren();if(!a||!b||a.id===b.id){host.textContent="Choose two different saved clients.";return;}const table=document.createElement("div");table.className="tool-grid";[[a,"Client A"],[b,"Client B"]].forEach(([c,label])=>{const card=document.createElement("div");card.className="achievement";const h=document.createElement("strong");h.textContent=label+" · "+c.name;const p=document.createElement("small");p.textContent="Version: "+(c.version||"Unknown")+"\nSize: "+((c.file?.size||0)/1048576).toFixed(2)+" MB\nSaved: "+(c.addedAt?new Date(c.addedAt).toLocaleString():"Unknown");card.append(h,p);table.append(card);});host.append(table);};
+  fillCompare();
+  $("checkUpdates").onclick=async()=>{const url=$("updateManifest").value.trim(),host=$("updateResults");host.textContent="Checking manifest…";if(!url)return host.textContent="Enter a manifest URL first.";try{const parsed=new URL(url);if(!["https:","http:"].includes(parsed.protocol))throw new Error("Use an HTTP or HTTPS manifest URL.");const response=await fetch(parsed.href,{cache:"no-store"});if(!response.ok)throw new Error("Manifest request failed: HTTP "+response.status);const manifest=await response.json();if(!manifest.version||!manifest.url)throw new Error("Manifest needs version and url fields.");const clients=await idb.getClients();host.replaceChildren();const candidates=clients.filter(c=>String(c.name).toLowerCase().includes(String(manifest.client||"").toLowerCase()));if(!candidates.length){host.textContent="No matching saved clients found. Add a client field to the manifest to target its filename, or leave client blank to match all.";return;}candidates.forEach(c=>{const row=document.createElement("div");row.className="tool-row";const info=document.createElement("div"),title=document.createElement("strong"),meta=document.createElement("small");title.textContent=c.name;meta.textContent="Saved: "+(c.version||"Unknown")+" · Available: "+manifest.version;info.append(title,meta);const update=document.createElement("button");update.className="btn small";update.textContent="Download update";update.onclick=async()=>{if(!confirm("Download "+manifest.version+" and replace "+c.name+" in your local library?"))return;try{const u=new URL(manifest.url,parsed.href);if(!["https:","http:"].includes(u.protocol))throw new Error("Invalid update URL.");const fileResponse=await fetch(u.href);if(!fileResponse.ok)throw new Error("Download failed: HTTP "+fileResponse.status);const blob=await fileResponse.blob();if(blob.size>600*1024*1024)throw new Error("Update is too large.");const file=new File([blob],c.name,{type:"text/html"});await idb.saveClient({...c,file,version:String(manifest.version),updatedAt:Date.now()});await renderClientLibrary();await fillCompare();toast("Client updated in your local library.");update.disabled=true;update.textContent="Updated";}catch(err){toast(err.message);}};row.append(info,update);host.append(row);});}catch(err){host.textContent="Update check failed: "+err.message+" (The server must allow browser CORS requests.)";}};
+  const music=$("abyssAudio");let musicUrl="";
+  $("musicFile").onchange=()=>{const file=$("musicFile").files?.[0];if(!file)return;if(!file.type.startsWith("audio/"))return toast("Choose an audio file.");if(musicUrl)URL.revokeObjectURL(musicUrl);musicUrl=URL.createObjectURL(file);music.src=musicUrl;$("musicName").textContent=file.name;$("musicStatus").textContent="Ready · "+file.name;$("musicToggle").textContent="Play";};
+  $("musicVolume").oninput=()=>(music.volume=Number($("musicVolume").value)/100);music.volume=.35;
+  $("musicToggle").onclick=async()=>{if(!music.src)return toast("Choose an audio file first.");if(music.paused){try{await music.play();$("musicToggle").textContent="Pause";$("musicStatus").textContent="Playing · "+$("musicName").textContent;}catch(_){toast("Your browser blocked playback. Press Play again.");}}else{music.pause();$("musicToggle").textContent="Play";$("musicStatus").textContent="Paused.";}}
+  $("musicStop").onclick=()=>{music.pause();music.currentTime=0;$("musicToggle").textContent="Play";$("musicStatus").textContent="Stopped.";};
+  document.addEventListener("keydown",e=>{if(!(e.ctrlKey&&e.shiftKey)||e.altKey||e.metaKey)return;const tag=document.activeElement?.tagName;if(["INPUT","TEXTAREA","SELECT"].includes(tag)||document.activeElement?.isContentEditable)return;const routes={p:"home",l:"library",s:"servers",a:"command"};const key=e.key.toLowerCase();if(routes[key]){e.preventDefault();location.hash="#"+routes[key];}else if(key==="m"){e.preventDefault();$("musicToggle").click();}});
+  const priorRecordRecentPlay=recordRecentPlay;
+  recordRecentPlay=function(){priorRecordRecentPlay();unlockAchievement("first_launch");const rows=readLocalList(RECENT_KEY);if(rows.length>=5)unlockAchievement("five_launches");};
+  const priorRenderClientLibrary=renderClientLibrary;
+  renderClientLibrary=async function(){await priorRenderClientLibrary();const clients=await idb.getClients().catch(()=>[]);if(clients.length>=3)unlockAchievement("collector");};
+  const priorApplyTheme=applyTheme;
+  applyTheme=function(){priorApplyTheme();if(settings.theme==="custom")unlockAchievement("theme_changer");};
 
   /* ---------- Init ---------- */
   applySettings();
