@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Abyss Client — Eaglercraft 26.2 Launcher</title>
+<meta name="description" content="Abyss Client is a browser launcher for your own local Eaglercraft 26.2 HTML file.">
+<meta name="theme-color" content="#07070a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307070a'/%3E%3Cpath d='M32 10 12 54h9l4-10h14l4 10h9L32 10Zm0 16 5 12H27l5-12Z' fill='%23e5192d'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#050507;
+  --panel:#0d0d12;
+  --panel-2:#14141b;
+  --line:#2a1519;
+  --text:#ece9ea;
+  --muted:#9a9296;
+  --red:#e5192d;
+  --red-hi:#ff3b4e;
+  --red-deep:#6e0b17;
+  --glow:.6;
+  --radius:14px;
+  --display:"Chakra Petch","Segoe UI",system-ui,sans-serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;
+  background:var(--bg);color:var(--text);font:400 16px/1.6 var(--body);
+  padding-top:env(safe-area-inset-top,0);
+  overflow-x:hidden;
+}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+.vignette{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 0%,rgba(229,25,45,calc(var(--glow)*.22)),transparent 55%),
+             radial-gradient(ellipse at 50% 120%,rgba(110,11,23,calc(var(--glow)*.5)),transparent 60%),
+             radial-gradient(ellipse at center,transparent 40%,rgba(0,0,0,.65))}
+a{color:var(--red-hi)}
+code{background:#1b0f12;border:1px solid var(--line);padding:1px 6px;border-radius:6px;font-size:.9em}
+:focus-visible{outline:2px solid var(--red-hi);outline-offset:3px}
+[hidden]{display:none!important}
+
+/* Top bar */
+.topbar{
+  position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;
+  padding:12px clamp(16px,4vw,40px);
+  background:rgba(5,5,7,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text)}
+.logo{width:34px;height:34px;color:var(--red);filter:drop-shadow(0 0 calc(10px*var(--glow)*2) var(--red))}
+.brand-name{font:600 1.25rem/1 var(--display);letter-spacing:.02em}
+.brand-name b{color:var(--red);font-weight:700}
+.nav{display:flex;gap:6px}
+.nav a{
+  color:var(--muted);text-decoration:none;padding:8px 14px;border-radius:999px;
+  font:500 .95rem var(--display);transition:color .15s,background .15s;
+}
+.nav a:hover{color:var(--text);background:#16161d}
+.nav a.active{color:#fff;background:linear-gradient(180deg,rgba(229,25,45,.25),rgba(229,25,45,.1));box-shadow:inset 0 0 0 1px rgba(229,25,45,.5)}
+.burger{display:none;background:none;border:1px solid var(--line);border-radius:10px;width:44px;height:44px;padding:0;cursor:pointer;
+  flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.burger span{display:block;width:20px;height:2px;background:var(--text);border-radius:2px;transition:transform .2s,opacity .2s}
+.burger[aria-expanded="true"] span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.burger[aria-expanded="true"] span:nth-child(2){opacity:0}
+.burger[aria-expanded="true"] span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+
+main{position:relative;z-index:1;flex:1;width:100%;max-width:880px;margin:0 auto;padding:clamp(20px,5vw,56px) clamp(16px,4vw,32px) 40px}
+
+/* Hero */
+.hero{text-align:center;margin-bottom:32px}
+.hero-mark{width:96px;height:96px;color:var(--red);filter:drop-shadow(0 0 calc(28px*var(--glow)) var(--red));
+  animation:pulse 4.5s ease-in-out infinite}
+@keyframes pulse{50%{filter:drop-shadow(0 0 calc(46px*var(--glow)) var(--red-hi));transform:scale(1.03)}}
+.hero h1{font:700 clamp(2.6rem,9vw,4.6rem)/1 var(--display);margin:14px 0 12px;letter-spacing:.01em;
+  text-shadow:0 0 calc(40px*var(--glow)) rgba(229,25,45,.55)}
+.lead{max-width:520px;margin:0 auto;color:var(--muted);font-size:1.05rem}
+
+/* Panels */
+.panel{
+  background:linear-gradient(180deg,var(--panel-2),var(--panel));
+  border:1px solid var(--line);border-radius:var(--radius);padding:clamp(16px,3.5vw,28px);
+  box-shadow:0 0 calc(50px*var(--glow)) rgba(229,25,45,.1),0 20px 50px rgba(0,0,0,.5);
+}
+.page-title{font:700 2rem var(--display);margin:0 0 18px}
+.row{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field.grow{flex:1 1 320px}
+.field-label{font:500 .85rem var(--display);color:var(--muted);letter-spacing:.04em}
+select,input[type=range]{font:inherit}
+select{
+  background:#0a0a0f;color:var(--text);border:1px solid var(--line);border-radius:10px;
+  padding:12px 14px;min-height:48px;cursor:pointer;
+}
+select:hover{border-color:#4a1e26}
+.file-box{
+  display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 12px;cursor:pointer;
+  background:#0a0a0f;border:1px dashed #4a1e26;border-radius:12px;transition:border-color .15s,background .15s;
+}
+.file-box:hover,.file-box.drag{border-color:var(--red);background:#14090c}
+.file-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:#1b0f12;color:var(--red-hi);flex:none}
+.file-text{flex:1;min-width:0}
+.file-name{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file-meta{font-size:.85rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file-box.has-file{border-style:solid;border-color:#5a1823}
+
+.status{display:flex;align-items:flex-start;gap:10px;margin:18px 0;padding:12px 14px;border-radius:10px;background:#0a0a0f;border:1px solid var(--line);font-size:.95rem}
+.status .dot{flex:none;width:10px;height:10px;margin-top:7px;border-radius:50%;background:#6b6266}
+.status[data-state=ready] .dot{background:#3ddc84;box-shadow:0 0 10px #3ddc84}
+.status[data-state=warn] .dot{background:#ffb020;box-shadow:0 0 10px #ffb020}
+.status[data-state=error] .dot{background:var(--red);box-shadow:0 0 10px var(--red)}
+.status[data-state=busy] .dot{background:var(--red-hi);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25}}
+
+/* Play button */
+.play{
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  width:100%;min-height:92px;border:0;border-radius:14px;cursor:pointer;color:#fff;
+  background:linear-gradient(180deg,var(--red-hi),var(--red) 55%,#b00f20);
+  box-shadow:0 0 calc(44px*var(--glow)) rgba(229,25,45,.6),inset 0 1px 0 rgba(255,255,255,.35);
+  transition:transform .12s,box-shadow .2s,filter .2s;
+}
+.play-label{font:700 2.2rem/1 var(--display);letter-spacing:.14em;text-indent:.14em}
+.play-sub{font-size:.85rem;opacity:.85}
+.play:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 0 calc(70px*var(--glow)) rgba(255,59,78,.8),inset 0 1px 0 rgba(255,255,255,.4)}
+.play:active:not(:disabled){transform:translateY(0)}
+.play:disabled{cursor:not-allowed;background:#1a1216;color:#7a6e72;box-shadow:inset 0 0 0 1px var(--line)}
+.row-links{display:flex;justify-content:space-between;margin-top:14px}
+.linkbtn{background:none;border:0;color:var(--muted);font:inherit;font-size:.9rem;cursor:pointer;text-decoration:underline;padding:6px 0}
+.linkbtn:hover{color:var(--red-hi)}
+.notice{margin-top:18px;padding:14px 16px;border-left:3px solid var(--red);background:rgba(229,25,45,.06);border-radius:0 10px 10px 0;color:#cfc6c9;font-size:.92rem}
+.notice strong{color:#fff}
+
+/* Buttons */
+.btn{font:600 .95rem var(--display);padding:12px 20px;min-height:44px;border-radius:10px;border:0;cursor:pointer;color:#fff;
+  background:linear-gradient(180deg,var(--red-hi),var(--red));box-shadow:0 0 18px rgba(229,25,45,.35)}
+.btn.ghost{background:#16161d;box-shadow:inset 0 0 0 1px #34202a;color:var(--text)}
+.btn.ghost:hover{box-shadow:inset 0 0 0 1px var(--red)}
+.btn.danger{background:#2a0c11;box-shadow:inset 0 0 0 1px #6e0b17;color:#ff8a96}
+.btn.small{padding:8px 14px;min-height:38px;font-size:.88rem}
+.btn-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+/* Settings */
+.setting{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:16px 0;border-bottom:1px solid var(--line)}
+.setting.last{border:0}
+.s-title{font-weight:600}
+.s-desc{font-size:.88rem;color:var(--muted);max-width:46ch}
+.switch{position:relative;width:52px;height:30px;flex:none}
+.switch input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;z-index:1}
+.switch span{position:absolute;inset:0;border-radius:999px;background:#241a1e;box-shadow:inset 0 0 0 1px #3a2229;transition:background .2s}
+.switch span::after{content:"";position:absolute;top:4px;left:4px;width:22px;height:22px;border-radius:50%;background:#bbb;transition:transform .2s,background .2s}
+.switch input:checked+span{background:var(--red-deep);box-shadow:inset 0 0 0 1px var(--red)}
+.switch input:checked+span::after{transform:translateX(22px);background:#fff}
+.switch input:focus-visible+span{outline:2px solid var(--red-hi);outline-offset:3px}
+input[type=range]{width:150px;accent-color:var(--red)}
+
+/* Prose / FAQ */
+.prose h3{font:600 1.15rem var(--display);margin:22px 0 6px;color:#fff}
+.prose p,.prose li{color:#cfc6c9}
+.prose ul{padding-left:20px}
+.muted{color:var(--muted)!important;font-size:.85rem}
+.faq details{border-bottom:1px solid var(--line);padding:4px 0}
+.faq details:last-child{border:0}
+.faq summary{cursor:pointer;padding:14px 0;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--red-hi);font:600 1.3rem/1 var(--display)}
+.faq details[open] summary::after{content:"–"}
+.faq p{margin:0 0 14px;color:#cfc6c9}
+
+.footer{position:relative;z-index:1;text-align:center;color:#6f666a;font-size:.8rem;padding:20px 16px calc(24px + env(safe-area-inset-bottom,0))}
+
+/* Overlays */
+.overlay{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;background:rgba(3,3,5,.88);backdrop-filter:blur(8px)}
+.load-card{width:min(420px,100%);text-align:center;padding:30px 24px;border-radius:var(--radius);background:linear-gradient(180deg,var(--panel-2),var(--panel));
+  border:1px solid #4a1e26;box-shadow:0 0 calc(80px*var(--glow)) rgba(229,25,45,.35)}
+.load-card h2{font:700 1.5rem var(--display);margin:14px 0 4px}
+.load-card p{color:var(--muted);margin:0 0 18px;word-break:break-word}
+.load-card.err{border-color:var(--red)}
+.load-card.err h2{color:var(--red-hi);margin-top:0}
+.spinner{position:relative;width:64px;height:64px;margin:0 auto}
+.spinner i{position:absolute;inset:0;border-radius:50%;border:3px solid transparent;border-top-color:var(--red);animation:spin 1.1s linear infinite}
+.spinner i:nth-child(2){inset:8px;border-top-color:var(--red-hi);animation-duration:1.7s;animation-direction:reverse}
+.spinner i:nth-child(3){inset:16px;border-top-color:#8f1424;animation-duration:2.4s}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bar{height:6px;border-radius:99px;background:#1e1519;overflow:hidden;margin-bottom:20px}
+.bar div{height:100%;width:0;background:linear-gradient(90deg,var(--red-deep),var(--red-hi));box-shadow:0 0 12px var(--red);transition:width .2s}
+.bar.indeterminate div{width:35%;animation:slide 1.2s ease-in-out infinite}
+@keyframes slide{0%{margin-left:-35%}100%{margin-left:100%}}
+
+/* Stage */
+.stage{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;background:#000}
+.stage-bar{display:flex;align-items:center;gap:10px;padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top,0));background:#0a0a0e;border-bottom:1px solid var(--line)}
+.stage-title{flex:1;text-align:center;font:600 .95rem var(--display);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stage-actions{display:flex;gap:8px}
+.stage-frame{flex:1;min-height:0;position:relative}
+.stage-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+.stage:fullscreen .stage-bar{display:none}
+
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0));transform:translateX(-50%);z-index:80;
+  background:#1b0f12;border:1px solid var(--red);padding:10px 18px;border-radius:999px;font-size:.92rem;box-shadow:0 0 24px rgba(229,25,45,.4);max-width:92vw}
+
+/* Mobile */
+@media (max-width:720px){
+  .burger{display:flex}
+  .nav{position:absolute;top:100%;left:0;right:0;flex-direction:column;gap:4px;padding:12px 16px 16px;
+    background:rgba(5,5,7,.97);border-bottom:1px solid var(--line);display:none}
+  .nav.open{display:flex}
+  .nav a{padding:14px 16px;border-radius:10px}
+  .setting{flex-direction:column;align-items:flex-start}
+  .setting>select,.setting>input[type=range]{width:100%}
+  .stage-title{display:none}
+  .stage-actions{margin-left:auto}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important;scroll-behavior:auto!important}
+}
+
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+
+<header class="topbar" id="topbar">
+  <a class="brand" href="#home" aria-label="Abyss Client home">
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
+      <circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="2" opacity=".35"/>
+      <circle cx="32" cy="32" r="21" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".2"/>
+      <path d="M32 10 12 54h9l4-10h14l4 10h9L32 10Zm0 16 5 12H27l5-12Z" fill="currentColor"/>
+    </svg>
+    <span class="brand-name">Abyss <b>Client</b></span>
+  </a>
+  <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="nav">
+    <span></span><span></span><span></span>
+  </button>
+  <nav id="nav" class="nav" aria-label="Main">
+    <a href="#home" data-link="home">Play</a>
+    <a href="#settings" data-link="settings">Settings</a>
+    <a href="#about" data-link="about">About</a>
+    <a href="#help" data-link="help">Help</a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <!-- HOME -->
+  <section class="page" data-page="home">
+    <div class="hero">
+      <svg class="hero-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".4"/>
+        <circle cx="32" cy="32" r="22" fill="none" stroke="currentColor" stroke-width="1" opacity=".25"/>
+        <path d="M32 10 12 54h9l4-10h14l4 10h9L32 10Zm0 16 5 12H27l5-12Z" fill="currentColor"/>
+      </svg>
+      <h1>Abyss Client</h1>
+      <p class="lead">A clean launcher for your own Eaglercraft 26.2 file. Pick the HTML file, press Play, and it runs right here in your browser.</p>
+    </div>
+
+    <div class="panel launcher" id="launcher">
+      <div class="row">
+        <label class="field">
+          <span class="field-label">Version</span>
+          <select id="version" aria-label="Eaglercraft version">
+            <option value="26.2" selected>Eaglercraft 26.2</option>
+          </select>
+        </label>
+        <div class="field grow">
+          <span class="field-label">Client file</span>
+          <div class="file-box" id="dropzone" tabindex="0" role="button" aria-label="Choose Eaglercraft HTML file">
+            <div class="file-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>
+            </div>
+            <div class="file-text">
+              <div class="file-name" id="fileName">No file selected</div>
+              <div class="file-meta" id="fileMeta">Tap to choose, or drop an .html file here</div>
+            </div>
+            <button type="button" class="btn ghost small" id="chooseBtn">Choose file</button>
+          </div>
+          <input type="file" id="fileInput" accept=".html,.htm,text/html" hidden>
+        </div>
+      </div>
+
+      <div class="status" id="status" role="status" aria-live="polite" data-state="empty">
+        <span class="dot"></span>
+        <span id="statusText">Select your Eaglercraft 26.2 HTML file to begin.</span>
+      </div>
+
+      <button class="play" id="playBtn" disabled>
+        <span class="play-label">Play</span>
+        <span class="play-sub" id="playSub">Choose a client file first</span>
+      </button>
+
+      <div class="row-links">
+        <button class="linkbtn" id="clearBtn" hidden>Remove file</button>
+        <a class="linkbtn" href="#help">Need help?</a>
+      </div>
+    </div>
+
+    <div class="notice">
+      <strong>Abyss Client is only a launcher.</strong> It does not contain Minecraft or Eaglercraft. You supply your own Eaglercraft 26.2 HTML file, and Abyss runs that file unmodified.
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="page" data-page="settings" hidden>
+    <h2 class="page-title">Settings</h2>
+    <div class="panel settings">
+      <div class="setting">
+        <div><div class="s-title">Launch mode</div><div class="s-desc">Run the game inside this page, or in its own browser tab.</div></div>
+        <select id="setMode"><option value="embed">In this page</option><option value="tab">New tab</option></select>
+      </div>
+      <div class="setting">
+        <div><div class="s-title">Enter fullscreen on launch</div><div class="s-desc">Only applies to in-page mode. Browsers may ask first.</div></div>
+        <label class="switch"><input type="checkbox" id="setFull"><span></span></label>
+      </div>
+      <div class="setting">
+        <div><div class="s-title">Remember my client file</div><div class="s-desc">Keeps a copy of the file in this browser so you can skip choosing it next time. It never leaves your device.</div></div>
+        <label class="switch"><input type="checkbox" id="setRemember" checked><span></span></label>
+      </div>
+      <div class="setting">
+        <div><div class="s-title">Animated background</div><div class="s-desc">Turn off to save battery on phones.</div></div>
+        <label class="switch"><input type="checkbox" id="setAnim" checked><span></span></label>
+      </div>
+      <div class="setting">
+        <div><div class="s-title">Glow intensity</div><div class="s-desc">How bright the red accents are.</div></div>
+        <input type="range" id="setGlow" min="0" max="100" value="60" aria-label="Glow intensity">
+      </div>
+      <div class="setting">
+        <div><div class="s-title">Load timeout</div><div class="s-desc">How long to wait before reporting that the client did not start.</div></div>
+        <select id="setTimeout"><option value="20">20 seconds</option><option value="45" selected>45 seconds</option><option value="90">90 seconds</option><option value="0">No limit</option></select>
+      </div>
+      <div class="setting last">
+        <div><div class="s-title">Reset Abyss</div><div class="s-desc">Clears Abyss settings and any remembered client file. Your game saves are not touched.</div></div>
+        <button class="btn danger small" id="resetBtn">Reset</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="page" data-page="about" hidden>
+    <h2 class="page-title">About</h2>
+    <div class="panel prose">
+      <p>Abyss Client is a small, static website that launches an Eaglercraft 26.2 HTML file you already have. It was built for people who want a tidy way to start the game from a browser, on a computer or a phone.</p>
+      <h3>What Abyss does</h3>
+      <ul>
+        <li>Lets you pick a local Eaglercraft 26.2 <code>.html</code> file.</li>
+        <li>Checks that the file looks like a web page and warns you if it does not look like Eaglercraft.</li>
+        <li>Runs the file in an isolated frame, or in a new tab, exactly as you provided it.</li>
+        <li>Reports loading and error states honestly.</li>
+      </ul>
+      <h3>What Abyss does not do</h3>
+      <ul>
+        <li>It does not include Minecraft, Eaglercraft, or any game assets.</li>
+        <li>It does not modify, patch, or repackage your client. Whatever file you pick is the file that runs.</li>
+        <li>It does not upload your file anywhere. Everything stays in your browser.</li>
+      </ul>
+      <h3>Where to get the client</h3>
+      <p>Abyss is not affiliated with Mojang, Microsoft, or the Eaglercraft developers. Use the original Eaglercraft 26.2 build from the source you trust, and follow its license terms. Minecraft is a trademark of Mojang Synergies AB.</p>
+      <p class="muted">Abyss Client launcher v1.0.0</p>
+    </div>
+  </section>
+
+  <!-- HELP -->
+  <section class="page" data-page="help" hidden>
+    <h2 class="page-title">Help</h2>
+    <div class="panel faq">
+      <details open><summary>How do I start the game?</summary>
+        <p>On the Play page, choose your Eaglercraft 26.2 <code>.html</code> file, then press Play. If you turned on “Remember my client file”, you only need to do this once per browser.</p></details>
+      <details><summary>The Play button is greyed out</summary>
+        <p>Play unlocks after you select a valid HTML file. Check that the file name ends in <code>.html</code> or <code>.htm</code> and is not empty.</p></details>
+      <details><summary>It says the file does not look like Eaglercraft</summary>
+        <p>Abyss scans the start of the file for Eaglercraft markers. If none are found, you get a warning but can still launch. Make sure you picked the single-file offline download, not a ZIP or a text file renamed to .html.</p></details>
+      <details><summary>Loading never finishes or I get a timeout</summary>
+        <p>Large clients can take a while on slow phones. Try again, raise the load timeout in Settings, close other tabs, or use “New tab” launch mode. If it still fails, open the file directly in your browser to check that the file itself works.</p></details>
+      <details><summary>The screen is blank or the game will not start</summary>
+        <p>Some clients need WebGL 2 or WebAssembly. Use an up-to-date Chrome, Edge, Firefox or Safari, and make sure hardware acceleration is on.</p></details>
+      <details><summary>My mouse will not lock, or keys do nothing</summary>
+        <p>Click inside the game once to give it focus. In-page mode allows pointer lock. If your browser still blocks it, switch to “New tab” mode.</p></details>
+      <details><summary>Fullscreen does not work on my phone</summary>
+        <p>iPhone Safari does not support fullscreen for web pages. Add this site to your Home Screen, or use “New tab” mode.</p></details>
+      <details><summary>My worlds or settings disappeared</summary>
+        <p>Game saves live in your browser storage. Clearing site data, private browsing, or opening the client from a different address creates a separate save space. Keep using the same launch mode to keep the same saves.</p></details>
+      <details><summary>Is my file uploaded anywhere?</summary>
+        <p>No. Abyss runs entirely in your browser. There is no server and no analytics.</p></details>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">Abyss Client is an independent launcher. Not affiliated with Mojang, Microsoft or Eaglercraft. Bring your own client file.</footer>
+
+<!-- Loading overlay -->
+<div class="overlay" id="loading" hidden role="dialog" aria-modal="true" aria-labelledby="loadTitle">
+  <div class="load-card">
+    <div class="spinner" aria-hidden="true"><i></i><i></i><i></i></div>
+    <h2 id="loadTitle">Starting client</h2>
+    <p id="loadText">Reading file…</p>
+    <div class="bar" id="loadBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="loadFill"></div></div>
+    <button class="btn ghost" id="loadCancel">Cancel</button>
+  </div>
+</div>
+
+<!-- Error overlay -->
+<div class="overlay" id="errorBox" hidden role="alertdialog" aria-modal="true" aria-labelledby="errTitle">
+  <div class="load-card err">
+    <h2 id="errTitle">Could not start</h2>
+    <p id="errText"></p>
+    <div class="btn-row">
+      <button class="btn" id="errRetry">Try again</button>
+      <button class="btn ghost" id="errClose">Back</button>
+    </div>
+  </div>
+</div>
+
+<!-- Game stage -->
+<div class="stage" id="stage" hidden>
+  <div class="stage-bar">
+    <button class="btn ghost small" id="stExit">Exit</button>
+    <span class="stage-title" id="stTitle">Eaglercraft 26.2</span>
+    <div class="stage-actions">
+      <button class="btn ghost small" id="stReload">Reload</button>
+      <button class="btn ghost small" id="stFull">Fullscreen</button>
+    </div>
+  </div>
+  <div class="stage-frame" id="stageFrame"></div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+/* Abyss Client — static launcher for a user-supplied Eaglercraft 26.2 HTML file.
+   No Minecraft/Eaglercraft code or assets are included. */
+(() => {
+  "use strict";
+
+  const $ = (id) => document.getElementById(id);
+  const MAX_SNIFF = 4 * 1024 * 1024;           // bytes scanned from the start of the file
+  const MAX_SIZE = 600 * 1024 * 1024;          // refuse absurdly large files
+  const SETTINGS_KEY = "abyss.settings.v1";
+  const DEFAULTS = { mode: "embed", full: false, remember: true, anim: true, glow: 60, timeout: 45 };
+
+  const el = {
+    input: $("fileInput"), drop: $("dropzone"), choose: $("chooseBtn"),
+    name: $("fileName"), meta: $("fileMeta"),
+    status: $("status"), statusText: $("statusText"),
+    play: $("playBtn"), playSub: $("playSub"), clear: $("clearBtn"), version: $("version"),
+    loading: $("loading"), loadText: $("loadText"), loadBar: $("loadBar"), loadCancel: $("loadCancel"),
+    errBox: $("errorBox"), errText: $("errText"), errRetry: $("errRetry"), errClose: $("errClose"),
+    stage: $("stage"), stageFrame: $("stageFrame"), stTitle: $("stTitle"),
+    stExit: $("stExit"), stReload: $("stReload"), stFull: $("stFull"),
+    toast: $("toast"),
+  };
+
+  const state = { file: null, ok: false, blobUrl: null, iframe: null, timer: null, token: 0, tabWin: null };
+
+  /* ---------- Storage helpers (all guarded: storage can be blocked) ---------- */
+  let settings = { ...DEFAULTS };
+  try { Object.assign(settings, JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}")); } catch (_) {}
+  const saveSettings = () => { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (_) {} };
+
+  const idb = {
+    open() {
+      return new Promise((res, rej) => {
+        if (!window.indexedDB) return rej(new Error("IndexedDB unavailable"));
+        const r = indexedDB.open("abyss-launcher", 1);
+        r.onupgradeneeded = () => r.result.createObjectStore("files");
+        r.onsuccess = () => res(r.result);
+        r.onerror = () => rej(r.error);
+      });
+    },
+    async run(mode, fn) {
+      const db = await this.open();
+      return new Promise((res, rej) => {
+        const tx = db.transaction("files", mode);
+        const req = fn(tx.objectStore("files"));
+        tx.oncomplete = () => { db.close(); res(req && req.result); };
+        tx.onerror = tx.onabort = () => { db.close(); rej(tx.error); };
+      });
+    },
+    put(file) { return this.run("readwrite", (s) => s.put(file, "client")); },
+    get() { return this.run("readonly", (s) => s.get("client")); },
+    del() { return this.run("readwrite", (s) => s.delete("client")); },
+    async wipe() { try { await this.del(); } catch (_) {} },
+  };
+
+  /* ---------- UI helpers ---------- */
+  let toastTimer;
+  function toast(msg) {
+    el.toast.textContent = msg; el.toast.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => (el.toast.hidden = true), 3200);
+  }
+  function setStatus(kind, text) { el.status.dataset.state = kind; el.statusText.textContent = text; }
+  function fmtSize(b) {
+    if (b < 1024) return b + " B";
+    if (b < 1048576) return (b / 1024).toFixed(1) + " KB";
+    return (b / 1048576).toFixed(1) + " MB";
+  }
+
+  /* ---------- Routing / navigation ---------- */
+  const pages = [...document.querySelectorAll("[data-page]")];
+  const links = [...document.querySelectorAll("[data-link]")];
+  function route() {
+    let id = (location.hash || "#home").slice(1);
+    if (!pages.some((p) => p.dataset.page === id)) id = "home";
+    pages.forEach((p) => (p.hidden = p.dataset.page !== id));
+    links.forEach((a) => { a.classList.toggle("active", a.dataset.link === id); a.toggleAttribute("aria-current", a.dataset.link === id); });
+    closeMenu();
+    window.scrollTo(0, 0);
+  }
+  const burger = $("burger"), nav = $("nav");
+  function closeMenu() { nav.classList.remove("open"); burger.setAttribute("aria-expanded", "false"); }
+  burger.addEventListener("click", () => {
+    const open = nav.classList.toggle("open");
+    burger.setAttribute("aria-expanded", String(open));
+  });
+  document.addEventListener("click", (e) => { if (!e.target.closest(".topbar")) closeMenu(); });
+  window.addEventListener("hashchange", route);
+
+  /* ---------- File selection ---------- */
+  async function setFile(file, { fromStore = false } = {}) {
+    if (!file) return;
+    const token = ++state.token;
+    state.file = null; state.ok = false;
+    el.name.textContent = file.name; el.meta.textContent = fmtSize(file.size);
+    el.drop.classList.add("has-file");
+    el.clear.hidden = false;
+    el.play.disabled = true; el.playSub.textContent = "Checking file…";
+    setStatus("busy", "Checking file…");
+
+    if (!/\.html?$/i.test(file.name)) return rejectFile("That is not an .html file. Choose the Eaglercraft 26.2 HTML file.");
+    if (file.size === 0) return rejectFile("That file is empty.");
+    if (file.size > MAX_SIZE) return rejectFile("That file is larger than 600 MB, which is too big to run in a browser tab.");
+
+    let head = "";
+    try { head = (await file.slice(0, MAX_SNIFF).text()).toLowerCase(); }
+    catch (e) { return rejectFile("Your browser could not read that file. Pick it again."); }
+    if (token !== state.token) return; // a newer selection replaced this one
+
+    if (!/<!doctype html|<html|<head|<body|<script/.test(head))
+      return rejectFile("That file does not look like a web page. Make sure you picked the single-file Eaglercraft HTML, not a ZIP or text file.");
+
+    state.file = file; state.ok = true;
+    el.play.disabled = false;
+    el.playSub.textContent = "Launch Eaglercraft " + el.version.value;
+    const looksEagler = /eaglercraft|eagler/.test(head);
+    const has262 = head.includes("26.2");
+    if (!looksEagler) setStatus("warn", "Ready, but no Eaglercraft markers were found at the start of this file. It may not be an Eaglercraft client.");
+    else if (!has262) setStatus("warn", "Ready. Eaglercraft markers found, but “26.2” was not found near the start of the file. Abyss cannot verify the version.");
+    else setStatus("ready", "Ready. File looks like an Eaglercraft 26.2 client. Abyss cannot verify its authenticity.");
+
+    if (settings.remember && !fromStore) idb.put(file).catch(() => toast("Could not remember this file on this device."));
+  }
+  function rejectFile(msg) {
+    state.file = null; state.ok = false;
+    el.drop.classList.remove("has-file");
+    el.play.disabled = true; el.playSub.textContent = "Choose a client file first";
+    setStatus("error", msg);
+  }
+  function clearFile() {
+    state.token++; state.file = null; state.ok = false; el.input.value = "";
+    el.name.textContent = "No file selected";
+    el.meta.textContent = "Tap to choose, or drop an .html file here";
+    el.drop.classList.remove("has-file"); el.clear.hidden = true;
+    el.play.disabled = true; el.playSub.textContent = "Choose a client file first";
+    setStatus("empty", "Select your Eaglercraft 26.2 HTML file to begin.");
+    idb.wipe();
+  }
+
+  el.drop.addEventListener("click", () => el.input.click());
+  el.drop.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); el.input.click(); } });
+  el.choose.addEventListener("click", (e) => { e.stopPropagation(); el.input.click(); });
+  el.input.addEventListener("change", () => { if (el.input.files[0]) setFile(el.input.files[0]); });
+  el.clear.addEventListener("click", clearFile);
+  ["dragenter", "dragover"].forEach((t) => el.drop.addEventListener(t, (e) => { e.preventDefault(); el.drop.classList.add("drag"); }));
+  ["dragleave", "drop"].forEach((t) => el.drop.addEventListener(t, (e) => { e.preventDefault(); el.drop.classList.remove("drag"); }));
+  el.drop.addEventListener("drop", (e) => { const f = e.dataTransfer && e.dataTransfer.files[0]; if (f) setFile(f); });
+  el.version.addEventListener("change", () => { if (state.ok) el.playSub.textContent = "Launch Eaglercraft " + el.version.value; });
+
+  /* ---------- Launch ---------- */
+  function makeBlobUrl() {
+    if (state.blobUrl) URL.revokeObjectURL(state.blobUrl);
+    state.blobUrl = URL.createObjectURL(state.file.slice(0, state.file.size, "text/html"));
+    return state.blobUrl;
+  }
+  function showLoading(text, determinate) {
+    el.errBox.hidden = true; el.loading.hidden = false;
+    el.loadText.textContent = text;
+    el.loadBar.classList.toggle("indeterminate", !determinate);
+    $("loadFill").style.width = "";
+    el.loadBar.removeAttribute("aria-valuenow");
+  }
+  function showError(msg) {
+    clearTimeout(state.timer);
+    el.loading.hidden = true; el.errText.textContent = msg; el.errBox.hidden = false; el.errRetry.focus();
+  }
+  function teardownFrame() {
+    clearTimeout(state.timer);
+    if (state.iframe) { state.iframe.onload = state.iframe.onerror = null; state.iframe.src = "about:blank"; state.iframe.remove(); state.iframe = null; }
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  }
+
+  function launch() {
+    if (!state.ok || !state.file) return setStatus("error", "Choose an Eaglercraft HTML file first.");
+    if (!window.Blob || !window.URL || !URL.createObjectURL) return showError("This browser cannot run local files. Use a current Chrome, Edge, Firefox or Safari.");
+
+    if (settings.mode === "tab") return launchTab();
+    launchEmbedded();
+  }
+
+  function launchTab() {
+    let url;
+    try { url = makeBlobUrl(); } catch (e) { return showError("Could not prepare the file: " + e.message); }
+    const w = window.open(url, "_blank");
+    if (!w) return showError("Your browser blocked the new tab. Allow pop-ups for this site, or switch Launch mode to “In this page” in Settings.");
+    state.tabWin = w;
+    setStatus("ready", "Client opened in a new tab. Keep this tab open while you play.");
+    toast("Opened in a new tab");
+  }
+
+  function launchEmbedded() {
+    teardownFrame();
+    let url;
+    try { url = makeBlobUrl(); } catch (e) { return showError("Could not prepare the file: " + e.message); }
+
+    showLoading("Starting " + state.file.name + "…", false);
+    el.stTitle.textContent = "Eaglercraft " + el.version.value + " — " + state.file.name;
+    el.stage.hidden = false;
+
+    const f = document.createElement("iframe");
+    f.title = "Eaglercraft " + el.version.value;
+    f.setAttribute("sandbox", "allow-scripts allow-same-origin allow-pointer-lock allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads allow-orientation-lock");
+    f.setAttribute("allow", "fullscreen; autoplay; clipboard-read; clipboard-write; gamepad");
+    f.setAttribute("allowfullscreen", "");
+    const myToken = ++state.token;
+    f.onload = () => {
+      if (myToken !== state.token || state.iframe !== f) return;
+      clearTimeout(state.timer);
+      let empty = false;
+      try { const d = f.contentDocument; empty = !d || !d.documentElement || (!d.body || !d.body.firstElementChild); } catch (_) {}
+      if (empty) { teardownFrame(); el.stage.hidden = true; return showError("The file loaded but produced an empty page. It may be corrupted or not a complete client."); }
+      el.loading.hidden = true;
+      try { f.contentWindow.focus(); } catch (_) {}
+      if (settings.full) goFullscreen();
+    };
+    f.onerror = () => showError("The browser failed to load the client file.");
+    state.iframe = f;
+    el.stageFrame.appendChild(f);
+    f.src = url;
+
+    const secs = Number(settings.timeout);
+    if (secs > 0) state.timer = setTimeout(() => {
+      if (el.loading.hidden) return;
+      teardownFrame(); el.stage.hidden = true;
+      showError("The client did not finish loading within " + secs + " seconds. Large clients can be slow on phones. Try again, raise the timeout in Settings, or use New tab mode.");
+    }, secs * 1000);
+  }
+
+  function exitStage() {
+    state.token++; teardownFrame();
+    el.loading.hidden = true; el.stage.hidden = true;
+  }
+  function goFullscreen() {
+    const t = el.stage;
+    if (document.fullscreenElement) return document.exitFullscreen().catch(() => {});
+    const req = t.requestFullscreen || t.webkitRequestFullscreen;
+    if (!req) return toast("Fullscreen is not supported here. Try New tab mode or add the site to your Home Screen.");
+    Promise.resolve(req.call(t)).catch(() => toast("Fullscreen was blocked by the browser."));
+  }
+
+  el.play.addEventListener("click", launch);
+  el.loadCancel.addEventListener("click", exitStage);
+  el.errRetry.addEventListener("click", () => { el.errBox.hidden = true; launch(); });
+  el.errClose.addEventListener("click", () => { el.errBox.hidden = true; exitStage(); });
+  el.stExit.addEventListener("click", exitStage);
+  el.stReload.addEventListener("click", launchEmbedded);
+  el.stFull.addEventListener("click", goFullscreen);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !el.errBox.hidden) el.errClose.click(); });
+  window.addEventListener("beforeunload", (e) => { if (!el.stage.hidden) { e.preventDefault(); e.returnValue = ""; } });
+
+  /* ---------- Settings UI ---------- */
+  const ui = {
+    mode: $("setMode"), full: $("setFull"), remember: $("setRemember"),
+    anim: $("setAnim"), glow: $("setGlow"), timeout: $("setTimeout"),
+  };
+  function applySettings() {
+    ui.mode.value = settings.mode; ui.full.checked = !!settings.full; ui.remember.checked = !!settings.remember;
+    ui.anim.checked = !!settings.anim; ui.glow.value = settings.glow; ui.timeout.value = String(settings.timeout);
+    document.documentElement.style.setProperty("--glow", String(settings.glow / 100));
+    background.enable(settings.anim);
+  }
+  ui.mode.onchange = () => { settings.mode = ui.mode.value; saveSettings(); };
+  ui.full.onchange = () => { settings.full = ui.full.checked; saveSettings(); };
+  ui.timeout.onchange = () => { settings.timeout = Number(ui.timeout.value); saveSettings(); };
+  ui.anim.onchange = () => { settings.anim = ui.anim.checked; saveSettings(); applySettings(); };
+  ui.glow.oninput = () => { settings.glow = Number(ui.glow.value); saveSettings(); applySettings(); };
+  ui.remember.onchange = () => {
+    settings.remember = ui.remember.checked; saveSettings();
+    if (!settings.remember) idb.wipe();
+    else if (state.file) idb.put(state.file).catch(() => toast("Could not remember this file on this device."));
+  };
+  $("resetBtn").onclick = async () => {
+    if (!window.confirm("Reset Abyss settings and forget the remembered client file?")) return;
+    settings = { ...DEFAULTS }; saveSettings(); await idb.wipe(); clearFile(); applySettings(); toast("Abyss was reset");
+  };
+
+  /* ---------- Animated background: rising embers over a slow vortex ---------- */
+  const background = (() => {
+    const c = $("bg"), ctx = c.getContext("2d");
+    let w = 0, h = 0, dpr = 1, parts = [], raf = 0, on = false, t = 0;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    function size() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = c.width = Math.floor(innerWidth * dpr); h = c.height = Math.floor(innerHeight * dpr);
+      const n = Math.min(90, Math.floor((innerWidth * innerHeight) / 18000));
+      parts = Array.from({ length: n }, () => spawn(true));
+    }
+    function spawn(anywhere) {
+      return { x: Math.random() * w, y: anywhere ? Math.random() * h : h + 10, r: (0.6 + Math.random() * 1.8) * dpr,
+               v: (0.2 + Math.random() * 0.7) * dpr, d: Math.random() * 6.28, a: 0.25 + Math.random() * 0.6 };
+    }
+    function drawStill() {
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = "#050507"; ctx.fillRect(0, 0, w, h);
+      rings();
+    }
+    function rings() {
+      const cx = w / 2, cy = h * 0.38, base = Math.min(w, h) * 0.18;
+      ctx.lineWidth = 1 * dpr;
+      for (let i = 0; i < 6; i++) {
+        const r = base + i * base * 0.55, wob = Math.sin(t * 0.0004 + i) * 0.04 + 1;
+        ctx.strokeStyle = "rgba(229,25,45," + (0.1 - i * 0.014) + ")";
+        ctx.beginPath(); ctx.ellipse(cx, cy, r * wob, r * 0.42 * wob, t * 0.00006 * (i % 2 ? 1 : -1), 0, 6.283); ctx.stroke();
+      }
+    }
+    function frame(ts) {
+      t = ts; ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = "#050507"; ctx.fillRect(0, 0, w, h);
+      rings();
+      for (let i = 0; i < parts.length; i++) {
+        const p = parts[i];
+        p.y -= p.v; p.x += Math.sin(p.d + ts * 0.0008) * 0.35 * dpr;
+        if (p.y < -10) parts[i] = spawn(false);
+        const fade = Math.min(1, p.y / (h * 0.5));
+        ctx.beginPath(); ctx.fillStyle = "rgba(255,59,78," + (p.a * fade).toFixed(3) + ")";
+        ctx.shadowColor = "#e5192d"; ctx.shadowBlur = 8 * dpr;
+        ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
+      }
+      ctx.shadowBlur = 0;
+      raf = requestAnimationFrame(frame);
+    }
+    function start() { if (!raf) raf = requestAnimationFrame(frame); }
+    function stop() { cancelAnimationFrame(raf); raf = 0; }
+    function enable(v) {
+      on = v && !reduce.matches; stop(); size();
+      if (on && !document.hidden) start(); else drawStill();
+    }
+    window.addEventListener("resize", () => { size(); if (!on) drawStill(); });
+    document.addEventListener("visibilitychange", () => { if (!on) return; document.hidden ? stop() : start(); });
+    return { enable };
+  })();
+
+  /* ---------- Init ---------- */
+  applySettings();
+  route();
+  if (settings.remember) {
+    idb.get().then((f) => { if (f && f.name) setFile(f, { fromStore: true }); }).catch(() => {});
+  }
+})();
+
+</script>
+</body>
+</html>
