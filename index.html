@@ -272,25 +272,51 @@ input[type=range]{width:150px;accent-color:var(--red)}
 .modrinth-project-card{cursor:pointer;transition:transform .18s,border-color .18s}
 .modrinth-project-card:focus-visible{outline:2px solid var(--red);outline-offset:3px}
 .modrinth-open-hint{font-size:.76rem;color:var(--muted)}
-.modrinth-dialog{width:min(900px,calc(100vw - 28px));max-height:88vh;overflow:auto;padding:0;border:1px solid var(--line);border-radius:18px;background:#101016;color:var(--text);box-shadow:0 24px 90px #000b}
+/* Modrinth-inspired catalogue and project page */
+.modrinth-project-card{display:grid;grid-template-columns:58px minmax(0,1fr) auto;align-items:center;gap:14px;padding:16px 18px;cursor:pointer;transition:border-color .16s,background .16s}
+.modrinth-project-card:hover{background:#17171e;border-color:#777}
+.modrinth-project-icon{width:54px;height:54px;object-fit:cover;border-radius:12px;border:1px solid var(--line);background:#111}
+.modrinth-project-copy{min-width:0;display:grid;gap:5px}
+.modrinth-project-title{font-size:1.02rem;overflow-wrap:anywhere}
+.modrinth-description{margin:0;color:var(--muted);font-size:.85rem;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.modrinth-project-stats{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:.76rem}
+.modrinth-project-arrow{color:var(--muted);font-size:1.2rem}
+.modrinth-dialog{width:min(1120px,calc(100vw - 24px));height:min(850px,92vh);max-height:92vh;overflow:hidden;padding:0;border:1px solid #36363e;border-radius:16px;background:#17171c;color:#f1f1f3;box-shadow:0 24px 90px #000c}
 .modrinth-dialog::backdrop{background:#000c;backdrop-filter:blur(5px)}
-.modrinth-dialog-head{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;background:#14141bf2;border-bottom:1px solid var(--line)}
-.modrinth-dialog-body{padding:20px;display:grid;gap:16px}
-.modrinth-detail-hero{display:flex;align-items:center;gap:16px}
-.modrinth-detail-hero img{width:76px;height:76px;object-fit:cover;border-radius:16px}
-.modrinth-detail-hero h3{margin:0 0 6px;font-size:1.5rem}
-.modrinth-detail-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
-.modrinth-detail-stat{padding:11px;border:1px solid var(--line);border-radius:10px;background:#09090e}
-.modrinth-detail-stat small{display:block;color:var(--muted);margin-bottom:4px}
-.modrinth-detail-description{line-height:1.65;color:#ddd;overflow-wrap:anywhere}
-.modrinth-gallery{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px}
-.modrinth-gallery img{height:170px;max-width:280px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
-.modrinth-detail-actions{display:flex;gap:9px;flex-wrap:wrap}
-.modrinth-detail-section{border-top:1px solid var(--line);padding-top:14px}
-.modrinth-detail-section h4{margin:0 0 10px}
-.modrinth-detail-section p{color:var(--muted);line-height:1.5}
-.modrinth-dialog select{background:#09090e;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:11px;width:100%;font:inherit}
-@media(max-width:600px){.modrinth-detail-grid{grid-template-columns:1fr 1fr}.modrinth-detail-hero{align-items:flex-start}.modrinth-gallery img{height:125px}}
+.modrinth-dialog-head{height:56px;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 20px;background:#202026;border-bottom:1px solid #35353c}
+.modrinth-dialog-head strong{font-size:.9rem;color:#ddd}
+.modrinth-dialog-body{height:calc(100% - 56px);overflow:auto;padding:26px clamp(16px,4vw,42px);display:grid;grid-template-columns:minmax(0,1fr) 280px;align-content:start;gap:28px}
+.modrinth-main-column{min-width:0}
+.modrinth-detail-hero{display:flex;align-items:center;gap:18px;padding-bottom:22px;border-bottom:1px solid #35353c}
+.modrinth-detail-hero img{width:88px;height:88px;object-fit:cover;border-radius:16px;background:#292930}
+.modrinth-detail-hero h3{margin:0 0 7px;font-size:1.8rem;letter-spacing:-.025em}
+.modrinth-detail-hero p{margin:0;color:#aaa;font-size:.9rem}
+.modrinth-detail-tabs{display:flex;gap:22px;border-bottom:1px solid #35353c;margin:0 0 22px;overflow-x:auto}
+.modrinth-detail-tab{border:0;border-bottom:2px solid transparent;background:none;color:#aaa;padding:14px 2px 12px;font:inherit;white-space:nowrap;cursor:pointer}
+.modrinth-detail-tab[aria-selected=true]{color:#fff;border-bottom-color:#55c68b}
+.modrinth-tab-panel{line-height:1.65;color:#ddd;overflow-wrap:anywhere}
+.modrinth-tab-panel h4{margin:0 0 12px;color:#fff;font-size:1.08rem}
+.modrinth-detail-sidebar{align-self:start;display:grid;gap:16px;padding:17px;border:1px solid #38383f;border-radius:12px;background:#202026}
+.modrinth-side-stat{display:flex;justify-content:space-between;gap:10px;color:#aaa;font-size:.83rem}
+.modrinth-side-stat strong{color:#eee;text-align:right}
+.modrinth-side-tags{display:flex;flex-wrap:wrap;gap:6px}
+.modrinth-side-tag{padding:4px 8px;border-radius:6px;background:#303038;color:#ccc;font-size:.73rem}
+.modrinth-download-box{display:grid;gap:9px;padding-top:14px;border-top:1px solid #393940}
+.modrinth-download-box label{font-size:.78rem;color:#bbb}
+.modrinth-dialog select{background:#292930;color:#f1f1f3;border:1px solid #484850;border-radius:8px;padding:11px;width:100%;font:inherit}
+.modrinth-dialog .btn{background:#287d53;color:#fff;border:0;justify-content:center}
+.modrinth-dialog .btn:hover{background:#339b68}
+.modrinth-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.modrinth-gallery figure{margin:0;min-width:0}
+.modrinth-gallery img{width:100%;height:160px;object-fit:cover;border-radius:9px;border:1px solid #393940}
+.modrinth-gallery figcaption{font-size:.78rem;color:#aaa;padding-top:5px}
+.modrinth-detail-actions{display:flex;gap:10px;flex-wrap:wrap}
+.modrinth-detail-actions a{color:#8bd9ad}
+.modrinth-compat-list{display:grid;gap:8px}
+.modrinth-compat-row{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid #34343b;font-size:.86rem}
+.modrinth-compat-row span:first-child{color:#aaa}
+@media(max-width:760px){.modrinth-dialog-body{grid-template-columns:1fr;gap:18px}.modrinth-detail-sidebar{grid-row:1}.modrinth-project-card{grid-template-columns:48px minmax(0,1fr)}.modrinth-project-icon{width:46px;height:46px}.modrinth-project-arrow{display:none}}
+@media(max-width:520px){.modrinth-gallery{grid-template-columns:1fr}.modrinth-detail-hero img{width:64px;height:64px}.modrinth-detail-hero h3{font-size:1.35rem}}
 
 @media(max-width:760px){.server-form{grid-template-columns:1fr 1fr}.server-form label:nth-child(2){grid-column:1/-1}.modrinth-tools{grid-template-columns:1fr}.server-entry{align-items:flex-start;flex-direction:column}}
 /* Library and social */
@@ -1237,35 +1263,48 @@ input[type=range]{width:150px;accent-color:var(--red)}
     try{
       const response=await fetch(MODRINTH_API+"/project/"+encodeURIComponent(project.project_id),{mode:"cors"});
       if(!response.ok)throw new Error("Project details unavailable (HTTP "+response.status+")");
-      const detail=await response.json();
-      const body=modrinthDialogContent;body.replaceChildren();
+      const detail=await response.json(),body=modrinthDialogContent;body.replaceChildren();
+      const main=modrinthNode("div","modrinth-main-column"),side=modrinthNode("aside","modrinth-detail-sidebar");
       const hero=modrinthNode("div","modrinth-detail-hero");
-      if(detail.icon_url){const icon=modrinthNode("img");icon.src=detail.icon_url;icon.alt="";icon.referrerPolicy="no-referrer";hero.append(icon);}
-      const heading=modrinthNode("div");heading.append(modrinthNode("h3","",detail.title||project.title),modrinthNode("span","gx-catalog-badge",detail.project_type||project.project_type));hero.append(heading);body.append(hero);
-      const stats=modrinthNode("div","modrinth-detail-grid");
-      [[ "Downloads",Number(detail.downloads||0).toLocaleString() ],["Followers",Number(detail.followers||0).toLocaleString()],["ZIP versions",String(versions.length)]].forEach(([label,value])=>{const box=modrinthNode("div","modrinth-detail-stat");box.append(modrinthNode("small","",label),modrinthNode("strong","",value));stats.append(box);});
-      body.append(stats);
-      const about=modrinthNode("section","modrinth-detail-section");about.append(modrinthNode("h4","","About this project"),modrinthNode("p","modrinth-detail-description",detail.body||detail.description||project.description||"No project description provided."));body.append(about);
-      if(Array.isArray(detail.gallery)&&detail.gallery.length){
-        const gallerySection=modrinthNode("section","modrinth-detail-section");gallerySection.append(modrinthNode("h4","","Gallery"));const gallery=modrinthNode("div","modrinth-gallery");
-        detail.gallery.slice(0,12).forEach(item=>{if(!item.url)return;const img=modrinthNode("img");img.src=item.url;img.alt=item.title||"Project screenshot";img.loading="lazy";img.referrerPolicy="no-referrer";gallery.append(img);});
-        gallerySection.append(gallery);body.append(gallerySection);
+      if(detail.icon_url||project.icon_url){const icon=modrinthNode("img");icon.src=detail.icon_url||project.icon_url;icon.alt="";icon.referrerPolicy="no-referrer";hero.append(icon);}
+      const titleBlock=modrinthNode("div");titleBlock.append(modrinthNode("h3","",detail.title||project.title),modrinthNode("p","",(detail.description||project.description||"")+(detail.team?" · by "+detail.team:"")));hero.append(titleBlock);main.append(hero);
+      const tabs=modrinthNode("nav","modrinth-detail-tabs");tabs.setAttribute("aria-label","Project sections");
+      const panel=modrinthNode("section","modrinth-tab-panel");panel.id="modrinthActiveTab";
+      const tabNames=["Description","Gallery","Versions"];
+      function renderTab(name){
+        tabs.querySelectorAll("button").forEach(button=>button.setAttribute("aria-selected",String(button.dataset.tab===name)));
+        panel.replaceChildren();
+        if(name==="Description"){
+          panel.append(modrinthNode("h4","","About this project"),modrinthNode("div","",detail.body||detail.description||project.description||"No project description provided."));
+        }else if(name==="Gallery"){
+          panel.append(modrinthNode("h4","","Gallery"));
+          if(!Array.isArray(detail.gallery)||!detail.gallery.length)panel.append(modrinthNode("p","muted","This project has no gallery images."));
+          else{const gallery=modrinthNode("div","modrinth-gallery");detail.gallery.forEach(item=>{if(!item.url)return;const figure=modrinthNode("figure");const img=modrinthNode("img");img.src=item.url;img.alt=item.title||"Project screenshot";img.loading="lazy";img.referrerPolicy="no-referrer";figure.append(img);if(item.title||item.description)figure.append(modrinthNode("figcaption","",item.title||item.description));gallery.append(figure);});panel.append(gallery);}
+        }else{
+          panel.append(modrinthNode("h4","","Available ZIP versions"));
+          if(!versions.length){panel.append(modrinthNode("p","muted","No ZIP downloads available."));return;}
+          const select=modrinthNode("select");select.setAttribute("aria-label","Choose project version");
+          versions.forEach((version,index)=>{const option=modrinthNode("option","",(version.name||version.version_number)+" · "+(version.game_versions||[]).join(", "));option.value=String(index);select.append(option);});
+          const fileSelect=modrinthNode("select");fileSelect.setAttribute("aria-label","Choose ZIP file");
+          const download=modrinthNode("a","btn","Download ZIP ↗");download.target="_blank";download.rel="noopener noreferrer";
+          function updateFiles(){const version=versions[Number(select.value)]||versions[0];fileSelect.replaceChildren();version.zipFiles.forEach((file,index)=>{const option=modrinthNode("option","",file.filename);option.value=String(index);fileSelect.append(option);});function updateDownload(){const file=version.zipFiles[Number(fileSelect.value)]||version.zipFiles[0];if(file){download.href=file.url;download.download=file.filename;}}fileSelect.onchange=updateDownload;updateDownload();}
+          select.addEventListener("change",updateFiles);updateFiles();panel.append(select,fileSelect,download);
+          panel.append(modrinthNode("p","muted","Only files with a .zip filename extension are listed here. JAR and MRPACK files are excluded."));
+        }
       }
-      const meta=modrinthNode("section","modrinth-detail-section");meta.append(modrinthNode("h4","","Compatibility & information"));
-      const details=[["Minecraft versions",(detail.game_versions||[]).slice(0,18).join(", ")||"See version list"],["Loaders",(detail.loaders||[]).join(", ")||"Not specified"],["Environment","Client: "+(detail.client_side||"unknown")+" · Server: "+(detail.server_side||"unknown")],["License",detail.license?.name||"Not specified"],["Categories",(detail.categories||[]).slice(0,12).join(", ")||"Not specified"]];
-      details.forEach(([label,value])=>meta.append(modrinthNode("p","",label+": "+value)));body.append(meta);
-      const versionSection=modrinthNode("section","modrinth-detail-section");versionSection.append(modrinthNode("h4","","ZIP downloads"));
-      const versionSelect=modrinthNode("select");versionSelect.setAttribute("aria-label","Choose project version");
-      versions.forEach((version,index)=>{const option=modrinthNode("option","",(version.name||version.version_number)+" · "+(version.game_versions||[]).join(", "));option.value=String(index);versionSelect.append(option);});
-      const fileSelect=modrinthNode("select");fileSelect.setAttribute("aria-label","Choose ZIP file");
-      const download=modrinthNode("a","btn","Download ZIP ↗");download.target="_blank";download.rel="noopener noreferrer";
-      function updateFiles(){const version=versions[Number(versionSelect.value)]||versions[0];fileSelect.replaceChildren();version.zipFiles.forEach((file,index)=>{const option=modrinthNode("option","",file.filename);option.value=String(index);fileSelect.append(option);});function updateDownload(){const file=version.zipFiles[Number(fileSelect.value)]||version.zipFiles[0];if(file){download.href=file.url;download.download=file.filename;}}fileSelect.onchange=updateDownload;updateDownload();}
-      versionSelect.addEventListener("change",updateFiles);fileSelect.addEventListener("change",()=>{});updateFiles();
-      versionSection.append(versionSelect,fileSelect,download);body.append(versionSection);
-      const actions=modrinthNode("div","modrinth-detail-actions");
-      [["Open project on Modrinth","https://modrinth.com/"+detail.project_type+"/"+detail.slug],["Source code",detail.source_url],["Wiki",detail.wiki_url],["Issues",detail.issues_url]].forEach(([label,url])=>{const link=modrinthExternalLink(label,url);if(link)actions.append(link);});
-      body.append(actions);
-    }catch(error){modrinthDialogContent.replaceChildren(modrinthNode("p","muted","Could not load the full project details: "+(error.message||"Network error")+". You can still open the project on Modrinth."));const link=modrinthExternalLink("View on Modrinth","https://modrinth.com/"+project.project_type+"/"+project.slug);if(link)modrinthDialogContent.append(link);}
+      tabNames.forEach((name,index)=>{const button=modrinthNode("button","modrinth-detail-tab",name);button.type="button";button.dataset.tab=name;button.setAttribute("aria-controls",panel.id);button.setAttribute("aria-selected",String(index===0));button.addEventListener("click",()=>renderTab(name));tabs.append(button);});
+      main.append(tabs,panel);renderTab("Description");
+      const stat=(label,value)=>{const row=modrinthNode("div","modrinth-side-stat");row.append(modrinthNode("span","",label),modrinthNode("strong","",value));side.append(row);};
+      stat("Downloads",Number(detail.downloads||project.downloads||0).toLocaleString());stat("Followers",Number(detail.followers||project.follows||0).toLocaleString());stat("Project type",detail.project_type||project.project_type||"Project");stat("License",detail.license?.name||"Not specified");
+      const compat=modrinthNode("div","modrinth-compat-list");compat.append(modrinthNode("h4","","Compatibility"));
+      [["Minecraft versions",(detail.game_versions||[]).slice(0,14).join(", ")||"See versions"],["Loaders",(detail.loaders||[]).join(", ")||"Not specified"],["Client side",detail.client_side||"unknown"],["Server side",detail.server_side||"unknown"]].forEach(([label,value])=>{const row=modrinthNode("div","modrinth-compat-row");row.append(modrinthNode("span","",label),modrinthNode("strong","",value));compat.append(row);});side.append(compat);
+      const categories=[...(detail.categories||[]),...(detail.additional_categories||[])];if(categories.length){const tags=modrinthNode("div","modrinth-side-tags");categories.slice(0,14).forEach(tag=>tags.append(modrinthNode("span","modrinth-side-tag",tag)));side.append(tags);}
+      const actions=modrinthNode("div","modrinth-detail-actions");[["Open on Modrinth","https://modrinth.com/"+detail.project_type+"/"+detail.slug],["Source code",detail.source_url],["Wiki",detail.wiki_url],["Issues",detail.issues_url]].forEach(([label,url])=>{const link=modrinthExternalLink(label,url);if(link)actions.append(link);});side.append(actions);
+      body.append(main,side);
+    }catch(error){
+      modrinthDialogContent.replaceChildren(modrinthNode("p","muted","Could not load the full project details: "+(error.message||"Network error")+". You can still open the project on Modrinth."));
+      const link=modrinthExternalLink("View on Modrinth","https://modrinth.com/"+project.project_type+"/"+project.slug);if(link)modrinthDialogContent.append(link);
+    }
   }
   async function searchModrinth(){
     const token=++modrinthRequest,query=$("modrinthSearch").value.trim(),type=$("modrinthType").value;
@@ -1281,8 +1320,10 @@ input[type=range]{width:150px;accent-color:var(--red)}
       if(!entries.length)host.append(modrinthNode("p","muted","No ZIP files found for these projects. Try another search or project type."));
       entries.forEach(({project,versions})=>{
         const card=modrinthNode("article","gx-catalog-card modrinth-project-card");card.tabIndex=0;card.setAttribute("role","button");card.setAttribute("aria-label","Open details for "+project.title);
-        if(project.icon_url){const image=modrinthNode("img","modrinth-project-icon");image.src=project.icon_url;image.alt="";image.loading="lazy";image.referrerPolicy="no-referrer";image.onerror=()=>image.remove();card.append(image);}
-        card.append(modrinthNode("span","gx-catalog-badge",project.project_type||"Project"),modrinthNode("strong","modrinth-project-title",project.title),modrinthNode("p","modrinth-description",project.description||"No description provided."),modrinthNode("span","modrinth-open-hint","Open project details, gallery, compatibility & ZIP versions →"));
+        if(project.icon_url){const image=modrinthNode("img","modrinth-project-icon");image.src=project.icon_url;image.alt="";image.loading="lazy";image.referrerPolicy="no-referrer";image.onerror=()=>image.remove();card.append(image);}else card.append(modrinthNode("div","modrinth-project-icon",""));
+        const copy=modrinthNode("div","modrinth-project-copy");copy.append(modrinthNode("strong","modrinth-project-title",project.title),modrinthNode("p","modrinth-description",project.description||"No description provided."));
+        const stats=modrinthNode("div","modrinth-project-stats");stats.append(modrinthNode("span","",(project.project_type||"Project").toUpperCase()),modrinthNode("span","","↓ "+Number(project.downloads||0).toLocaleString()),modrinthNode("span","","♥ "+Number(project.follows||0).toLocaleString()));
+        copy.append(stats);card.append(copy,modrinthNode("span","modrinth-project-arrow","›"));
         card.addEventListener("click",()=>openModrinthProject(project,versions));card.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();openModrinthProject(project,versions);}});
         host.append(card);
       });
