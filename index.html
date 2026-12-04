@@ -414,6 +414,10 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
 .server-entry{min-width:0}.server-entry>div:first-child{min-width:0}.server-entry small{display:block;margin-top:3px}
 #profileName{width:100%;min-height:44px}#profileSave{align-self:end}
 @media(max-width:720px){#profileSave{width:100%}.server-entry{align-items:flex-start;flex-direction:column}.server-actions{width:100%}}
+
+/* Account form polish */
+#accountUsername{width:100%;min-height:42px;padding:10px 12px;border-radius:9px;border:1px solid var(--line);background:#09090e;color:var(--text);font:inherit}
+#authControls small{display:block;margin-top:5px}
 </style>
 </head>
 <body>
@@ -620,6 +624,7 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
     </div>
     <div class="panel" id="socialApp" hidden style="margin-top:16px">
       <div class="social-head"><div><div id="socialIdentity" class="s-title">Signed in</div><div id="socialPresence" class="muted">Connecting…</div></div><button class="btn ghost small" id="sbSignOut">Sign out</button></div>
+      <section class="panel" style="margin:14px 0"><h3 style="margin:0 0 10px;font:600 1.1rem var(--display)">Your Abyss Account</h3><div class="social-form"><label>Username <input id="accountUsername" maxlength="20" minlength="3" pattern="[A-Za-z0-9_]{3,20}" placeholder="AbyssPlayer"></label><div class="btn-row" style="justify-content:flex-start"><button class="btn small" id="accountSave" type="button">Save username</button></div><p class="muted" id="accountStatus" role="status">Choose a unique username between 3 and 20 letters, numbers or underscores.</p></div></section>
       <div class="social-grid">
         <section class="social-column">
           <h3>Friends</h3>
@@ -1570,16 +1575,26 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
   function renderAuthControls() {
     if ($("authControls")) return;
     const form=document.createElement("form"); form.id="authControls"; form.className="social-form";
-    form.innerHTML='<label>Email<input id="authEmail" type="email" required autocomplete="email"></label><label>Password<input id="authPassword" type="password" required minlength="8" autocomplete="current-password"></label><div class="btn-row" style="justify-content:flex-start"><button class="btn small" type="submit">Sign in</button><button class="btn ghost small" type="button" id="authSignup">Create account</button></div>';
+    form.innerHTML='<label>Email<input id="authEmail" type="email" required autocomplete="email"></label><label>Password<input id="authPassword" type="password" required minlength="8" autocomplete="current-password"></label><label>Username for new accounts<input id="authNewUsername" maxlength="20" minlength="3" pattern="[A-Za-z0-9_]{3,20}" placeholder="AbyssPlayer" autocomplete="username"><small class="muted">3–20 letters, numbers or underscores. Do not use your real name.</small></label><div class="btn-row" style="justify-content:flex-start"><button class="btn small" type="submit">Sign in</button><button class="btn ghost small" type="button" id="authSignup">Create account</button><button class="btn ghost small" type="button" id="authReset">Forgot password?</button></div>';
     $("socialSetup").append(form);
-    form.onsubmit=async e=>{e.preventDefault();try{const {error}=await sb.auth.signInWithPassword({email:$("authEmail").value.trim(),password:$("authPassword").value});if(error)throw error;sbStatus("Signed in.");}catch(err){sbStatus(err.message);}};
-    $("authSignup").onclick=async()=>{try{const {data,error}=await sb.auth.signUp({email:$("authEmail").value.trim(),password:$("authPassword").value});if(error)throw error;sbStatus(data.session?"Account created.":"Check your email to confirm your account, then sign in.");}catch(err){sbStatus(err.message);}};
+    form.onsubmit=async e=>{e.preventDefault();try{const {data,error}=await sb.auth.signInWithPassword({email:$("authEmail").value.trim(),password:$("authPassword").value});if(error)throw error;if(data.session)await onSocialSession(data.session);sbStatus("Signed in.");}catch(err){sbStatus(err.message);}};
+    $("authSignup").onclick=async()=>{try{
+      const username=$("authNewUsername").value.trim();
+      if(username&&!/^[A-Za-z0-9_]{3,20}$/.test(username))throw new Error("Username must be 3–20 letters, numbers or underscores.");
+      const {data,error}=await sb.auth.signUp({email:$("authEmail").value.trim(),password:$("authPassword").value,options:{data:username?{username}:{}}});
+      if(error)throw error;
+      if(data.session){if(username){const result=await sb.from("profiles").update({username}).eq("id",data.user.id);if(result.error)throw result.error;}await onSocialSession(data.session);sbStatus("Abyss account created.");}
+      else sbStatus("Account created. Check your email to confirm it, then sign in. You can set your username after signing in.");
+    }catch(err){sbStatus(err.message);}};
+    $("authReset").onclick=async()=>{try{const email=$("authEmail").value.trim();if(!email)throw new Error("Enter your email address first.");const {error}=await sb.auth.resetPasswordForEmail(email);if(error)throw error;sbStatus("If password recovery is enabled, a reset email has been sent.");}catch(err){sbStatus(err.message);}};
   }
   async function onSocialSession(session) {
     sbUser=session.user;
     $("socialSetup").hidden=true; $("socialApp").hidden=false;
     const {data:profile}=await sb.from("profiles").select("username").eq("id",sbUser.id).maybeSingle();
-    $("socialIdentity").textContent=profile?.username ? "@"+profile.username : sbUser.email;
+    $("socialIdentity").textContent=profile?.username ? "@"+profile.username : "Abyss account";
+    $("accountUsername").value=profile?.username||"";
+    $("accountStatus").textContent="Signed in as "+(sbUser.email||"your Abyss account")+". Your email is not shown to other players.";
     $("socialPresence").textContent="Online";
     await loadSocialData();
     if(realtimeChannel) sb.removeChannel(realtimeChannel);
@@ -1591,6 +1606,7 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
     presenceTimer=setInterval(()=>sb.from("profiles").update({last_seen_at:new Date().toISOString()}).eq("id",sbUser.id),60000);
     await sb.from("profiles").update({last_seen_at:new Date().toISOString()}).eq("id",sbUser.id);
   }
+  $("accountSave").onclick=async()=>{const username=$("accountUsername").value.trim();if(!/^[A-Za-z0-9_]{3,20}$/.test(username))return $("accountStatus").textContent="Use 3–20 letters, numbers or underscores.";const {error}=await sb.from("profiles").update({username}).eq("id",sbUser.id);if(error){$("accountStatus").textContent=error.message;return;} $("socialIdentity").textContent="@"+username;$("accountStatus").textContent="Username updated successfully.";};
   async function loadSocialData() {
     if(!sb||!sbUser)return;
     const [{data:requests},{data:friends}] = await Promise.all([
