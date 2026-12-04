@@ -1102,7 +1102,10 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
     root.style.setProperty("--red-hi",accent);
     root.style.setProperty("--glow",String(settings.glow/100));
     const vignette=document.querySelector(".vignette");
-    if(vignette){vignette.style.backgroundImage=settings.themeBackground?'linear-gradient(rgba(4,4,8,.72),rgba(4,4,8,.82)),url("'+settings.themeBackground+'")':'radial-gradient(ellipse at 50% 0%,rgba(229,25,45,calc(var(--glow)*.22)),transparent 55%),radial-gradient(ellipse at 50% 120%,rgba(110,11,23,calc(var(--glow)*.5)),transparent 60%),radial-gradient(ellipse at center,transparent 40%,rgba(0,0,0,.65))';vignette.style.backgroundSize=settings.themeBackground?'cover':'auto';vignette.style.backgroundPosition='center';}
+    const rgb=hex=>{const value=parseInt(String(hex).replace("#",""),16);return [(value>>16)&255,(value>>8)&255,value&255].join(",");};
+    const accentRgb=rgb(accent);
+    if(vignette){vignette.style.backgroundImage=settings.themeBackground?'linear-gradient(rgba(4,4,8,.58),rgba(4,4,8,.72)),url("'+settings.themeBackground+'")':'radial-gradient(ellipse at 50% 0%,rgba('+accentRgb+',calc(var(--glow)*.22)),transparent 55%),radial-gradient(ellipse at 50% 120%,rgba('+accentRgb+',calc(var(--glow)*.32)),transparent 60%),radial-gradient(ellipse at center,transparent 40%,rgba(0,0,0,.65))';vignette.style.backgroundSize=settings.themeBackground?'cover':'auto';vignette.style.backgroundPosition='center';}
+    if(typeof background!=="undefined")background.setTheme(preset.bg,accent);
     const preview=$("themePreview");if(preview)preview.style.background="linear-gradient(110deg,"+accent+","+accent+")";
     if(ui.theme)ui.theme.value=settings.theme||"abyss";
     if(ui.accent)ui.accent.value=accent;
@@ -1156,7 +1159,9 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
   const background = (() => {
     const c = $("bg"), ctx = c.getContext("2d");
     let w = 0, h = 0, dpr = 1, parts = [], raf = 0, on = false, t = 0;
+    let themeBg = "#050507", themeAccent = "#e5192d";
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    function setTheme(bg,accent){themeBg=bg||"#050507";themeAccent=accent||"#e5192d";if(!on)drawStill();}
     function size() {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       w = c.width = Math.floor(innerWidth * dpr); h = c.height = Math.floor(innerHeight * dpr);
@@ -1169,7 +1174,7 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
     }
     function drawStill() {
       ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = "#050507"; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = themeBg; ctx.fillRect(0, 0, w, h);
       rings();
     }
     function rings() {
@@ -1177,7 +1182,7 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
       ctx.lineWidth = 1 * dpr;
       for (let i = 0; i < 6; i++) {
         const r = base + i * base * 0.55, wob = Math.sin(t * 0.0004 + i) * 0.04 + 1;
-        ctx.strokeStyle = "rgba(229,25,45," + (0.1 - i * 0.014) + ")";
+        ctx.strokeStyle = "rgba(" + parseInt(themeAccent.slice(1,3),16) + "," + parseInt(themeAccent.slice(3,5),16) + "," + parseInt(themeAccent.slice(5,7),16) + "," + (0.1 - i * 0.014) + ")";
         ctx.beginPath(); ctx.ellipse(cx, cy, r * wob, r * 0.42 * wob, t * 0.00006 * (i % 2 ? 1 : -1), 0, 6.283); ctx.stroke();
       }
     }
@@ -1190,8 +1195,8 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
         p.y -= p.v; p.x += Math.sin(p.d + ts * 0.0008) * 0.35 * dpr;
         if (p.y < -10) parts[i] = spawn(false);
         const fade = Math.min(1, p.y / (h * 0.5));
-        ctx.beginPath(); ctx.fillStyle = "rgba(255,59,78," + (p.a * fade).toFixed(3) + ")";
-        ctx.shadowColor = "#e5192d"; ctx.shadowBlur = 8 * dpr;
+        ctx.beginPath(); ctx.fillStyle = "rgba(" + parseInt(themeAccent.slice(1,3),16) + "," + parseInt(themeAccent.slice(3,5),16) + "," + parseInt(themeAccent.slice(5,7),16) + "," + (p.a * fade).toFixed(3) + ")";
+        ctx.shadowColor = themeAccent; ctx.shadowBlur = 8 * dpr;
         ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
       }
       ctx.shadowBlur = 0;
@@ -1205,7 +1210,7 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
     }
     window.addEventListener("resize", () => { size(); if (!on) drawStill(); });
     document.addEventListener("visibilitychange", () => { if (!on) return; document.hidden ? stop() : start(); });
-    return { enable };
+    return { enable, setTheme };
   })();
 
 
