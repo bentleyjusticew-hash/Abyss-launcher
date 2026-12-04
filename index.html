@@ -289,6 +289,7 @@ input[type=range]{width:150px;accent-color:var(--red)}
             <option value="1.8.8">Minecraft 1.8.8</option>
             <option value="1.12.2">Minecraft 1.12.2</option>
             <option value="26.2">Minecraft 26.2</option>
+            <option value="26.3">Minecraft 26.3</option>
             <option value="custom">Other version…</option>
           </select>
           <input id="customVersion" type="text" inputmode="decimal" placeholder="Enter version (e.g. 1.20.1)" aria-label="Custom version" hidden style="margin-top:8px;width:100%;background:#0a0a0f;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-height:48px">
@@ -497,14 +498,13 @@ input[type=range]{width:150px;accent-color:var(--red)}
     if (state.ok) el.playSub.textContent = "Launch Eaglercraft " + selectedVersion();
   }
   function detectVersion(source, filename = "") {
-    // Only auto-detect versions we explicitly recognize. Generic "1.x" matching
-    // can mistake unrelated library/build numbers (for example "1.00") for MC versions.
-    const known = ["1.12.2", "1.8.8", "26.2"];
+    // Prefer a version explicitly present in the filename (e.g. 26.3-wasm.html).
+    // This avoids mistaking unrelated numbers inside bundled scripts for a game version.
     const name = String(filename).toLowerCase();
-    for (const version of known) {
-      if (name.includes(version)) return version;
-    }
+    const fileVersion = name.match(/(?:^|[^0-9])((?:1\.\d{1,2}(?:\.\d{1,2})?)|(?:\d{2}\.\d{1,2}(?:\.\d{1,2})?))(?=[^0-9]|$)/);
+    if (fileVersion) return fileVersion[1];
     const text = String(source).toLowerCase();
+    const known = ["1.12.2", "1.8.8", "26.2", "26.3"];
     for (const version of known) {
       const escaped = version.replace(/\./g, "\\.");
       const pattern = new RegExp("(^|[^0-9.])" + escaped + "([^0-9.]|$)");
@@ -604,10 +604,10 @@ input[type=range]{width:150px;accent-color:var(--red)}
     state.detectedVersion = detectVersion(head, file.name);
     el.play.disabled = false;
     updateVersionUI();
-    const looksEagler = /eaglercraft|eagler/.test(head);
-    if (!looksEagler) setStatus("warn", "Ready, but no Eaglercraft markers were found near the start of this file. It may not be an Eaglercraft client.");
+    const looksEagler = /eaglercraft|eagler|gx\s*client|gxclient/.test(head) || /(?:^|[-_.])gx(?:[-_.]|$)/i.test(file.name);
+    if (!looksEagler) setStatus("warn", "Ready, but no Eaglercraft/GX markers were found near the start of this file. It may be a different kind of client.");
     else if (el.version.value === "auto" && !state.detectedVersion) setStatus("warn", "Eaglercraft markers found. Version could not be detected automatically; choose it from the version list if you know it.");
-    else setStatus("ready", "Ready. Compatible Eaglercraft markers found. The launcher cannot independently verify the build or its exact version.");
+    else setStatus("ready", "Ready. Client markers found. The launcher cannot independently verify the build or its exact version.");
 
     if (settings.remember && !fromStore) idb.put(file).catch(() => toast("Could not remember this file on this device."));
   }
