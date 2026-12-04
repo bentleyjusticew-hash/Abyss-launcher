@@ -409,6 +409,11 @@ body.theme-solid .panel{backdrop-filter:none!important;background:var(--theme-pa
 body.theme-minimal .panel{box-shadow:none;border-radius:8px}
 body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-radius:4px}
 
+
+/* Profiles, history and theme portability */
+.server-entry{min-width:0}.server-entry>div:first-child{min-width:0}.server-entry small{display:block;margin-top:3px}
+#profileName{width:100%;min-height:44px}#profileSave{align-self:end}
+@media(max-width:720px){#profileSave{width:100%}.server-entry{align-items:flex-start;flex-direction:column}.server-actions{width:100%}}
 </style>
 </head>
 <body>
@@ -431,6 +436,7 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
   <nav id="nav" class="nav" aria-label="Main">
     <a href="#home" data-link="home" data-icon="▶" title="Play">Play</a>
     <a href="#library" data-link="library" data-icon="▦" title="Client Library">Client Library</a>
+    <a href="#profiles" data-link="profiles" data-icon="◈" title="Profiles">Profiles</a>
     <a href="#servers" data-link="servers" data-icon="◎" title="Server Browser">Server Browser</a>
     <a href="#modrinth" data-link="modrinth" data-icon="◇" title="Modrinth ZIPs">Modrinth ZIPs</a>
     <a href="#social" data-link="social" data-icon="♧" title="Friends & Chat">Friends & Chat</a>
@@ -524,6 +530,7 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
       </div>
       <div id="clientList" class="social-list" style="margin-top:18px"><p class="muted">No saved clients yet. Add an HTML client from the Play page.</p></div>
     </div>
+    <div class="panel" style="margin-top:16px"><div class="server-list-head"><h3 style="margin:0;font:600 1.2rem var(--display)">Recently played</h3><button class="btn ghost small" id="clearRecent" type="button">Clear history</button></div><div id="recentList" class="social-list" style="margin-top:14px"></div></div>
 
     <div class="panel gx-catalog-panel">
       <div class="gx-catalog-head">
@@ -542,6 +549,18 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
       <div id="gxCatalog" class="gx-catalog-grid" aria-live="polite"></div>
       <p class="muted gx-catalog-note">Clients are hosted by GX-Launcher, not copied into the Abyss repository. They open in a separate tab. Availability and compatibility depend on the source host.</p>
     </div>
+  </section>
+
+  <!-- CLIENT PROFILES -->
+  <section class="page" data-page="profiles" hidden>
+    <h2 class="page-title">Client Profiles</h2>
+    <p class="muted">Save named setups for your locally stored HTML clients. Profiles stay on this device.</p>
+    <div class="panel">
+      <h3 style="margin:0 0 8px;font:600 1.2rem var(--display)">Create a profile</h3>
+      <div class="row"><label class="field grow"><span class="field-label">Profile name</span><input id="profileName" maxlength="40" placeholder="My 1.8.8 PvP setup" style="background:#09090e;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:11px 12px;font:inherit"></label><button class="btn" id="profileSave" type="button">＋ Save current client</button></div>
+      <p class="muted" id="profileHint" style="margin:10px 0 0">Choose a client on the Play page first, then save it as a profile.</p>
+    </div>
+    <div class="panel" style="margin-top:16px"><div class="server-list-head"><h3 style="margin:0;font:600 1.2rem var(--display)">Saved profiles</h3><span class="gx-catalog-count" id="profileCount">0 profiles</span></div><div id="profileList" class="social-list" style="margin-top:14px"></div></div>
   </section>
 
   <!-- SERVER BROWSER -->
@@ -663,7 +682,7 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
           </label>
           <label class="theme-control">Background image (optional) <input id="themeBackground" type="file" accept="image/png,image/jpeg,image/webp"></label>
         </div>
-        <div class="btn-row" style="justify-content:flex-start;margin-top:14px"><button class="btn ghost small" id="themeClearBackground" type="button">Remove background</button><button class="btn ghost small" id="themeReset" type="button">Reset theme</button></div>
+        <div class="btn-row" style="justify-content:flex-start;margin-top:14px"><button class="btn ghost small" id="themeClearBackground" type="button">Remove background</button><button class="btn ghost small" id="themeExport" type="button">Export theme</button><button class="btn ghost small" id="themeImportBtn" type="button">Import theme</button><input id="themeImportFile" type="file" accept="application/json,.json" hidden><button class="btn ghost small" id="themeReset" type="button">Reset theme</button></div>
         <p class="muted" style="margin:12px 0 0">Background images are stored locally (maximum 1.5 MB). Themes do not change Minecraft itself.</p>
       </div>
       <div class="setting last">
@@ -788,7 +807,7 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
     toast: $("toast"),
   };
 
-  const state = { file: null, ok: false, blobUrl: null, iframe: null, timer: null, token: 0, tabWin: null };
+  const state = { file: null, ok: false, blobUrl: null, iframe: null, timer: null, token: 0, tabWin: null, clientId: null };
 
   function selectedVersion() {
     if (el.version.value === "custom") return el.customVersion.value.trim() || "Custom version";
@@ -901,7 +920,7 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
   window.addEventListener("hashchange", route);
 
   /* ---------- File selection ---------- */
-  async function setFile(file, { fromStore = false, fromLibrary = false } = {}) {
+  async function setFile(file, { fromStore = false, fromLibrary = false, clientId = null } = {}) {
     if (!file) return;
     const token = ++state.token;
     state.file = null; state.ok = false;
@@ -923,7 +942,7 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
     if (!/<!doctype html|<html|<head|<body|<script/.test(head))
       return rejectFile("That file does not look like a web page. Make sure you picked the single-file Eaglercraft HTML, not a ZIP or text file.");
 
-    state.file = file; state.ok = true;
+    state.file = file; state.ok = true; state.clientId = clientId;
     state.detectedVersion = detectVersion(head, file.name);
     el.play.disabled = false;
     updateVersionUI();
@@ -938,6 +957,7 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
 
     if (!fromStore && !fromLibrary) {
       const record = { id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()), name: file.name, version: state.detectedVersion || selectedVersion(), file, addedAt: Date.now() };
+      state.clientId = record.id;
       idb.saveClient(record).then(renderClientLibrary).catch(() => toast("Could not save this client to your library."));
       if (settings.remember) idb.put(file).catch(() => toast("Could not remember this file on this device."));
     }
@@ -1007,6 +1027,7 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
     const w = window.open(url, "_blank");
     if (!w) return showError("Your browser blocked the new tab. Allow pop-ups for this site, or switch Launch mode to “In this page” in Settings.");
     state.tabWin = w;
+    recordRecentPlay();
     setStatus("ready", "Client opened in a new tab. Keep this tab open while you play.");
     toast("Opened in a new tab");
   }
@@ -1524,7 +1545,7 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
         info.append(title, sub);
         const actions = document.createElement("div"); actions.className = "btn-row";
         const load = document.createElement("button"); load.className = "btn small"; load.textContent = "Load";
-        load.onclick = () => { const file = new File([item.file], item.name, {type:"text/html"}); location.hash="#home"; setFile(file, { fromLibrary: true }); toast("Loaded " + item.name); };
+        load.onclick = () => { const file = new File([item.file], item.name, {type:"text/html"}); location.hash="#home"; setFile(file, { fromLibrary: true, clientId:item.id }); toast("Loaded " + item.name); };
         const remove = document.createElement("button"); remove.className = "btn danger small"; remove.textContent = "Remove";
         remove.onclick = async () => { await idb.removeClient(item.id); renderClientLibrary(); };
         actions.append(load, remove); row.append(info, actions); host.append(row);
@@ -1611,10 +1632,56 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
     catch(err){sbStatus("Could not reconnect: "+err.message);renderAuthControls();}
   }
 
+
+  /* ---------- Profiles, recent launches and theme portability ---------- */
+  const PROFILE_KEY="abyss.profiles.v1", RECENT_KEY="abyss.recent.v1";
+  const readLocalList=(key)=>{try{const value=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(value)?value:[];}catch(_){return[];}};
+  const writeLocalList=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));}catch(_){toast("Browser storage is full or unavailable.");}};
+  function recordRecentPlay(){
+    const entry={id:state.clientId||"",name:state.file?.name||"Minecraft client",version:selectedVersion(),playedAt:Date.now()};
+    const rows=readLocalList(RECENT_KEY).filter(x=>!(x.name===entry.name&&x.version===entry.version));
+    rows.unshift(entry);writeLocalList(RECENT_KEY,rows.slice(0,12));renderRecent();
+  }
+  async function renderRecent(){
+    const host=$("recentList");if(!host)return;const rows=readLocalList(RECENT_KEY);host.replaceChildren();
+    if(!rows.length){host.textContent="No launches yet. Your next launch will appear here.";return;}
+    const clients=await idb.getClients().catch(()=>[]);
+    rows.forEach(item=>{const row=document.createElement("div");row.className="server-entry";const info=document.createElement("div");const name=document.createElement("strong");name.textContent=item.name;const meta=document.createElement("small");meta.textContent="Minecraft "+item.version+" · "+new Date(item.playedAt).toLocaleString();info.append(name,meta);const actions=document.createElement("div");actions.className="server-actions";const launchBtn=document.createElement("button");launchBtn.className="btn small";launchBtn.textContent="Load";launchBtn.disabled=!clients.some(c=>c.id===item.id);launchBtn.onclick=()=>{const c=clients.find(x=>x.id===item.id);if(!c)return;location.hash="#home";setFile(new File([c.file],c.name,{type:"text/html"}),{fromLibrary:true,clientId:c.id});};actions.append(launchBtn);row.append(info,actions);host.append(row);});
+  }
+  $("clearRecent").onclick=()=>{writeLocalList(RECENT_KEY,[]);renderRecent();toast("Recently played history cleared.");};
+  function renderProfiles(){
+    const host=$("profileList");if(!host)return;const profiles=readLocalList(PROFILE_KEY);$("profileCount").textContent=profiles.length+" profile"+(profiles.length===1?"":"s");host.replaceChildren();
+    if(!profiles.length){host.textContent="No profiles saved yet.";return;}
+    profiles.forEach(profile=>{const row=document.createElement("div");row.className="server-entry";const info=document.createElement("div");const name=document.createElement("strong");name.textContent=profile.name;const meta=document.createElement("small");meta.textContent="Minecraft "+profile.version+" · "+profile.clientName;info.append(name,meta);const actions=document.createElement("div");actions.className="server-actions";const load=document.createElement("button");load.className="btn small";load.textContent="Load profile";load.onclick=async()=>{const clients=await idb.getClients().catch(()=>[]);const client=clients.find(c=>c.id===profile.clientId);if(!client)return toast("The client file for this profile is missing. Save it again from the Play page.");location.hash="#home";setFile(new File([client.file],client.name,{type:"text/html"}),{fromLibrary:true,clientId:client.id});toast("Profile loaded: "+profile.name);};const remove=document.createElement("button");remove.className="btn danger small";remove.textContent="Delete";remove.onclick=()=>{writeLocalList(PROFILE_KEY,profiles.filter(p=>p.id!==profile.id));renderProfiles();};actions.append(load,remove);row.append(info,actions);host.append(row);});
+  }
+  $("profileSave").onclick=async()=>{
+    if(!state.ok||!state.file)return toast("Choose a client on the Play page before saving a profile.");
+    const name=$("profileName").value.trim();if(!name)return toast("Enter a profile name first.");
+    let clientId=state.clientId;
+    if(!clientId){clientId=(crypto.randomUUID?crypto.randomUUID():String(Date.now()));await idb.saveClient({id:clientId,name:state.file.name,version:selectedVersion(),file:state.file,addedAt:Date.now()});state.clientId=clientId;}
+    const profiles=readLocalList(PROFILE_KEY);profiles.unshift({id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random()),name,clientId,clientName:state.file.name,version:selectedVersion(),createdAt:Date.now()});writeLocalList(PROFILE_KEY,profiles.slice(0,30));$("profileName").value="";renderProfiles();renderClientLibrary();toast("Profile saved.");
+  };
+  $("themeExport").onclick=()=>{
+    const payload={format:"abyss-theme",version:1,theme:settings.theme,accent:settings.accent,themeStyle:settings.themeStyle,themeBackground:settings.themeBackground||""};
+    const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="abyss-theme.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast("Theme exported.");
+  };
+  $("themeImportBtn").onclick=()=>$("themeImportFile").click();
+  $("themeImportFile").onchange=async()=>{
+    const file=$("themeImportFile").files?.[0];if(!file)return;if(file.size>2*1024*1024){toast("Theme file is too large (2 MB maximum).");return;}
+    try{const data=JSON.parse(await file.text());if(data.format!=="abyss-theme"||data.version!==1)throw new Error("This is not a supported Abyss theme file.");
+      if(data.theme&&!["abyss","void","ocean","ghost","toxic","galaxy","custom"].includes(data.theme))throw new Error("Unknown theme preset.");
+      if(data.accent&&!/^#[0-9a-f]{6}$/i.test(data.accent))throw new Error("Invalid accent colour.");
+      if(data.themeBackground&&(!/^data:image\/(png|jpeg|webp);base64,/i.test(data.themeBackground)||data.themeBackground.length>1900000))throw new Error("The background image is invalid or too large.");
+      settings.theme=data.theme||"abyss";settings.accent=data.accent||"#e5192d";settings.themeStyle=["glass","solid","minimal"].includes(data.themeStyle)?data.themeStyle:"glass";settings.themeBackground=data.themeBackground||"";saveSettings();applySettings();toast("Theme imported.");
+    }catch(error){toast(error.message||"Could not import that theme.");}finally{$("themeImportFile").value="";}
+  };
+
   /* ---------- Init ---------- */
   applySettings();
   route();
   renderClientLibrary();
+  renderRecent();
+  renderProfiles();
   initSocial();
   if (settings.remember) {
     idb.get().then((f) => { if (f && f.name) setFile(f, { fromStore: true }); }).catch(() => {});
