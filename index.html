@@ -237,6 +237,27 @@ input[type=range]{width:150px;accent-color:var(--red)}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important;scroll-behavior:auto!important}
 }
 
+
+/* Library and social */
+.social-list{display:grid;gap:9px}
+.social-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:#0a0a0f}
+.social-item strong{display:block;overflow-wrap:anywhere}
+.social-item small{color:var(--muted)}
+.social-form{display:grid;gap:10px;margin-top:14px}
+.social-form label{display:grid;gap:6px;color:var(--muted);font-size:.88rem}
+.social-form input,.chat-compose input{width:100%;min-width:0;background:#09090e;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:12px;font:inherit}
+.social-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.social-grid{display:grid;grid-template-columns:1fr 1.2fr;gap:18px;margin-top:16px}
+.social-column{min-width:0}
+.social-column h3{font:600 1.1rem var(--display);margin:16px 0 9px}
+.social-column h3:first-child{margin-top:0}
+.chat-messages{height:280px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:12px;margin:12px 0;background:#08080c;border:1px solid var(--line);border-radius:10px}
+.chat-bubble{max-width:85%;padding:9px 12px;border-radius:12px;background:#1b151a;overflow-wrap:anywhere}
+.chat-bubble.mine{align-self:flex-end;background:#48121c}
+.chat-bubble small{display:block;color:#bbaeb3;font-size:.72rem}
+.chat-compose{display:flex;gap:8px}
+@media(max-width:720px){.social-grid{grid-template-columns:1fr}.social-item{align-items:flex-start;flex-wrap:wrap}}
+
 </style>
 </head>
 <body>
@@ -258,6 +279,8 @@ input[type=range]{width:150px;accent-color:var(--red)}
   </button>
   <nav id="nav" class="nav" aria-label="Main">
     <a href="#home" data-link="home">Play</a>
+    <a href="#library" data-link="library">Client Library</a>
+    <a href="#social" data-link="social">Friends & Chat</a>
     <a href="#settings" data-link="settings">Settings</a>
     <a href="#about" data-link="about">About</a>
     <a href="#help" data-link="help">Help</a>
@@ -334,6 +357,54 @@ input[type=range]{width:150px;accent-color:var(--red)}
       <article class="feature-card"><div class="feature-icon" aria-hidden="true">⌂</div><div><strong>Runs in your browser</strong><span>Launch in-page or open your client in a separate tab.</span></div></article>
       <article class="feature-card"><div class="feature-icon" aria-hidden="true">▣</div><div><strong>Local file storage</strong><span>Optionally remember your selected client on this device.</span></div></article>
     </div>
+  </section>
+
+
+  <!-- CLIENT LIBRARY -->
+  <section class="page" data-page="library" hidden>
+    <h2 class="page-title">Client Library</h2>
+    <p class="muted">Your saved client files stay in this browser. Add multiple builds and launch any of them later.</p>
+    <div class="panel">
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <div><h3 style="margin:0;font:600 1.2rem var(--display)">Installed clients</h3><p class="muted" style="margin:4px 0 0">1.8.8 · 1.12.2 · 26.2 · 26.3 · Custom builds</p></div>
+        <button class="btn small" id="libraryAdd">＋ Add client</button>
+      </div>
+      <div id="clientList" class="social-list" style="margin-top:18px"><p class="muted">No saved clients yet. Add an HTML client from the Play page.</p></div>
+    </div>
+  </section>
+
+  <!-- SOCIAL -->
+  <section class="page" data-page="social" hidden>
+    <h2 class="page-title">Abyss Social</h2>
+    <div class="panel social-setup" id="socialSetup">
+      <h3 style="margin:0 0 6px;font:600 1.2rem var(--display)">Connect Abyss to Supabase</h3>
+      <p class="muted">This enables real accounts, friend requests, online presence and messaging. Create a Supabase project, run the SQL setup file from this repository, then paste your Project URL and anon/public key here. Never paste a service-role key.</p>
+      <div class="social-form">
+        <label>Supabase Project URL<input id="sbUrl" type="url" placeholder="https://your-project.supabase.co" autocomplete="url"></label>
+        <label>Anon / publishable key<input id="sbKey" type="password" placeholder="eyJ..." autocomplete="off"></label>
+        <div class="btn-row" style="justify-content:flex-start"><button class="btn" id="sbConnect">Connect</button><button class="btn ghost" id="sbForget">Disconnect</button></div>
+        <p id="sbStatus" class="muted" role="status">Not connected. Your game client and local library still work.</p>
+      </div>
+    </div>
+    <div class="panel" id="socialApp" hidden style="margin-top:16px">
+      <div class="social-head"><div><div id="socialIdentity" class="s-title">Signed in</div><div id="socialPresence" class="muted">Connecting…</div></div><button class="btn ghost small" id="sbSignOut">Sign out</button></div>
+      <div class="social-grid">
+        <section class="social-column">
+          <h3>Friends</h3>
+          <div class="social-form"><label>Find a player<input id="friendSearch" placeholder="Username"></label><button class="btn small" id="friendSearchBtn">Search</button></div>
+          <div id="friendResults" class="social-list"><p class="muted">Search for an Abyss username.</p></div>
+          <h3>Friend requests</h3><div id="friendRequests" class="social-list"><p class="muted">No pending requests.</p></div>
+          <h3>Your friends</h3><div id="friendList" class="social-list"><p class="muted">Your friends will appear here.</p></div>
+        </section>
+        <section class="social-column">
+          <h3>Messages</h3><div id="chatTarget" class="muted">Choose a friend to open a conversation.</div>
+          <div id="chatMessages" class="chat-messages" aria-live="polite"></div>
+          <form id="chatForm" class="chat-compose"><input id="chatInput" maxlength="2000" placeholder="Write a message…" autocomplete="off" disabled><button class="btn small" type="submit" disabled id="chatSend">Send</button></form>
+          <h3>Party</h3><p class="muted">Party invitations and group chat are being prepared; friend messaging is available once your Supabase schema is installed.</p>
+        </section>
+      </div>
+    </div>
+    <div class="notice"><strong>Privacy:</strong> use a username that does not reveal personal information. Block/report controls and stricter rate limits are included in the database policies; only share your public project key, never an admin key.</div>
   </section>
 
   <!-- SETTINGS -->
@@ -523,8 +594,12 @@ input[type=range]{width:150px;accent-color:var(--red)}
     open() {
       return new Promise((res, rej) => {
         if (!window.indexedDB) return rej(new Error("IndexedDB unavailable"));
-        const r = indexedDB.open("abyss-launcher", 1);
-        r.onupgradeneeded = () => r.result.createObjectStore("files");
+        const r = indexedDB.open("abyss-launcher", 2);
+        r.onupgradeneeded = () => {
+          const db = r.result;
+          if (!db.objectStoreNames.contains("files")) db.createObjectStore("files");
+          if (!db.objectStoreNames.contains("clients")) db.createObjectStore("clients", { keyPath: "id" });
+        };
         r.onsuccess = () => res(r.result);
         r.onerror = () => rej(r.error);
       });
@@ -532,7 +607,7 @@ input[type=range]{width:150px;accent-color:var(--red)}
     async run(mode, fn) {
       const db = await this.open();
       return new Promise((res, rej) => {
-        const tx = db.transaction("files", mode);
+        const tx = db.transaction(["files", "clients"], mode);
         const req = fn(tx.objectStore("files"));
         tx.oncomplete = () => { db.close(); res(req && req.result); };
         tx.onerror = tx.onabort = () => { db.close(); rej(tx.error); };
@@ -541,6 +616,9 @@ input[type=range]{width:150px;accent-color:var(--red)}
     put(file) { return this.run("readwrite", (s) => s.put(file, "client")); },
     get() { return this.run("readonly", (s) => s.get("client")); },
     del() { return this.run("readwrite", (s) => s.delete("client")); },
+    saveClient(record) { return this.run("readwrite", (s) => s.put(record, record.id)); },
+    getClients() { return this.run("readonly", (s) => s.getAll()); },
+    removeClient(id) { return this.run("readwrite", (s) => s.delete(id)); },
     async wipe() { try { await this.del(); } catch (_) {} },
   };
 
@@ -613,7 +691,11 @@ input[type=range]{width:150px;accent-color:var(--red)}
     else if (el.version.value === "auto" && !state.detectedVersion) setStatus("warn", "Client markers found. Version could not be detected automatically; choose it from the version list if you know it.");
     else setStatus("ready", "Client markers found. The launcher cannot independently verify the build or its exact version.");
 
-    if (settings.remember && !fromStore) idb.put(file).catch(() => toast("Could not remember this file on this device."));
+    if (!fromStore) {
+      const record = { id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()), name: file.name, version: state.detectedVersion || selectedVersion(), file, addedAt: Date.now() };
+      idb.saveClient(record).then(renderClientLibrary).catch(() => toast("Could not save this client to your library."));
+      if (settings.remember) idb.put(file).catch(() => toast("Could not remember this file on this device."));
+    }
   }
   function rejectFile(msg) {
     state.file = null; state.ok = false;
@@ -826,9 +908,115 @@ input[type=range]{width:150px;accent-color:var(--red)}
     return { enable };
   })();
 
+
+  /* ---------- Multi-client library ---------- */
+  async function renderClientLibrary() {
+    const host = $("clientList"); if (!host) return;
+    try {
+      const items = await idb.getClients();
+      host.replaceChildren();
+      if (!items.length) { host.innerHTML = '<p class="muted">No saved clients yet. Choose an HTML file on the Play page to add one.</p>'; return; }
+      items.sort((a,b) => b.addedAt - a.addedAt);
+      for (const item of items) {
+        const row = document.createElement("div"); row.className = "social-item";
+        const info = document.createElement("div");
+        const title = document.createElement("strong"); title.textContent = item.name;
+        const sub = document.createElement("small"); sub.textContent = "Minecraft " + (item.version || "Unknown version");
+        info.append(title, sub);
+        const actions = document.createElement("div"); actions.className = "btn-row";
+        const load = document.createElement("button"); load.className = "btn small"; load.textContent = "Load";
+        load.onclick = () => { const file = new File([item.file], item.name, {type:"text/html"}); location.hash="#home"; setFile(file); toast("Loaded " + item.name); };
+        const remove = document.createElement("button"); remove.className = "btn danger small"; remove.textContent = "Remove";
+        remove.onclick = async () => { await idb.removeClient(item.id); renderClientLibrary(); };
+        actions.append(load, remove); row.append(info, actions); host.append(row);
+      }
+    } catch (_) { host.textContent = "This browser could not open the local client library."; }
+  }
+  $("libraryAdd").onclick = () => { location.hash="#home"; setTimeout(() => el.input.click(), 100); };
+  
+  /* ---------- Supabase social features ---------- */
+  const SB_CONFIG_KEY = "abyss.supabase.config.v1";
+  let sb = null, sbUser = null, activeChat = null, realtimeChannel = null, presenceTimer = null;
+  const sbStatus = (message) => { const n=$("sbStatus"); if(n) n.textContent=message; };
+  async function connectSupabase(url,key) {
+    if (!/^https:\/\/[^/]+\.supabase\.co\/?$/.test(url) || !key) throw new Error("Enter a valid Supabase project URL and anon/public key.");
+    const { createClient } = await import("https://esm.sh/@supabase/supabase-js@2");
+    sb = createClient(url.replace(/\/$/, ""), key, { auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true} });
+    const {data,error}=await sb.auth.getSession(); if(error) throw error;
+    if(data.session) await onSocialSession(data.session);
+    else { $("socialSetup").hidden=false; $("socialApp").hidden=true; sbStatus("Connected. Sign in or create an account to use friends and chat."); renderAuthControls(); }
+    return true;
+  }
+  function renderAuthControls() {
+    if ($("authControls")) return;
+    const form=document.createElement("form"); form.id="authControls"; form.className="social-form";
+    form.innerHTML='<label>Email<input id="authEmail" type="email" required autocomplete="email"></label><label>Password<input id="authPassword" type="password" required minlength="8" autocomplete="current-password"></label><div class="btn-row" style="justify-content:flex-start"><button class="btn small" type="submit">Sign in</button><button class="btn ghost small" type="button" id="authSignup">Create account</button></div>';
+    $("socialSetup").append(form);
+    form.onsubmit=async e=>{e.preventDefault();try{const {error}=await sb.auth.signInWithPassword({email:$("authEmail").value.trim(),password:$("authPassword").value});if(error)throw error;sbStatus("Signed in.");}catch(err){sbStatus(err.message);}};
+    $("authSignup").onclick=async()=>{try{const {data,error}=await sb.auth.signUp({email:$("authEmail").value.trim(),password:$("authPassword").value});if(error)throw error;sbStatus(data.session?"Account created.":"Check your email to confirm your account, then sign in.");}catch(err){sbStatus(err.message);}};
+  }
+  async function onSocialSession(session) {
+    sbUser=session.user;
+    $("socialSetup").hidden=true; $("socialApp").hidden=false;
+    const {data:profile}=await sb.from("profiles").select("username").eq("id",sbUser.id).maybeSingle();
+    $("socialIdentity").textContent=profile?.username ? "@"+profile.username : sbUser.email;
+    $("socialPresence").textContent="Online";
+    await loadSocialData();
+    if(realtimeChannel) sb.removeChannel(realtimeChannel);
+    realtimeChannel=sb.channel("abyss-social-"+sbUser.id)
+      .on("postgres_changes",{event:"*",schema:"public",table:"friend_requests",filter:"receiver_id=eq."+sbUser.id},loadSocialData)
+      .on("postgres_changes",{event:"INSERT",schema:"public",table:"messages"},payload=>{if(activeChat && payload.new.conversation_id===activeChat) loadMessages();})
+      .subscribe();
+    clearInterval(presenceTimer);
+    presenceTimer=setInterval(()=>sb.from("profiles").update({last_seen_at:new Date().toISOString()}).eq("id",sbUser.id),60000);
+    await sb.from("profiles").update({last_seen_at:new Date().toISOString()}).eq("id",sbUser.id);
+  }
+  async function loadSocialData() {
+    if(!sb||!sbUser)return;
+    const [{data:requests},{data:friends}] = await Promise.all([
+      sb.from("friend_requests").select("id,sender_id,profiles!friend_requests_sender_id_fkey(username)").eq("receiver_id",sbUser.id).eq("status","pending"),
+      sb.from("friendships").select("user_a,user_b")
+    ]);
+    const requestHost=$("friendRequests"); requestHost.replaceChildren();
+    (requests||[]).forEach(req=>{const row=document.createElement("div");row.className="social-item";const label=document.createElement("strong");label.textContent="@"+(req.profiles?.username||"player");const accept=document.createElement("button");accept.className="btn small";accept.textContent="Accept";accept.onclick=async()=>{const {error}=await sb.from("friend_requests").update({status:"accepted"}).eq("id",req.id);if(error)toast(error.message);else loadSocialData();};row.append(label,accept);requestHost.append(row);});
+    if(!requests?.length) requestHost.textContent="No pending requests.";
+    const ids=new Set();(friends||[]).forEach(f=>{if(f.user_a===sbUser.id)ids.add(f.user_b);if(f.user_b===sbUser.id)ids.add(f.user_a);});
+    const friendHost=$("friendList");friendHost.replaceChildren();
+    if(ids.size){const {data:profiles}=await sb.from("profiles").select("id,username,last_seen_at").in("id",[...ids]);(profiles||[]).forEach(p=>{const row=document.createElement("div");row.className="social-item";const name=document.createElement("strong");name.textContent="@"+p.username;const open=document.createElement("button");open.className="btn small";open.textContent="Message";open.onclick=()=>openDirectChat(p);row.append(name,open);friendHost.append(row);});}
+    else friendHost.textContent="No friends yet. Search for a username above.";
+  }
+  $("friendSearchBtn").onclick=async()=>{
+    const q=$("friendSearch").value.trim().replace(/^@/,"");if(q.length<3)return toast("Enter at least 3 username characters.");
+    const {data,error}=await sb.from("profiles").select("id,username").ilike("username",q).neq("id",sbUser.id).limit(10);
+    const host=$("friendResults");host.replaceChildren();if(error){host.textContent=error.message;return;}if(!data?.length){host.textContent="No matching player.";return;}
+    data.forEach(p=>{const row=document.createElement("div");row.className="social-item";const name=document.createElement("strong");name.textContent="@"+p.username;const add=document.createElement("button");add.className="btn small";add.textContent="Add friend";add.onclick=async()=>{const {error}=await sb.from("friend_requests").insert({sender_id:sbUser.id,receiver_id:p.id});toast(error?error.message:"Friend request sent.");};row.append(name,add);host.append(row);});
+  };
+  async function openDirectChat(profile) {
+    const {data:existing}=await sb.from("conversation_members").select("conversation_id,conversations!inner(id,is_group)").eq("user_id",sbUser.id);
+    let conversation=null;
+    for(const m of existing||[]){if(m.conversations&&!m.conversations.is_group){const {data:other}=await sb.from("conversation_members").select("user_id").eq("conversation_id",m.conversation_id).eq("user_id",profile.id).maybeSingle();if(other){conversation=m.conversation_id;break;}}}
+    if(!conversation){const {data:created,error}=await sb.from("conversations").insert({is_group:false,created_by:sbUser.id}).select("id").single();if(error)return toast(error.message);conversation=created.id;const {error:memberError}=await sb.from("conversation_members").insert([{conversation_id:conversation,user_id:sbUser.id},{conversation_id:conversation,user_id:profile.id}]);if(memberError)return toast(memberError.message);}
+    activeChat=conversation;$("chatTarget").textContent="Chat with @"+profile.username;$("chatInput").disabled=false;$("chatSend").disabled=false;await loadMessages();
+  }
+  async function loadMessages(){
+    if(!activeChat)return;const {data,error}=await sb.from("messages").select("id,sender_id,body,created_at").eq("conversation_id",activeChat).order("created_at").limit(100);
+    const host=$("chatMessages");host.replaceChildren();if(error){host.textContent=error.message;return;}
+    (data||[]).forEach(m=>{const bubble=document.createElement("div");bubble.className="chat-bubble"+(m.sender_id===sbUser.id?" mine":"");const body=document.createElement("div");body.textContent=m.body;const time=document.createElement("small");time.textContent=new Date(m.created_at).toLocaleString();bubble.append(body,time);host.append(bubble);});host.scrollTop=host.scrollHeight;
+  }
+  $("chatForm").onsubmit=async e=>{e.preventDefault();const body=$("chatInput").value.trim();if(!body||!activeChat)return;const {error}=await sb.from("messages").insert({conversation_id:activeChat,sender_id:sbUser.id,body});if(error)toast(error.message);else{$("chatInput").value="";await loadMessages();}};
+  $("sbConnect").onclick=async()=>{const url=$("sbUrl").value.trim(),key=$("sbKey").value.trim();try{localStorage.setItem(SB_CONFIG_KEY,JSON.stringify({url,key}));await connectSupabase(url,key);}catch(err){sbStatus("Connection failed: "+err.message);}};
+  $("sbForget").onclick=()=>{localStorage.removeItem(SB_CONFIG_KEY);sb=null;sbUser=null;$("socialApp").hidden=true;renderAuthControls();sbStatus("Disconnected. Configuration cleared from this browser.");};
+  $("sbSignOut").onclick=async()=>{if(sb)await sb.auth.signOut();sbUser=null;clearInterval(presenceTimer);$("socialApp").hidden=true;$("socialSetup").hidden=false;sbStatus("Signed out.");renderAuthControls();};
+  async function initSocial(){
+    try{const saved=JSON.parse(localStorage.getItem(SB_CONFIG_KEY)||"null");if(saved){$("sbUrl").value=saved.url;$("sbKey").value=saved.key;await connectSupabase(saved.url,saved.key);}}
+    catch(err){sbStatus("Could not reconnect: "+err.message);renderAuthControls();}
+  }
+
   /* ---------- Init ---------- */
   applySettings();
   route();
+  renderClientLibrary();
+  initSocial();
   if (settings.remember) {
     idb.get().then((f) => { if (f && f.name) setFile(f, { fromStore: true }); }).catch(() => {});
   }
