@@ -869,6 +869,7 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
   /* ---------- Routing / navigation ---------- */
   const pages = [...document.querySelectorAll("[data-page]")];
   const links = [...document.querySelectorAll("[data-link]")];
+  let modrinthAutoStarted = false;
   function route() {
     let id = (location.hash || "#home").slice(1);
     if (!pages.some((p) => p.dataset.page === id)) id = "home";
@@ -876,7 +877,10 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
     links.forEach((a) => { a.classList.toggle("active", a.dataset.link === id); a.toggleAttribute("aria-current", a.dataset.link === id); });
     closeMenu();
     window.scrollTo(0, 0);
-    if (id === "modrinth" && $("modrinthStatus")?.textContent === "Ready to search Modrinth.") searchModrinth();
+    if (id === "modrinth" && !modrinthAutoStarted) {
+      modrinthAutoStarted = true;
+      searchModrinth();
+    }
   }
   const burger = $("burger"), nav = $("nav");
   function closeMenu() { nav.classList.remove("open"); burger.setAttribute("aria-expanded", "false"); }
@@ -1500,9 +1504,9 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
       const fallback=modrinthNode("a","btn small","Open this search on Modrinth ↗");const route=type==="all"||type==="mod"?"mods":type==="modpack"?"modpacks":type==="resourcepack"?"resourcepacks":"shaders";fallback.href="https://modrinth.com/"+route+(query?"?q="+encodeURIComponent(query):"");fallback.target="_blank";fallback.rel="noopener noreferrer";host.replaceChildren(note,fallback);
     }
   }
-  $("modrinthSearchForm").addEventListener("submit",e=>{e.preventDefault();searchModrinth();});
-  let modrinthDebounce;$("modrinthType").addEventListener("change",searchModrinth);
-  $("modrinthSearch").addEventListener("input",()=>{clearTimeout(modrinthDebounce);modrinthDebounce=setTimeout(searchModrinth,450);});
+  $("modrinthSearchForm").addEventListener("submit",e=>{e.preventDefault();modrinthAutoStarted=true;searchModrinth();});
+  let modrinthDebounce;$("modrinthType").addEventListener("change",()=>{modrinthAutoStarted=true;searchModrinth();});
+  $("modrinthSearch").addEventListener("input",()=>{modrinthAutoStarted=true;clearTimeout(modrinthDebounce);modrinthDebounce=setTimeout(searchModrinth,450);});
 
   /* ---------- Multi-client library ---------- */
   async function renderClientLibrary() {
