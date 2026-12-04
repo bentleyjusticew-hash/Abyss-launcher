@@ -381,7 +381,7 @@ input[type=range]{width:150px;accent-color:var(--red)}
       <p class="muted">This enables real accounts, friend requests, online presence and messaging. Create a Supabase project, run the SQL setup file from this repository, then paste your Project URL and anon/public key here. Never paste a service-role key.</p>
       <div class="social-form">
         <label>Supabase Project URL<input id="sbUrl" type="url" placeholder="https://your-project.supabase.co" autocomplete="url"></label>
-        <label>Anon / publishable key<input id="sbKey" type="password" placeholder="eyJ..." autocomplete="off"></label>
+        <label>Anon / publishable key<input id="sbKey" type="password" placeholder="sb_publishable_... or legacy anon key" autocomplete="off"></label>
         <div class="btn-row" style="justify-content:flex-start"><button class="btn" id="sbConnect">Connect</button><button class="btn ghost" id="sbForget">Disconnect</button></div>
         <p id="sbStatus" class="muted" role="status">Not connected. Your game client and local library still work.</p>
       </div>
@@ -404,7 +404,7 @@ input[type=range]{width:150px;accent-color:var(--red)}
         </section>
       </div>
     </div>
-    <div class="notice"><strong>Privacy:</strong> use a username that does not reveal personal information. Block/report controls and stricter rate limits are included in the database policies; only share your public project key, never an admin key.</div>
+    <div class="notice"><strong>Privacy:</strong> use a username that does not reveal personal information, and only message people you know. Blocking, reporting and moderation tools are not wired up yet. Use only the publishable/anon key—never a secret or service-role key.</div>
   </section>
 
   <!-- SETTINGS -->
