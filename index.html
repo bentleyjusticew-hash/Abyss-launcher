@@ -272,6 +272,25 @@ input[type=range]{width:150px;accent-color:var(--red)}
 .modrinth-project-card{cursor:pointer;transition:transform .18s,border-color .18s}
 .modrinth-project-card:focus-visible{outline:2px solid var(--red);outline-offset:3px}
 .modrinth-open-hint{font-size:.76rem;color:var(--muted)}
+/* Render Modrinth project markdown and embedded media cleanly */
+.modrinth-rich-description{min-width:0;color:#d5d2d4;line-height:1.7;overflow-wrap:anywhere}
+.modrinth-rich-description>*:first-child{margin-top:0}
+.modrinth-rich-description h1,.modrinth-rich-description h2,.modrinth-rich-description h3,.modrinth-rich-description h4{color:#f5f3f3;line-height:1.25;margin:1.5em 0 .55em}
+.modrinth-rich-description h1{font-size:1.65rem}.modrinth-rich-description h2{font-size:1.4rem}.modrinth-rich-description h3{font-size:1.18rem}
+.modrinth-rich-description p{margin:.75em 0}
+.modrinth-rich-description a{color:#7bdc9b;text-decoration:underline;text-underline-offset:3px}
+.modrinth-rich-description img{display:inline-block;max-width:100%;height:auto;object-fit:contain;border-radius:9px;vertical-align:middle}
+.modrinth-rich-description center{text-align:center}
+.modrinth-rich-description ul,.modrinth-rich-description ol{padding-left:1.5rem}
+.modrinth-rich-description li{margin:.25em 0}
+.modrinth-rich-description blockquote{margin:1em 0;padding:.5em 1em;border-left:3px solid #3c9b65;background:#101a15;color:#bdb9bc}
+.modrinth-rich-description pre{max-width:100%;overflow:auto;padding:14px;border:1px solid #303039;border-radius:9px;background:#09090d}
+.modrinth-rich-description code{overflow-wrap:anywhere}
+.modrinth-rich-description hr{border:0;border-top:1px solid #34343b;margin:1.5em 0}
+.modrinth-rich-description details{margin:1em 0;padding:12px 14px;border:1px solid #303039;border-radius:10px;background:#101015}
+.modrinth-rich-description summary{cursor:pointer;color:#f1edef;font-weight:650}
+.modrinth-rich-description table{display:block;max-width:100%;overflow:auto;border-collapse:collapse}
+.modrinth-rich-description th,.modrinth-rich-description td{padding:8px 10px;border:1px solid #34343b}
 /* Modrinth-inspired catalogue and project page */
 .modrinth-project-card{display:grid;grid-template-columns:58px minmax(0,1fr) auto;align-items:center;gap:14px;padding:16px 18px;cursor:pointer;transition:border-color .16s,background .16s}
 .modrinth-project-card:hover{background:#17171e;border-color:#777}
@@ -1257,6 +1276,30 @@ input[type=range]{width:150px;accent-color:var(--red)}
   function modrinthExternalLink(label,url){
     if(!url)return null;const link=modrinthNode("a","linkbtn",label);link.href=url;link.target="_blank";link.rel="noopener noreferrer";return link;
   }
+  let modrinthMarkdownParser;
+  async function renderModrinthDescription(container,source){
+    const markdown=source||"No project description provided.";
+    try{
+      if(!modrinthMarkdownParser)modrinthMarkdownParser=import("https://esm.sh/marked@15.0.7").then(module=>module.marked);
+      const marked=await modrinthMarkdownParser;
+      const parsed=new DOMParser().parseFromString(marked.parse(markdown,{gfm:true,breaks:true}),"text/html");
+      const allowed=new Set(["P","BR","HR","H1","H2","H3","H4","H5","H6","STRONG","B","EM","I","S","DEL","U","BLOCKQUOTE","UL","OL","LI","PRE","CODE","A","IMG","DIV","SPAN","CENTER","DETAILS","SUMMARY","TABLE","THEAD","TBODY","TR","TH","TD"]);
+      const safeUrl=value=>{try{const url=new URL(value,location.href);return ["https:","http:","mailto:"].includes(url.protocol)?url.href:null;}catch(_){return null;}};
+      function clean(node){
+        if(node.nodeType===Node.TEXT_NODE)return document.createTextNode(node.nodeValue);
+        if(node.nodeType!==Node.ELEMENT_NODE)return document.createDocumentFragment();
+        const tag=node.tagName;
+        if(!allowed.has(tag)){const fragment=document.createDocumentFragment();[...node.childNodes].forEach(child=>fragment.append(clean(child)));return fragment;}
+        const out=document.createElement(tag.toLowerCase());
+        if(tag==="A"){const href=safeUrl(node.getAttribute("href"));if(href){out.href=href;out.target="_blank";out.rel="noopener noreferrer";}}
+        if(tag==="IMG"){const src=safeUrl(node.getAttribute("src"));if(!src)return document.createTextNode(node.getAttribute("alt")||"");out.src=src;out.alt=node.getAttribute("alt")||"";out.loading="lazy";out.referrerPolicy="no-referrer";if(node.hasAttribute("width")){const width=Number(node.getAttribute("width"));if(width>0&&width<=1200)out.style.width=width+"px";}if(node.hasAttribute("height")){const height=Number(node.getAttribute("height"));if(height>0&&height<=900)out.style.height=height+"px";}}
+        if(tag==="OL"&&node.getAttribute("start")){const start=Number(node.getAttribute("start"));if(Number.isInteger(start)&&start>0)out.start=start;}
+        [...node.childNodes].forEach(child=>out.append(clean(child)));
+        return out;
+      }
+      container.replaceChildren(...[...parsed.body.childNodes].map(clean));
+    }catch(error){container.textContent=markdown;}
+  }
   async function openModrinthProject(project,versions){
     modrinthDialogContent.replaceChildren(modrinthNode("p","muted","Loading project details…"));
     if(!modrinthDialog.open)modrinthDialog.showModal();
@@ -1275,7 +1318,9 @@ input[type=range]{width:150px;accent-color:var(--red)}
         tabs.querySelectorAll("button").forEach(button=>button.setAttribute("aria-selected",String(button.dataset.tab===name)));
         panel.replaceChildren();
         if(name==="Description"){
-          panel.append(modrinthNode("h4","","About this project"),modrinthNode("div","",detail.body||detail.description||project.description||"No project description provided."));
+          const description=modrinthNode("div","modrinth-rich-description");
+          panel.append(modrinthNode("h4","","About this project"),description);
+          renderModrinthDescription(description,detail.body||detail.description||project.description||"No project description provided.");
         }else if(name==="Gallery"){
           panel.append(modrinthNode("h4","","Gallery"));
           if(!Array.isArray(detail.gallery)||!detail.gallery.length)panel.append(modrinthNode("p","muted","This project has no gallery images."));
