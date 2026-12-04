@@ -441,6 +441,7 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
     <a href="#home" data-link="home" data-icon="▶" title="Play">Play</a>
     <a href="#library" data-link="library" data-icon="▦" title="Client Library">Client Library</a>
     <a href="#profiles" data-link="profiles" data-icon="◈" title="Profiles">Profiles</a>
+    <a href="#tools" data-link="tools" data-icon="✦" title="Toolbox">Toolbox</a>
     <a href="#servers" data-link="servers" data-icon="◎" title="Server Browser">Server Browser</a>
     <a href="#modrinth" data-link="modrinth" data-icon="◇" title="Modrinth ZIPs">Modrinth ZIPs</a>
     <a href="#social" data-link="social" data-icon="♧" title="Friends & Chat">Friends & Chat</a>
@@ -522,6 +523,46 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
     </div>
   </section>
 
+
+  <!-- ABYSS TOOLBOX -->
+  <section class="page" data-page="tools" hidden>
+    <h2 class="page-title">Abyss Toolbox</h2>
+    <p class="muted">Small utilities for your Minecraft sessions. Your notes stay in this browser.</p>
+    <div class="feature-grid">
+      <article class="feature-card"><div class="feature-icon">⌁</div><div><strong>Session tools</strong><span>Timer, quick notes and random generators in one place.</span></div></article>
+      <article class="feature-card"><div class="feature-icon">⚄</div><div><strong>Randomizer</strong><span>Generate a Minecraft seed, username idea or roll.</span></div></article>
+      <article class="feature-card"><div class="feature-icon">▤</div><div><strong>Local storage</strong><span>Notes are saved automatically on this device.</span></div></article>
+    </div>
+    <div class="feature-grid" style="margin-top:16px">
+      <div class="panel">
+        <h3 style="margin:0 0 8px;font:600 1.2rem var(--display)">⏱ Session timer</h3>
+        <p class="muted">Set a focus or play-session timer.</p>
+        <div class="row" style="align-items:center"><label class="field grow"><span class="field-label">Minutes</span><input id="toolTimerMinutes" type="number" min="1" max="240" value="30" style="width:100%;background:#09090e;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:11px 12px;font:inherit"></label><strong id="toolTimerDisplay" style="font:700 2rem var(--display);min-width:112px;text-align:center">30:00</strong></div>
+        <div class="btn-row" style="justify-content:flex-start;margin-top:14px"><button class="btn" id="toolTimerStart" type="button">Start</button><button class="btn ghost" id="toolTimerReset" type="button">Reset</button></div>
+        <p id="toolTimerStatus" class="muted" role="status" style="margin-bottom:0">Timer ready.</p>
+      </div>
+      <div class="panel">
+        <h3 style="margin:0 0 8px;font:600 1.2rem var(--display)">✎ Quick notes</h3>
+        <p class="muted">Jot down server addresses, goals or ideas.</p>
+        <textarea id="toolNotes" maxlength="12000" rows="8" placeholder="Your notes…" style="width:100%;resize:vertical;background:#09090e;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit"></textarea>
+        <div class="server-list-head"><small id="toolNotesStatus" class="muted">Saved automatically on this device.</small><button class="btn ghost small" id="toolNotesClear" type="button">Clear notes</button></div>
+      </div>
+    </div>
+    <div class="feature-grid" style="margin-top:16px">
+      <div class="panel">
+        <h3 style="margin:0 0 8px;font:600 1.2rem var(--display)">🎲 Random generators</h3>
+        <p class="muted">Generate a random Minecraft seed or username idea.</p>
+        <div class="btn-row" style="justify-content:flex-start"><button class="btn" id="toolSeedGenerate" type="button">Generate seed</button><button class="btn ghost" id="toolNameGenerate" type="button">Username idea</button></div>
+        <div class="server-entry" style="margin-top:12px"><strong id="toolRandomResult" style="overflow-wrap:anywhere">Your result appears here.</strong><button class="btn ghost small" id="toolRandomCopy" type="button">Copy</button></div>
+      </div>
+      <div class="panel">
+        <h3 style="margin:0 0 8px;font:600 1.2rem var(--display)">⚄ Dice roller</h3>
+        <p class="muted">Roll a standard six-sided die or a d20.</p>
+        <div class="btn-row" style="justify-content:flex-start"><button class="btn" id="toolRollD6" type="button">Roll d6</button><button class="btn ghost" id="toolRollD20" type="button">Roll d20</button></div>
+        <div id="toolDiceResult" aria-live="polite" style="font:700 2.4rem var(--display);margin-top:14px">—</div>
+      </div>
+    </div>
+  </section>
 
   <!-- CLIENT LIBRARY -->
   <section class="page" data-page="library" hidden>
@@ -1763,6 +1804,36 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
       settings.theme=data.theme||"abyss";settings.accent=data.accent||"#e5192d";settings.themeStyle=["glass","solid","minimal"].includes(data.themeStyle)?data.themeStyle:"glass";settings.themeBackground=data.themeBackground||"";saveSettings();applySettings();toast("Theme imported.");
     }catch(error){toast(error.message||"Could not import that theme.");}finally{$("themeImportFile").value="";}
   };
+
+  /* ---------- Abyss Toolbox ---------- */
+  const TOOL_NOTES_KEY="abyss.toolbox.notes.v1";
+  const toolNotes=$("toolNotes");
+  try{toolNotes.value=localStorage.getItem(TOOL_NOTES_KEY)||"";}catch(_){}
+  let notesSaveTimer;
+  toolNotes.addEventListener("input",()=>{
+    $("toolNotesStatus").textContent="Saving…";clearTimeout(notesSaveTimer);
+    notesSaveTimer=setTimeout(()=>{try{localStorage.setItem(TOOL_NOTES_KEY,toolNotes.value);$("toolNotesStatus").textContent="Saved on this device.";}catch(_){$("toolNotesStatus").textContent="Could not save notes (storage may be full).";}},250);
+  });
+  $("toolNotesClear").addEventListener("click",()=>{if(!toolNotes.value)return;toolNotes.value="";try{localStorage.removeItem(TOOL_NOTES_KEY);}catch(_){}$("toolNotesStatus").textContent="Notes cleared.";});
+  let toolRemaining=1800,toolTimerInterval=null;
+  function renderToolTimer(){const m=Math.floor(toolRemaining/60),sec=toolRemaining%60;$("toolTimerDisplay").textContent=String(m).padStart(2,"0")+":"+String(sec).padStart(2,"0");}
+  function stopToolTimer(){if(toolTimerInterval){clearInterval(toolTimerInterval);toolTimerInterval=null;}}
+  $("toolTimerMinutes").addEventListener("change",()=>{if(toolTimerInterval)return;const v=Math.max(1,Math.min(240,Number($("toolTimerMinutes").value)||30));$("toolTimerMinutes").value=v;toolRemaining=v*60;renderToolTimer();$("toolTimerStatus").textContent="Timer ready.";});
+  $("toolTimerStart").addEventListener("click",()=>{
+    if(toolTimerInterval){stopToolTimer();$("toolTimerStart").textContent="Resume";$("toolTimerStatus").textContent="Timer paused.";return;}
+    if(toolRemaining<=0)toolRemaining=Math.max(1,Math.min(240,Number($("toolTimerMinutes").value)||30))*60;
+    $("toolTimerStart").textContent="Pause";$("toolTimerStatus").textContent="Timer running.";
+    toolTimerInterval=setInterval(()=>{toolRemaining=Math.max(0,toolRemaining-1);renderToolTimer();if(toolRemaining===0){stopToolTimer();$("toolTimerStart").textContent="Start";$("toolTimerStatus").textContent="Time is up!";toast("Abyss timer finished.");}},1000);
+  });
+  $("toolTimerReset").addEventListener("click",()=>{stopToolTimer();toolRemaining=Math.max(1,Math.min(240,Number($("toolTimerMinutes").value)||30))*60;renderToolTimer();$("toolTimerStart").textContent="Start";$("toolTimerStatus").textContent="Timer reset.";});
+  const toolRandomWords=["Abyss","Void","Crimson","Shadow","Frost","Ember","Phantom","Rift","Nova","Echo","Obsidian","Storm"];
+  let toolRandomValue="";
+  function setToolRandom(value){toolRandomValue=String(value);$("toolRandomResult").textContent=toolRandomValue;}
+  $("toolSeedGenerate").addEventListener("click",()=>{const bytes=new Uint32Array(2);crypto.getRandomValues(bytes);const seed=(BigInt(bytes[0])<<32n)|BigInt(bytes[1]);setToolRandom(seed.toString());});
+  $("toolNameGenerate").addEventListener("click",()=>{const bytes=new Uint32Array(2);crypto.getRandomValues(bytes);setToolRandom(toolRandomWords[bytes[0]%toolRandomWords.length]+["Miner","Crafter","Wolf","Dragon","Knight","Player","Slayer","Builder"][bytes[1]%8]+(bytes[0]%900+100));});
+  $("toolRandomCopy").addEventListener("click",async()=>{if(!toolRandomValue)return toast("Generate something first.");try{await navigator.clipboard.writeText(toolRandomValue);toast("Copied.");}catch(_){toast("Clipboard access was blocked.");}});
+  $("toolRollD6").addEventListener("click",()=>{$("toolDiceResult").textContent="🎲 "+(Math.floor(Math.random()*6)+1);});
+  $("toolRollD20").addEventListener("click",()=>{$("toolDiceResult").textContent="🎲 "+(Math.floor(Math.random()*20)+1);});
 
   /* ---------- Init ---------- */
   applySettings();
