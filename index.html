@@ -589,7 +589,7 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
     </div>
     <div class="panel" style="margin-top:16px">
       <div class="server-list-head"><h3 style="margin:0;font:600 1.2rem var(--display)">Saved servers</h3><span id="serverCount" class="gx-catalog-count">0 servers</span></div>
-      <div class="btn-row" style="justify-content:flex-start;margin-top:12px"><button class="btn ghost small" id="serverExport" type="button">Export server list</button><button class="btn ghost small" id="serverImportBtn" type="button">Import server list</button><input id="serverImportFile" type="file" accept=".json,application/json" hidden></div><div id="serverList" class="social-list" style="margin-top:14px"><p class="muted">No servers saved yet. Add one above.</p></div>
+      <div class="btn-row" style="justify-content:flex-start;margin-top:12px"><button class="btn ghost small" id="serverExport" type="button">Export server list</button><button class="btn ghost small" id="serverImportBtn" type="button">Import server list</button><input id="serverImportFile" type="file" accept=".json,application/json" hidden></div><div class="server-form" style="margin-top:12px"><label>Search servers<input id="serverSearch" type="search" maxlength="80" placeholder="Search by name, address or platform"></label><label>Show<select id="serverFilter"><option value="all">All servers</option><option value="Eaglercraft">Eaglercraft</option><option value="Java Edition">Java Edition</option><option value="Both / unsure">Both / unsure</option><option value="favorites">★ Favorites</option></select></label><label>Sort<select id="serverSort"><option value="added">Recently added</option><option value="name">Name A–Z</option><option value="platform">Platform</option></select></label></div><div id="serverList" class="social-list" style="margin-top:14px"><p class="muted">No servers saved yet. Add one above.</p></div>
     </div>
   </section>
 
@@ -1413,19 +1413,31 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
   function renderServers(){
     const host=$("serverList"), rows=readServers(); host.replaceChildren();
     $("serverCount").textContent=rows.length+" server"+(rows.length===1?"":"s");
-    if(!rows.length){host.innerHTML='<p class="muted">No servers saved yet. Add one above.</p>';return;}
-    rows.forEach((s,index)=>{
+    const query=($("serverSearch")?.value||"").trim().toLowerCase(),filter=$("serverFilter")?.value||"all",sort=$("serverSort")?.value||"added";
+    let visible=rows.map((server,index)=>({server,index})).filter(({server})=>{
+      const matchesQuery=[server.name,server.address,server.platform].some(value=>String(value||"").toLowerCase().includes(query));
+      const matchesFilter=filter==="all"||(filter==="favorites"?!!server.favorite:server.platform===filter);
+      return matchesQuery&&matchesFilter;
+    });
+    if(sort==="name")visible.sort((a,b)=>a.server.name.localeCompare(b.server.name));
+    if(sort==="platform")visible.sort((a,b)=>a.server.platform.localeCompare(b.server.platform)||a.server.name.localeCompare(b.server.name));
+    if(sort==="added")visible.sort((a,b)=>(b.server.addedAt||0)-(a.server.addedAt||0));
+    if(!visible.length){host.innerHTML='<p class="muted">No servers match those filters.</p>';return;}
+    visible.forEach(({server,index})=>{
       const row=document.createElement("div");row.className="server-entry";
       const info=document.createElement("div"),name=document.createElement("strong"),meta=document.createElement("small");
-      name.textContent=s.name;meta.textContent=s.address+" · "+s.platform;info.append(name,meta);
+      name.textContent=server.name;meta.textContent=server.address+" · "+server.platform;info.append(name,meta);
       const actions=document.createElement("div");actions.className="server-actions";
+      const favorite=document.createElement("button");favorite.className="btn ghost small";favorite.textContent=server.favorite?"★ Favorited":"☆ Favorite";favorite.setAttribute("aria-pressed",String(!!server.favorite));
+      favorite.onclick=()=>{const next=readServers();next[index]={...next[index],favorite:!next[index].favorite};saveServers(next);renderServers();};
       const copy=document.createElement("button");copy.className="btn ghost small";copy.textContent="Copy address";
-      copy.onclick=async()=>{try{await navigator.clipboard.writeText(s.address);toast("Server address copied.");}catch(_){toast("Clipboard access was blocked by the browser.");}};
+      copy.onclick=async()=>{try{await navigator.clipboard.writeText(server.address);toast("Server address copied.");}catch(_){toast("Clipboard access was blocked by the browser.");}};
       const remove=document.createElement("button");remove.className="btn danger small";remove.textContent="Remove";
       remove.onclick=()=>{const next=readServers();next.splice(index,1);saveServers(next);renderServers();};
-      actions.append(copy,remove);row.append(info,actions);host.append(row);
+      actions.append(favorite,copy,remove);row.append(info,actions);host.append(row);
     });
   }
+  ["serverSearch","serverFilter","serverSort"].forEach(id=>$(id)?.addEventListener(id==="serverSearch"?"input":"change",renderServers));
   $("serverForm").addEventListener("submit",e=>{
     e.preventDefault();const name=$("serverName").value.trim(),address=$("serverAddress").value.trim(),platform=$("serverPlatform").value;
     if(!name||!address)return;
