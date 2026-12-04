@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Abyss Client — Eaglercraft 26.2 Launcher</title>
-<meta name="description" content="Abyss Client is a browser launcher for your own local Eaglercraft 26.2 HTML file.">
+<title>Abyss Client — Multi-version Eaglercraft Launcher</title>
+<meta name="description" content="Abyss Client launches your own compatible Eaglercraft HTML builds, from Minecraft 1.8.8 onward.">
 <meta name="theme-color" content="#07070a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307070a'/%3E%3Cpath d='M32 10 12 54h9l4-10h14l4 10h9L32 10Zm0 16 5 12H27l5-12Z' fill='%23e5192d'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -277,7 +277,7 @@ input[type=range]{width:150px;accent-color:var(--red)}
       </svg>
       <div class="hero-kicker">ABYSS NETWORK&nbsp; / &nbsp;BROWSER CLIENT</div>
       <h1>Abyss Client</h1>
-      <p class="lead">A clean launcher for your own Eaglercraft 26.2 file. Pick the HTML file, press Play, and it runs right here in your browser.</p>
+      <p class="lead">A multi-version launcher for your own compatible Eaglercraft HTML builds. Choose a version, select its client file, and play in your browser.</p>
     </div>
 
     <div class="panel launcher" id="launcher">
@@ -285,8 +285,13 @@ input[type=range]{width:150px;accent-color:var(--red)}
         <label class="field">
           <span class="field-label">Version</span>
           <select id="version" aria-label="Eaglercraft version">
-            <option value="26.2" selected>Eaglercraft 26.2</option>
+            <option value="auto" selected>Auto-detect</option>
+            <option value="1.8.8">Minecraft 1.8.8</option>
+            <option value="1.12.2">Minecraft 1.12.2</option>
+            <option value="26.2">Minecraft 26.2</option>
+            <option value="custom">Other version…</option>
           </select>
+          <input id="customVersion" type="text" inputmode="decimal" placeholder="Enter version (e.g. 1.20.1)" aria-label="Custom version" hidden style="margin-top:8px;width:100%;background:#0a0a0f;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-height:48px">
         </label>
         <div class="field grow">
           <span class="field-label">Client file</span>
@@ -306,7 +311,7 @@ input[type=range]{width:150px;accent-color:var(--red)}
 
       <div class="status" id="status" role="status" aria-live="polite" data-state="empty">
         <span class="dot"></span>
-        <span id="statusText">Select your Eaglercraft 26.2 HTML file to begin.</span>
+        <span id="statusText">Select a compatible Eaglercraft HTML file to begin.</span>
       </div>
 
       <button class="play" id="playBtn" disabled>
@@ -321,7 +326,7 @@ input[type=range]{width:150px;accent-color:var(--red)}
     </div>
 
     <div class="notice">
-      <strong>Abyss Client is only a launcher.</strong> It does not contain Minecraft or Eaglercraft. You supply your own Eaglercraft 26.2 HTML file, and Abyss runs that file unmodified.
+      <strong>Abyss Client is only a launcher.</strong> It does not contain Minecraft or Eaglercraft. You supply a compatible Eaglercraft HTML build, and Abyss launches it unmodified.
     </div>
     <div class="feature-grid" aria-label="Launcher features">
       <article class="feature-card"><div class="feature-icon" aria-hidden="true">◈</div><div><strong>Your client, your choice</strong><span>Load your own Eaglercraft HTML build without modifying it.</span></div></article>
@@ -369,10 +374,10 @@ input[type=range]{width:150px;accent-color:var(--red)}
   <section class="page" data-page="about" hidden>
     <h2 class="page-title">About</h2>
     <div class="panel prose">
-      <p>Abyss Client is a small, static website that launches an Eaglercraft 26.2 HTML file you already have. It was built for people who want a tidy way to start the game from a browser, on a computer or a phone.</p>
+      <p>Abyss Client is a browser launcher for compatible Eaglercraft HTML builds, including supported releases based on Minecraft 1.8.8 and newer. It was built for people who want a tidy way to start the game from a browser, on a computer or a phone.</p>
       <h3>What Abyss does</h3>
       <ul>
-        <li>Lets you pick a local Eaglercraft 26.2 <code>.html</code> file.</li>
+        <li>Lets you pick a local Eaglercraft <code>.html</code> build and label it with its Minecraft version.</li>
         <li>Checks that the file looks like a web page and warns you if it does not look like Eaglercraft.</li>
         <li>Runs the file in an isolated frame, or in a new tab, exactly as you provided it.</li>
         <li>Reports loading and error states honestly.</li>
@@ -384,7 +389,7 @@ input[type=range]{width:150px;accent-color:var(--red)}
         <li>It does not upload your file anywhere. Everything stays in your browser.</li>
       </ul>
       <h3>Where to get the client</h3>
-      <p>Abyss is not affiliated with Mojang, Microsoft, or the Eaglercraft developers. Use the original Eaglercraft 26.2 build from the source you trust, and follow its license terms. Minecraft is a trademark of Mojang Synergies AB.</p>
+      <p>Abyss is not affiliated with Mojang, Microsoft, or the Eaglercraft developers. Use compatible Eaglercraft builds from sources you trust, and follow their license terms. Minecraft is a trademark of Mojang Synergies AB.</p>
       <p class="muted">Abyss Client launcher v1.0.0</p>
     </div>
   </section>
@@ -394,7 +399,7 @@ input[type=range]{width:150px;accent-color:var(--red)}
     <h2 class="page-title">Help</h2>
     <div class="panel faq">
       <details open><summary>How do I start the game?</summary>
-        <p>On the Play page, choose your Eaglercraft 26.2 <code>.html</code> file, then press Play. If you turned on “Remember my client file”, you only need to do this once per browser.</p></details>
+        <p>On the Play page, choose the Eaglercraft <code>.html</code> file for the version you want, then press Play. If you turned on “Remember my client file”, you only need to do this once per browser.</p></details>
       <details><summary>The Play button is greyed out</summary>
         <p>Play unlocks after you select a valid HTML file. Check that the file name ends in <code>.html</code> or <code>.htm</code> and is not empty.</p></details>
       <details><summary>It says the file does not look like Eaglercraft</summary>
@@ -457,7 +462,7 @@ input[type=range]{width:150px;accent-color:var(--red)}
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script>
-/* Abyss Client — static launcher for a user-supplied Eaglercraft 26.2 HTML file.
+/* Abyss Client — static multi-version launcher for user-supplied Eaglercraft HTML builds.
    No Minecraft/Eaglercraft code or assets are included. */
 (() => {
   "use strict";
@@ -469,7 +474,7 @@ input[type=range]{width:150px;accent-color:var(--red)}
   const DEFAULTS = { mode: "embed", full: false, remember: true, anim: true, glow: 60, timeout: 45 };
 
   const el = {
-    input: $("fileInput"), drop: $("dropzone"), choose: $("chooseBtn"),
+    input: $("fileInput"), drop: $("dropzone"), choose: $("chooseBtn"), customVersion: $("customVersion"),
     name: $("fileName"), meta: $("fileMeta"),
     status: $("status"), statusText: $("statusText"),
     play: $("playBtn"), playSub: $("playSub"), clear: $("clearBtn"), version: $("version"),
@@ -481,6 +486,22 @@ input[type=range]{width:150px;accent-color:var(--red)}
   };
 
   const state = { file: null, ok: false, blobUrl: null, iframe: null, timer: null, token: 0, tabWin: null };
+
+  function selectedVersion() {
+    if (el.version.value === "custom") return el.customVersion.value.trim() || "Custom version";
+    if (el.version.value === "auto") return state.detectedVersion || "Version not detected";
+    return el.version.value;
+  }
+  function updateVersionUI() {
+    el.customVersion.hidden = el.version.value !== "custom";
+    if (state.ok) el.playSub.textContent = "Launch Eaglercraft " + selectedVersion();
+  }
+  function detectVersion(source) {
+    const match = source.match(/(?:eaglercraft(?:x)?|minecraft|mc)[^0-9]{0,18}(\d+\.\d+(?:\.\d+)?)/i)
+      || source.match(/\b(1\.\d+(?:\.\d+)?)\b/);
+    return match ? match[1] : "";
+  }
+  state.detectedVersion = "";
 
   /* ---------- Storage helpers (all guarded: storage can be blocked) ---------- */
   let settings = { ...DEFAULTS };
@@ -556,7 +577,7 @@ input[type=range]{width:150px;accent-color:var(--red)}
     el.play.disabled = true; el.playSub.textContent = "Checking file…";
     setStatus("busy", "Checking file…");
 
-    if (!/\.html?$/i.test(file.name)) return rejectFile("That is not an .html file. Choose the Eaglercraft 26.2 HTML file.");
+    if (!/\.html?$/i.test(file.name)) return rejectFile("That is not an .html file. Choose a single-file Eaglercraft HTML build.");
     if (file.size === 0) return rejectFile("That file is empty.");
     if (file.size > MAX_SIZE) return rejectFile("That file is larger than 600 MB, which is too big to run in a browser tab.");
 
@@ -569,13 +590,13 @@ input[type=range]{width:150px;accent-color:var(--red)}
       return rejectFile("That file does not look like a web page. Make sure you picked the single-file Eaglercraft HTML, not a ZIP or text file.");
 
     state.file = file; state.ok = true;
+    state.detectedVersion = detectVersion(head);
     el.play.disabled = false;
-    el.playSub.textContent = "Launch Eaglercraft " + el.version.value;
+    updateVersionUI();
     const looksEagler = /eaglercraft|eagler/.test(head);
-    const has262 = head.includes("26.2");
-    if (!looksEagler) setStatus("warn", "Ready, but no Eaglercraft markers were found at the start of this file. It may not be an Eaglercraft client.");
-    else if (!has262) setStatus("warn", "Ready. Eaglercraft markers found, but “26.2” was not found near the start of the file. Abyss cannot verify the version.");
-    else setStatus("ready", "Ready. File looks like an Eaglercraft 26.2 client. Abyss cannot verify its authenticity.");
+    if (!looksEagler) setStatus("warn", "Ready, but no Eaglercraft markers were found near the start of this file. It may not be an Eaglercraft client.");
+    else if (el.version.value === "auto" && !state.detectedVersion) setStatus("warn", "Eaglercraft markers found. Version could not be detected automatically; choose it from the version list if you know it.");
+    else setStatus("ready", "Ready. Compatible Eaglercraft markers found. The launcher cannot independently verify the build or its exact version.");
 
     if (settings.remember && !fromStore) idb.put(file).catch(() => toast("Could not remember this file on this device."));
   }
@@ -591,7 +612,8 @@ input[type=range]{width:150px;accent-color:var(--red)}
     el.meta.textContent = "Tap to choose, or drop an .html file here";
     el.drop.classList.remove("has-file"); el.clear.hidden = true;
     el.play.disabled = true; el.playSub.textContent = "Choose a client file first";
-    setStatus("empty", "Select your Eaglercraft 26.2 HTML file to begin.");
+    state.detectedVersion = "";
+    setStatus("empty", "Select a compatible Eaglercraft HTML file to begin.");
     idb.wipe();
   }
 
@@ -603,7 +625,8 @@ input[type=range]{width:150px;accent-color:var(--red)}
   ["dragenter", "dragover"].forEach((t) => el.drop.addEventListener(t, (e) => { e.preventDefault(); el.drop.classList.add("drag"); }));
   ["dragleave", "drop"].forEach((t) => el.drop.addEventListener(t, (e) => { e.preventDefault(); el.drop.classList.remove("drag"); }));
   el.drop.addEventListener("drop", (e) => { const f = e.dataTransfer && e.dataTransfer.files[0]; if (f) setFile(f); });
-  el.version.addEventListener("change", () => { if (state.ok) el.playSub.textContent = "Launch Eaglercraft " + el.version.value; });
+  el.version.addEventListener("change", updateVersionUI);
+  el.customVersion.addEventListener("input", updateVersionUI);
 
   /* ---------- Launch ---------- */
   function makeBlobUrl() {
@@ -652,11 +675,11 @@ input[type=range]{width:150px;accent-color:var(--red)}
     try { url = makeBlobUrl(); } catch (e) { return showError("Could not prepare the file: " + e.message); }
 
     showLoading("Starting " + state.file.name + "…", false);
-    el.stTitle.textContent = "Eaglercraft " + el.version.value + " — " + state.file.name;
+    el.stTitle.textContent = "Eaglercraft " + selectedVersion() + " — " + state.file.name;
     el.stage.hidden = false;
 
     const f = document.createElement("iframe");
-    f.title = "Eaglercraft " + el.version.value;
+    f.title = "Eaglercraft " + selectedVersion();
     f.setAttribute("sandbox", "allow-scripts allow-same-origin allow-pointer-lock allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads allow-orientation-lock");
     f.setAttribute("allow", "fullscreen; autoplay; clipboard-read; clipboard-write; gamepad");
     f.setAttribute("allowfullscreen", "");
