@@ -604,10 +604,14 @@ input[type=range]{width:150px;accent-color:var(--red)}
     state.detectedVersion = detectVersion(head, file.name);
     el.play.disabled = false;
     updateVersionUI();
-    const looksEagler = /eaglercraft|eagler|gx\s*client|gxclient/.test(head) || /(?:^|[-_.])gx(?:[-_.]|$)/i.test(file.name);
-    if (!looksEagler) setStatus("warn", "Ready, but no Eaglercraft/GX markers were found near the start of this file. It may be a different kind of client.");
-    else if (el.version.value === "auto" && !state.detectedVersion) setStatus("warn", "Eaglercraft markers found. Version could not be detected automatically; choose it from the version list if you know it.");
-    else setStatus("ready", "Ready. Client markers found. The launcher cannot independently verify the build or its exact version.");
+    const wasmClient = /wasm/i.test(file.name) || /webassembly|wasm/i.test(head);
+    const looksEagler = /eaglercraft|eagler|gx\s*client|gxclient/.test(head)
+      || /(?:^|[-_.])gx(?:[-_.]|$)/i.test(file.name)
+      || (wasmClient && /^26\.3$/.test(state.detectedVersion));
+    if (!looksEagler) setStatus("warn", "Ready, but this file does not identify itself as an Eaglercraft/GX client. Abyss will still let you try launching it.");
+    else if (wasmClient) setStatus("ready", "WASM client detected" + (state.detectedVersion ? " (" + state.detectedVersion + ")" : "") + ". Abyss can launch the file, but cannot verify the client build.");
+    else if (el.version.value === "auto" && !state.detectedVersion) setStatus("warn", "Client markers found. Version could not be detected automatically; choose it from the version list if you know it.");
+    else setStatus("ready", "Client markers found. The launcher cannot independently verify the build or its exact version.");
 
     if (settings.remember && !fromStore) idb.put(file).catch(() => toast("Could not remember this file on this device."));
   }
