@@ -263,6 +263,13 @@ input[type=range]{width:150px;accent-color:var(--red)}
 .server-entry small{color:var(--muted);overflow-wrap:anywhere}
 .server-actions{display:flex;gap:8px;flex-wrap:wrap}
 .zip-file{display:inline-flex;align-items:center;gap:6px;color:#ff9aa5;font-size:.76rem;font-weight:700}
+.modrinth-project-card{display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-width:0}
+.modrinth-project-icon{width:64px;height:64px;object-fit:cover;border-radius:14px;border:1px solid var(--line);background:#111}
+.modrinth-project-title{font-size:1.08rem;overflow-wrap:anywhere}
+.modrinth-description{margin:0;color:var(--muted);font-size:.84rem;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.modrinth-version-label{display:grid;gap:6px;width:100%;color:var(--muted);font-size:.82rem}
+.modrinth-version-select{width:100%;min-width:0;padding:10px;background:#09090e;color:var(--text);border:1px solid var(--line);border-radius:9px;font:inherit}
+
 @media(max-width:760px){.server-form{grid-template-columns:1fr 1fr}.server-form label:nth-child(2){grid-column:1/-1}.modrinth-tools{grid-template-columns:1fr}.server-entry{align-items:flex-start;flex-direction:column}}
 /* Library and social */
 .social-list{display:grid;gap:9px}
@@ -1204,26 +1211,48 @@ input[type=range]{width:150px;accent-color:var(--red)}
       const versionResults=await Promise.all(projects.map(async project=>{
         try{
           const vr=await fetch(MODRINTH_API+"/project/"+encodeURIComponent(project.project_id)+"/version");
-          if(!vr.ok)return[];
+          if(!vr.ok)return null;
           const versions=await vr.json();
-          return versions.flatMap(version=>(version.files||[]).filter(file=>/\.zip$/i.test(file.filename||"")).map(file=>({project,version,file})));
-        }catch(_){return[];}
+          const zipVersions=versions.map(version=>({...version,zipFiles:(version.files||[]).filter(file=>/\\.zip$/i.test(file.filename||""))})).filter(version=>version.zipFiles.length);
+          return zipVersions.length?{project,versions:zipVersions}:null;
+        }catch(_){return null;}
       }));
       if(token!==modrinthRequest)return;
-      const zips=versionResults.flat().slice(0,60);host.replaceChildren();
-      if(!zips.length){host.innerHTML='<p class="muted">No ZIP files found for these results. Try another search or project type.</p>';}
-      zips.forEach(({project,version,file})=>{
-        const card=document.createElement("article");card.className="gx-catalog-card";
+      const entries=versionResults.filter(Boolean);host.replaceChildren();
+      if(!entries.length)host.innerHTML='<p class="muted">No ZIP files found for these projects. Try another search or project type.</p>';
+      entries.forEach(({project,versions})=>{
+        const card=document.createElement("article");card.className="gx-catalog-card modrinth-project-card";
+        if(project.icon_url){
+          const image=document.createElement("img");image.className="modrinth-project-icon";image.src=project.icon_url;image.alt="";image.loading="lazy";image.referrerPolicy="no-referrer";
+          image.onerror=()=>image.remove();card.append(image);
+        }
         const badge=document.createElement("span");badge.className="gx-catalog-badge";badge.textContent=project.project_type||"Project";
-        const title=document.createElement("strong");title.textContent=project.title;
-        const detail=document.createElement("small");detail.textContent=(version.name||version.version_number)+" · "+(file.filename||"ZIP file");
-        const downloads=document.createElement("a");downloads.className="btn small";downloads.href=file.url;downloads.target="_blank";downloads.rel="noopener noreferrer";downloads.textContent="Download ZIP ↗";
+        const title=document.createElement("strong");title.className="modrinth-project-title";title.textContent=project.title;
+        const description=document.createElement("p");description.className="modrinth-description";description.textContent=project.description||"No description provided.";
+        const versionLabel=document.createElement("label");versionLabel.className="modrinth-version-label";versionLabel.textContent="Choose version";
+        const versionSelect=document.createElement("select");versionSelect.className="modrinth-version-select";
+        versions.forEach((version,index)=>{
+          const option=document.createElement("option");option.value=String(index);
+          option.textContent=(version.name||version.version_number)+" · "+(version.game_versions||[]).join(", ");
+          versionSelect.append(option);
+        });
+        versionLabel.append(versionSelect);
+        const fileSelect=document.createElement("select");fileSelect.className="modrinth-version-select";fileSelect.setAttribute("aria-label","Choose ZIP file");
+        const zipTag=document.createElement("span");zipTag.className="zip-file";zipTag.textContent="✓ ZIP only";
+        const download=document.createElement("a");download.className="btn small";download.target="_blank";download.rel="noopener noreferrer";download.textContent="Download ZIP ↗";
         const projectLink=document.createElement("a");projectLink.className="linkbtn";projectLink.href="https://modrinth.com/"+project.project_type+"/"+project.slug;projectLink.target="_blank";projectLink.rel="noopener noreferrer";projectLink.textContent="View on Modrinth";
-        const zip=document.createElement("span");zip.className="zip-file";zip.textContent="✓ ZIP only";
-        card.append(badge,title,detail,zip,downloads,projectLink);host.append(card);
+        function updateSelectedVersion(){
+          const version=versions[Number(versionSelect.value)]||versions[0];
+          fileSelect.replaceChildren();
+          version.zipFiles.forEach((file,index)=>{const option=document.createElement("option");option.value=String(index);option.textContent=file.filename;fileSelect.append(option);});
+          function updateDownload(){const file=version.zipFiles[Number(fileSelect.value)]||version.zipFiles[0];download.href=file.url;download.download=file.filename;}
+          fileSelect.onchange=updateDownload;updateDownload();
+        }
+        versionSelect.addEventListener("change",updateSelectedVersion);updateSelectedVersion();
+        card.append(badge,title,description,versionLabel,fileSelect,zipTag,download,projectLink);host.append(card);
       });
-      $("modrinthStatus").textContent="Results from Modrinth. Only .zip files are displayed.";
-      $("modrinthCount").textContent=zips.length+" ZIP file"+(zips.length===1?"":"s");
+      $("modrinthStatus").textContent="Each project appears once. Choose a version to see its ZIP download.";
+      $("modrinthCount").textContent=entries.length+" project"+(entries.length===1?"":"s");
     }catch(error){
       if(token!==modrinthRequest)return;
       $("modrinthStatus").textContent="Could not load Modrinth: "+error.message+". Check your connection and try again.";
