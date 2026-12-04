@@ -496,10 +496,21 @@ input[type=range]{width:150px;accent-color:var(--red)}
     el.customVersion.hidden = el.version.value !== "custom";
     if (state.ok) el.playSub.textContent = "Launch Eaglercraft " + selectedVersion();
   }
-  function detectVersion(source) {
-    const match = source.match(/(?:eaglercraft(?:x)?|minecraft|mc)[^0-9]{0,18}(\d+\.\d+(?:\.\d+)?)/i)
-      || source.match(/\b(1\.\d+(?:\.\d+)?)\b/);
-    return match ? match[1] : "";
+  function detectVersion(source, filename = "") {
+    // Only auto-detect versions we explicitly recognize. Generic "1.x" matching
+    // can mistake unrelated library/build numbers (for example "1.00") for MC versions.
+    const known = ["1.12.2", "1.8.8", "26.2"];
+    const name = String(filename).toLowerCase();
+    for (const version of known) {
+      if (name.includes(version)) return version;
+    }
+    const text = String(source).toLowerCase();
+    for (const version of known) {
+      const escaped = version.replace(/\./g, "\\.");
+      const pattern = new RegExp("(^|[^0-9.])" + escaped + "([^0-9.]|$)");
+      if (pattern.test(text)) return version;
+    }
+    return "";
   }
   state.detectedVersion = "";
 
@@ -590,7 +601,7 @@ input[type=range]{width:150px;accent-color:var(--red)}
       return rejectFile("That file does not look like a web page. Make sure you picked the single-file Eaglercraft HTML, not a ZIP or text file.");
 
     state.file = file; state.ok = true;
-    state.detectedVersion = detectVersion(head);
+    state.detectedVersion = detectVersion(head, file.name);
     el.play.disabled = false;
     updateVersionUI();
     const looksEagler = /eaglercraft|eagler/.test(head);
