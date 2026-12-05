@@ -448,6 +448,7 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
     <a href="#servers" data-link="servers" data-icon="◎" title="Server Browser">Server Browser</a>
     <a href="#modrinth" data-link="modrinth" data-icon="◇" title="Modrinth ZIPs">Modrinth ZIPs</a>
     <a href="#social" data-link="social" data-icon="♧" title="Friends & Chat">Friends & Chat</a>
+    <a href="#admin" data-link="admin" data-icon="◆" title="Admin Control Center" hidden id="adminNav">Admin</a>
     <a href="#settings" data-link="settings" data-icon="⚙" title="Settings">Settings</a>
     <a href="#about" data-link="about" data-icon="ⓘ" title="About">About</a>
     <a href="#help" data-link="help" data-icon="?" title="Help">Help</a>
@@ -666,6 +667,20 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
       </div>
     </div>
     <div class="notice"><strong>Privacy:</strong> use a username that does not reveal personal information, and only message people you know. Blocking, reporting and moderation tools are not wired up yet. Use only the publishable/anon key—never a secret or service-role key.</div>
+  </section>
+
+  <!-- ADMIN CONTROL CENTER -->
+  <section class="page" data-page="admin" hidden>
+    <h2 class="page-title">Admin Control Center</h2>
+    <p class="muted">Restricted moderation tools for authorized Abyss administrators.</p>
+    <div class="feature-grid" style="margin:16px 0">
+      <div class="feature-card"><strong id="adminPlayerCount">—</strong><span>Registered players</span></div>
+      <div class="feature-card"><strong id="adminServerCount">—</strong><span>Community servers</span></div>
+      <div class="feature-card"><strong id="adminStatus">Checking…</strong><span>Admin access</span></div>
+    </div>
+    <div class="panel" style="margin-top:16px"><div class="server-list-head"><h3 style="margin:0">Player directory</h3><button class="btn ghost small" id="adminRefresh" type="button">Refresh</button></div><div id="adminPlayers" class="social-list" style="margin-top:12px">Loading…</div></div>
+    <div class="panel" style="margin-top:16px"><h3 style="margin:0 0 10px">Community server moderation</h3><div id="adminServers" class="social-list">Loading…</div></div>
+    <p id="adminMessage" class="muted" role="status" style="margin-top:12px"></p>
   </section>
 
   <!-- SETTINGS -->
@@ -932,6 +947,7 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
   function route() {
     let id = (location.hash || "#home").slice(1);
     if (!pages.some((p) => p.dataset.page === id)) id = "home";
+    if (id === "admin" && !isAbyssAdmin) { id = "social"; history.replaceState(null, "", "#social"); }
     pages.forEach((p) => (p.hidden = p.dataset.page !== id));
     links.forEach((a) => { a.classList.toggle("active", a.dataset.link === id); a.toggleAttribute("aria-current", a.dataset.link === id); });
     closeMenu();
@@ -1709,6 +1725,37 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
     const {error}=await sb.from("community_servers").insert({owner_id:sbUser.id,name,address,platform,description:description||null});
     if(error){toast(error.message);return;}e.target.reset();toast("Server shared with all Abyss players!");await loadCommunityServers();
   };
+  let isAbyssAdmin = false;
+  async function checkLauncherAdmin() {
+    isAbyssAdmin = false;
+    const navItem=$("adminNav"); if(navItem) navItem.hidden=true;
+    if(!sb||!sbUser)return false;
+    const {data,error}=await sb.rpc("abyss_is_admin");
+    if(error){$("adminMessage").textContent="Admin check failed: "+error.message;return false;}
+    isAbyssAdmin=data===true;
+    if(navItem)navItem.hidden=!isAbyssAdmin;
+    return isAbyssAdmin;
+  }
+  async function loadLauncherAdmin() {
+    if(!isAbyssAdmin||!sb)return;
+    $("adminStatus").textContent="Authorized"; $("adminMessage").textContent="";
+    const [playersResult,serversResult]=await Promise.all([
+      sb.from("profiles").select("id,username,created_at,last_seen_at").order("created_at",{ascending:false}).limit(500),
+      sb.from("community_servers").select("*").order("created_at",{ascending:false}).limit(300)
+    ]);
+    const players=playersResult.data||[],servers=serversResult.data||[];
+    $("adminPlayerCount").textContent=playersResult.error?"—":players.length;
+    $("adminServerCount").textContent=serversResult.error?"—":servers.length;
+    const playerHost=$("adminPlayers"); playerHost.replaceChildren();
+    if(playersResult.error) playerHost.textContent=playersResult.error.message;
+    else if(!players.length) playerHost.textContent="No player profiles found.";
+    else players.forEach(p=>{const row=document.createElement("div");row.className="server-entry";const info=document.createElement("div");const name=document.createElement("strong");name.textContent="@"+(p.username||"unknown");const meta=document.createElement("small");meta.textContent="Joined "+(p.created_at?new Date(p.created_at).toLocaleDateString():"date unavailable")+" · Last seen "+(p.last_seen_at?new Date(p.last_seen_at).toLocaleString():"unknown");info.append(name,meta);row.append(info);playerHost.append(row);});
+    const serverHost=$("adminServers");serverHost.replaceChildren();
+    if(serversResult.error) serverHost.textContent=serversResult.error.message;
+    else if(!servers.length) serverHost.textContent="No community server listings.";
+    else servers.forEach(s=>{const row=document.createElement("div");row.className="server-entry";const info=document.createElement("div");const name=document.createElement("strong");name.textContent=s.name||"Unnamed server";const meta=document.createElement("small");meta.textContent=(s.address||"No address")+" · "+(s.platform||"Unknown platform");info.append(name,meta);const remove=document.createElement("button");remove.className="btn danger small";remove.type="button";remove.textContent="Remove listing";remove.onclick=async()=>{if(!confirm("Remove this community server listing?"))return;const {error}=await sb.from("community_servers").delete().eq("id",s.id);if(error){$("adminMessage").textContent=error.message;return;}await loadLauncherAdmin();};row.append(info,remove);serverHost.append(row);});
+  }
+  $("adminRefresh").onclick=()=>loadLauncherAdmin();
   async function onSocialSession(session) {
     sbUser=session.user;
     await loadCommunityServers();
@@ -1719,6 +1766,8 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
     $("accountStatus").textContent="Signed in as "+(sbUser.email||"your Abyss account")+". Your email is not shown to other players.";
     $("socialPresence").textContent="Online";
     await loadSocialData();
+    await checkLauncherAdmin();
+    if(isAbyssAdmin) await loadLauncherAdmin();
     if(realtimeChannel) sb.removeChannel(realtimeChannel);
     if(voiceChannel)sb.removeChannel(voiceChannel);
     voiceChannel=sb.channel("abyss-voice-"+sbUser.id)
@@ -1847,7 +1896,7 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
   }
   $("voiceEnd").onclick=()=>endVoiceCall(true);
 
-    $("sbSignOut").onclick=async()=>{await endVoiceCall(false);if(sb)await sb.auth.signOut();sbUser=null;clearInterval(presenceTimer);if(voiceChannel){sb.removeChannel(voiceChannel);voiceChannel=null;}$("socialApp").hidden=true;$("socialSetup").hidden=false;sbStatus("Signed out.");renderAuthControls();await loadCommunityServers();};
+    $("sbSignOut").onclick=async()=>{await endVoiceCall(false);if(sb)await sb.auth.signOut();sbUser=null;isAbyssAdmin=false;if($("adminNav"))$("adminNav").hidden=true;clearInterval(presenceTimer);if(voiceChannel){sb.removeChannel(voiceChannel);voiceChannel=null;}$("socialApp").hidden=true;$("socialSetup").hidden=false;sbStatus("Signed out.");renderAuthControls();await loadCommunityServers();};
   async function initSocial(){
     try {
       await connectSupabase(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
