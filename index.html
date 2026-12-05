@@ -1680,11 +1680,17 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
   const sbStatus = (message) => { const n=$("sbStatus"); if(n) n.textContent=message; };
   async function connectSupabase(url,key) {
     if (!/^https:\/\/[^/]+\.supabase\.co\/?$/.test(url) || !key) throw new Error("Enter a valid Supabase project URL and anon/public key.");
-    const { createClient } = await import("https://esm.sh/@supabase/supabase-js@2");
+    // Use jsDelivr's ESM build; the previous esm.sh endpoint could intermittently
+    // return an incomplete module, leaving Supabase auth without a valid response.
+    const supabaseModule = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
+    const createClient = supabaseModule.createClient || supabaseModule.default?.createClient;
+    if (typeof createClient !== "function") throw new Error("Supabase library failed to load. Refresh the page and try again.");
     sb = createClient(url.replace(/\/$/, ""), key, { auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true} });
-    const {data,error}=await sb.auth.getSession(); if(error) throw error;
+    const sessionResult = await sb.auth.getSession();
+    if (!sessionResult || !sessionResult.data) throw new Error("Supabase returned an invalid session response. Please refresh and try again.");
+    if (sessionResult.error) throw sessionResult.error;
     await loadCommunityServers();
-    if(data.session) await onSocialSession(data.session);
+    if(sessionResult.data.session) await onSocialSession(sessionResult.data.session);
     else { $("socialSetup").hidden=false; $("socialApp").hidden=true; sbStatus("Connected. Community servers are available; sign in to submit one or use friends and chat."); renderAuthControls(); }
     return true;
   }
