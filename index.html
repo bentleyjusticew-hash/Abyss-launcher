@@ -718,7 +718,7 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
         <div class="theme-preview" id="themePreview" aria-hidden="true"></div>
         <div class="theme-controls">
           <label class="theme-control">Preset theme
-            <select id="themePreset"><option value="abyss">Abyss Red</option><option value="void">Void Purple</option><option value="ocean">Deep Ocean</option><option value="blue">Neon Blue</option><option value="bloodmoon">Blood Moon</option><option value="arctic">Arctic Frost</option><option value="emerald">Emerald</option><option value="amethyst">Amethyst</option><option value="sunset">Solar Sunset</option><option value="ghost">Ghost</option><option value="toxic">Toxic</option><option value="galaxy">Galaxy</option><option value="custom">Custom</option></select>
+            <select id="themePreset"><option value="abyss">Abyss Red</option><option value="void">Void Purple</option><option value="ocean">Deep Ocean</option><option value="blue">Neon Blue</option><option value="bloodmoon">Blood Moon</option><option value="arctic">Arctic Frost</option><option value="emerald">Emerald</option><option value="amethyst">Amethyst</option><option value="sunset">Solar Sunset</option><option value="solarflare" hidden>Solar Flare — OWNER EXCLUSIVE</option><option value="ghost">Ghost</option><option value="toxic">Toxic</option><option value="galaxy">Galaxy</option><option value="custom">Custom</option></select>
           </label>
           <label class="theme-control">Accent colour <input id="themeAccent" type="color" value="#e5192d"></label>
           <label class="theme-control">Interface style
@@ -1165,20 +1165,23 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
     emerald:{accent:"#21d69a",bg:"#03100c",panel:"#0b1c16",line:"#18533d"},
     amethyst:{accent:"#bd83ff",bg:"#0d0716",panel:"#1b1028",line:"#52316e"},
     sunset:{accent:"#ff8a38",bg:"#140904",panel:"#25130b",line:"#75401f"},
+    solarflare:{accent:"#ff7a24",accentHi:"#ffc04a",accentDeep:"#a93612",bg:"#100704",panel:"#241008",line:"#74351b"},
     ghost:{accent:"#d8e0e8",bg:"#07090c",panel:"#11151a",line:"#343b45"},
     toxic:{accent:"#8bdc28",bg:"#060a05",panel:"#10170c",line:"#31491c"},
     galaxy:{accent:"#d05cff",bg:"#080512",panel:"#151022",line:"#3d2858"}
   };
   function applyTheme(){
-    const preset=themePresets[settings.theme]||themePresets.abyss;
-    const accent=settings.theme==="custom"?(settings.accent||"#e5192d"):preset.accent;
+    const selectedTheme=settings.theme==="solarflare"&&!isAbyssOwner?"abyss":settings.theme;
+    const preset=themePresets[selectedTheme]||themePresets.abyss;
+    const accent=selectedTheme==="custom"?(settings.accent||"#e5192d"):preset.accent;
+    const accentHi=preset.accentHi||accent, accentDeep=preset.accentDeep||accent;
     const root=document.documentElement;
     root.style.setProperty("--accent",accent);
-    root.style.setProperty("--accent-hi",accent);
-    root.style.setProperty("--accent-deep",accent);
+    root.style.setProperty("--accent-hi",accentHi);
+    root.style.setProperty("--accent-deep",accentDeep);
     root.style.setProperty("--red",accent);
-    root.style.setProperty("--red-hi",accent);
-    root.style.setProperty("--red-deep",accent);
+    root.style.setProperty("--red-hi",accentHi);
+    root.style.setProperty("--red-deep",accentDeep);
     root.style.setProperty("--bg",preset.bg);
     root.style.setProperty("--panel",preset.panel);
     root.style.setProperty("--panel-2",settings.themeStyle==="solid"?preset.panel:(preset.panel+"ee"));
@@ -1194,12 +1197,12 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
     const accentRgb=rgb(accent);
     if(vignette){vignette.style.backgroundImage=settings.themeBackground?'linear-gradient(rgba(4,4,8,.58),rgba(4,4,8,.72)),url("'+settings.themeBackground+'")':'radial-gradient(ellipse at 50% 0%,rgba('+accentRgb+',calc(var(--glow)*.22)),transparent 55%),radial-gradient(ellipse at 50% 120%,rgba('+accentRgb+',calc(var(--glow)*.32)),transparent 60%),radial-gradient(ellipse at center,transparent 40%,rgba(0,0,0,.65))';vignette.style.backgroundSize=settings.themeBackground?'cover':'auto';vignette.style.backgroundPosition='center';}
     if(typeof background!=="undefined")background.setTheme(preset.bg,accent);
-    const preview=$("themePreview");if(preview)preview.style.background="linear-gradient(110deg,"+accent+","+accent+")";
-    if(ui.theme)ui.theme.value=settings.theme||"abyss";
+    const preview=$("themePreview");if(preview)preview.style.background="linear-gradient(110deg,"+accent+","+accentHi+")";
+    if(ui.theme)ui.theme.value=selectedTheme;
     if(ui.accent)ui.accent.value=accent;
     if(ui.themeStyle)ui.themeStyle.value=settings.themeStyle||"glass";
   }
-  ui.theme?.addEventListener("change",()=>{settings.theme=ui.theme.value;saveSettings();applyTheme();});
+  ui.theme?.addEventListener("change",()=>{if(ui.theme.value==="solarflare"&&!isAbyssOwner){ui.theme.value="abyss";toast("Solar Flare is an owner-exclusive theme.");return;}settings.theme=ui.theme.value;saveSettings();applyTheme();});
   ui.accent?.addEventListener("input",()=>{settings.theme="custom";settings.accent=ui.accent.value;saveSettings();applyTheme();});
   ui.themeStyle?.addEventListener("change",()=>{settings.themeStyle=ui.themeStyle.value;saveSettings();applyTheme();});
   ui.themeBackground?.addEventListener("change",async()=>{
@@ -1771,6 +1774,7 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
     }
   }
   let isAbyssAdmin = false;
+  let isAbyssOwner = false;
   async function checkLauncherAdmin() {
     isAbyssAdmin = false;
     const navItem=$("adminNav"); if(navItem) navItem.hidden=true;
@@ -1879,6 +1883,11 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
     if(!profileResult || !("data" in profileResult)) throw new Error("Profile query returned no response.");
     if(profileResult.error) throw new Error("Profile: "+profileResult.error.message);
     const profile=profileResult.data;
+    isAbyssOwner=String(profile?.username||"").toLowerCase()==="bentley";
+    const ownerThemeOption=ui.theme?.querySelector('option[value="solarflare"]');
+    if(ownerThemeOption) ownerThemeOption.hidden=!isAbyssOwner;
+    if(!isAbyssOwner&&settings.theme==="solarflare"){settings.theme="abyss";saveSettings();}
+    applyTheme();
     setAbyssPlayerName($("socialIdentity"),profile?.username||"Abyss account");
     $("accountUsername").value=profile?.username||"";
     $("accountStatus").textContent="Signed in as "+(sbUser.email||"your Abyss account")+". Your email is not shown to other players.";
