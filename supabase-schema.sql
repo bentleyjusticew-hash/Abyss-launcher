@@ -242,3 +242,17 @@ for insert to authenticated with check(
 do $$ begin
   alter publication supabase_realtime add table public.voice_signals;
 exception when duplicate_object then null; when undefined_object then null; end $$;
+
+-- Explicit API privileges for Abyss Social.
+-- RLS policies above still restrict which rows each signed-in player can access.
+grant usage on schema public to authenticated;
+grant select on public.profiles to authenticated;
+grant update on public.profiles to authenticated;
+grant select, insert, update on public.friend_requests to authenticated;
+grant select on public.friendships to authenticated;
+grant select, insert on public.conversations to authenticated;
+grant select, insert on public.conversation_members to authenticated;
+grant select, insert on public.messages to authenticated;
+grant select, insert, update on public.notifications to authenticated;
+grant select, insert on public.parties to authenticated;
+grant select, insert, update on public.party_members to authenticated;
