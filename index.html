@@ -679,7 +679,7 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
       <div class="feature-card"><strong id="adminStatus">Checking…</strong><span>Admin access</span></div>
     </div>
     <div class="panel" style="margin-top:16px"><div class="server-list-head"><h3 style="margin:0">Player directory &amp; moderation</h3><button class="btn ghost small" id="adminRefresh" type="button">Refresh</button></div><p class="muted">Warn, timeout, ban, or unban accounts. Actions are recorded in the moderation log. Bans apply to Abyss Social; they do not automatically ban someone from a Minecraft server.</p><div id="adminPlayers" class="social-list" style="margin-top:12px">Loading…</div></div>
-    <div class="panel" style="margin-top:16px"><h3 style="margin:0 0 10px">Community server moderation</h3><div id="adminServers" class="social-list">Loading…</div></div>
+    <div class="panel" style="margin-top:16px"><h3 style="margin:0 0 10px">Ban appeals</h3><div id="adminAppeals" class="social-list">Loading…</div></div><div class="panel" style="margin-top:16px"><h3 style="margin:0 0 10px">Community server moderation</h3><div id="adminServers" class="social-list">Loading…</div></div>
     <p id="adminMessage" class="muted" role="status" style="margin-top:12px"></p>
   </section>
 
@@ -947,7 +947,7 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
   function route() {
     let id = (location.hash || "#home").slice(1);
     if (!pages.some((p) => p.dataset.page === id)) id = "home";
-    if (id === "admin" && !isAbyssAdmin) { id = "social"; history.replaceState(null, "", "#social"); }
+    if (isAbyssRestricted) { id = "social"; if(location.hash!=="#social") history.replaceState(null,"","#social"); }\n    if (id === "admin" && !isAbyssAdmin) { id = "social"; history.replaceState(null, "", "#social"); }
     pages.forEach((p) => (p.hidden = p.dataset.page !== id));
     links.forEach((a) => { a.classList.toggle("active", a.dataset.link === id); a.toggleAttribute("aria-current", a.dataset.link === id); });
     closeMenu();
@@ -1666,7 +1666,7 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
   // Publishable keys are designed to be exposed in client-side applications.
   const SUPABASE_URL = "https://pekfrmcilsqejglzfwmy.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_SCDKvu8NIyDXe5zOGFHR-Q_Bgdi-Z55";
-  let sb = null, sbUser = null, activeChat = null, realtimeChannel = null, presenceTimer = null;
+  let sb = null, sbUser = null, activeChat = null, realtimeChannel = null, presenceTimer = null, isAbyssRestricted = false;
   let voiceChannel=null,voicePc=null,voiceStream=null,voicePeer=null,voicePendingIce=[],voiceMuted=false,voiceCallId=null;
   const voiceConfig={iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"}]};
   const sbStatus = (message) => { const n=$("sbStatus"); if(n) n.textContent=message; };
@@ -1749,12 +1749,14 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
   async function loadLauncherAdmin() {
     if(!isAbyssAdmin||!sb)return;
     $("adminStatus").textContent="Authorized"; $("adminMessage").textContent="";
-    const [playersResult,serversResult,moderationResult]=await Promise.all([
+    const [playersResult,serversResult,moderationResult,appealsResult]=await Promise.all([
       sb.from("profiles").select("id,username,created_at,last_seen_at").order("created_at",{ascending:false}).limit(500),
       sb.from("community_servers").select("*").order("created_at",{ascending:false}).limit(300),
       sb.from("abyss_player_moderation").select("target_user_id,action,reason,expires_at,updated_at")
     ]);
     const players=playersResult.data||[],servers=serversResult.data||[];
+    const appealHost=$("adminAppeals");if(appealHost){appealHost.replaceChildren();const appeals=appealsResult.data||[];if(appealsResult.error)appealHost.textContent=appealsResult.error.message;else if(!appeals.length)appealHost.textContent="No pending ban appeals.";else appeals.forEach(a=>{const row=document.createElement("div");row.className="server-entry";const info=document.createElement("div");const title=document.createElement("strong");title.textContent="Appeal #"+a.id;const body=document.createElement("small");body.textContent=a.appeal;body.style.whiteSpace="pre-wrap";info.append(title,body);const actions=document.createElement("div");actions.className="server-actions";for(const [label,decision] of [["Approve & unban","approved"],["Deny","denied"]]){const btn=document.createElement("button");btn.className="btn small"+(decision==="denied"?" danger":"");btn.textContent=label;btn.onclick=async()=>{const note=prompt("Optional note for the player:")||"";btn.disabled=true;const {error}=await sb.rpc("abyss_review_ban_appeal",{appeal_id:a.id,decision,note});if(error){alert(error.message);btn.disabled=false;}else loadLauncherAdmin();};actions.append(btn);}row.append(info,actions);appealHost.append(row);});}
+
     const moderation=new Map((moderationResult.data||[]).map(m=>[m.target_user_id,m]));
     $("adminPlayerCount").textContent=playersResult.error?"—":players.length;
     $("adminServerCount").textContent=serversResult.error?"—":servers.length;
@@ -1794,10 +1796,34 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
     sbUser=session.user;
     const {data:restriction,error:restrictionError}=await sb.from("abyss_player_moderation").select("action,reason,expires_at").eq("target_user_id",sbUser.id).maybeSingle();
     if(!restrictionError&&restriction&&["ban","timeout"].includes(restriction.action)&&(restriction.action==="ban"||!restriction.expires_at||new Date(restriction.expires_at)>new Date())){
-      const until=restriction.action==="ban"?"permanently":"until "+new Date(restriction.expires_at).toLocaleString();
-      sbStatus("This Abyss account is "+(restriction.action==="ban"?"banned":"timed out")+" "+until+". Reason: "+(restriction.reason||"Not provided")+".");
-      $( "socialApp").hidden=true;$( "socialSetup").hidden=false;
-      await sb.auth.signOut();sbUser=null;return;
+      isAbyssRestricted=true;
+      const isBan=restriction.action==="ban";
+      const until=isBan?"permanently":"until "+new Date(restriction.expires_at).toLocaleString();
+      pages.forEach(p=>p.hidden=p.dataset.page!=="social");
+      links.forEach(a=>{a.hidden=true;});
+      $("socialApp").hidden=true;$("socialSetup").hidden=false;
+      $("socialSetup").innerHTML="";
+      const title=document.createElement("h2");title.className="page-title";title.textContent=isBan?"Abyss Account Banned":"Abyss Account Timed Out";
+      const status=document.createElement("p");status.className="muted";status.textContent="This account is restricted "+until+".";
+      const reason=document.createElement("p");reason.className="notice";reason.textContent="Reason: "+(restriction.reason||"Not provided");
+      $("socialSetup").append(title,status,reason);
+      if(isBan){
+        const appealTitle=document.createElement("h3");appealTitle.textContent="Request an unban";
+        const explanation=document.createElement("p");explanation.className="muted";explanation.textContent="This is the only action available while banned. Submit one appeal explaining why the ban should be reviewed. You cannot access the launcher, client, social features, or servers while this restriction is active.";
+        const form=document.createElement("form");form.className="social-form";
+        const label=document.createElement("label");label.textContent="Appeal (20–2000 characters)";
+        const input=document.createElement("textarea");input.id="banAppealText";input.required=true;input.minLength=20;input.maxLength=2000;input.rows=6;input.placeholder="Explain why you are requesting an unban…";input.style.width="100%";
+        const submit=document.createElement("button");submit.className="btn";submit.type="submit";submit.textContent="Submit unban appeal";
+        const result=document.createElement("p");result.className="muted";result.setAttribute("role","status");
+        label.append(input);form.append(label,submit,result);
+        form.onsubmit=async e=>{e.preventDefault();submit.disabled=true;result.textContent="Submitting…";const {error}=await sb.rpc("abyss_submit_ban_appeal",{appeal_text:input.value.trim()});submit.disabled=false;result.textContent=error?error.message:"Appeal submitted. Your account remains restricted while an administrator reviews it.";if(!error){input.disabled=true;submit.disabled=true;}};
+        $("socialSetup").append(appealTitle,explanation,form);
+        const {data:prior}=await sb.from("abyss_ban_appeals").select("status,created_at,admin_note").eq("user_id",sbUser.id).order("created_at",{ascending:false}).limit(1).maybeSingle();
+        if(prior){input.disabled=true;submit.disabled=true;result.textContent="Appeal status: "+prior.status+(prior.admin_note?" — "+prior.admin_note:"");}
+      } else {
+        const info=document.createElement("p");info.className="muted";info.textContent="Access will return when the timeout expires. Ban appeals are only available for permanent bans."; $("socialSetup").append(info);
+      }
+      return;
     }
     await loadCommunityServers();
     $("socialSetup").hidden=true; $("socialApp").hidden=false;
