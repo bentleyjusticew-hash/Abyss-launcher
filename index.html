@@ -1584,16 +1584,23 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
       const link=modrinthExternalLink("View on Modrinth","https://modrinth.com/"+project.project_type+"/"+project.slug);if(link)modrinthDialogContent.append(link);
     }
   }
+  async function fetchWithTimeout(url,options={},timeoutMs=7000){
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeoutMs);
+    try{return await fetch(url,{...options,signal:controller.signal});}
+    finally{clearTimeout(timer);}
+  }
   async function searchModrinth(){
     const token=++modrinthRequest,query=$("modrinthSearch").value.trim(),type=$("modrinthType").value;
     const host=$("modrinthResults");host.replaceChildren();$("modrinthStatus").textContent="Searching Modrinth…";$("modrinthCount").textContent="";
+    const loadingNote=modrinthNode("p","muted","Checking ZIP downloads…");
+    host.append(loadingNote);
     try{
-      const params=new URLSearchParams({limit:"20",index:"relevance"});if(query)params.set("query",query);if(type!=="all")params.set("facets",JSON.stringify([["project_type:"+type]]));
-      const response=await fetch(MODRINTH_API+"/search?"+params.toString(),{method:"GET",mode:"cors",cache:"no-store"});
+      const params=new URLSearchParams({limit:"12",index:"relevance"});if(query)params.set("query",query);if(type!=="all")params.set("facets",JSON.stringify([["project_type:"+type]]));
+      const response=await fetchWithTimeout(MODRINTH_API+"/search?"+params.toString(),{method:"GET",mode:"cors",cache:"no-store"},8000);
       if(!response.ok)throw new Error("Modrinth search returned HTTP "+response.status);
       const data=await response.json();if(token!==modrinthRequest)return;
-      const projects=(data.hits||[]).slice(0,20);
-      const versionResults=await Promise.all(projects.map(async project=>{try{const vr=await fetch(MODRINTH_API+"/project/"+encodeURIComponent(project.project_id)+"/version",{mode:"cors"});if(!vr.ok)return null;const versions=await vr.json();const zipVersions=versions.map(version=>({...version,zipFiles:(version.files||[]).filter(file=>(file.filename||"").toLowerCase().endsWith(".zip"))})).filter(version=>version.zipFiles.length);return zipVersions.length?{project,versions:zipVersions}:null;}catch(_){return null;}}));
+      const projects=(data.hits||[]).slice(0,12);
+      const versionResults=await Promise.all(projects.map(async project=>{try{const vr=await fetchWithTimeout(MODRINTH_API+"/project/"+encodeURIComponent(project.project_id)+"/version",{mode:"cors"},5000);if(!vr.ok)return null;const versions=await vr.json();const zipVersions=versions.map(version=>({...version,zipFiles:(version.files||[]).filter(file=>(file.filename||"").toLowerCase().endsWith(".zip"))})).filter(version=>version.zipFiles.length);return zipVersions.length?{project,versions:zipVersions}:null;}catch(_){return null;}}));
       if(token!==modrinthRequest)return;const entries=versionResults.filter(Boolean);host.replaceChildren();
       if(!entries.length)host.append(modrinthNode("p","muted","No ZIP files found for these projects. Try another search or project type."));
       entries.forEach(({project,versions})=>{
