@@ -610,6 +610,12 @@ body.theme-solarflare .brand .logo,body.theme-solarflare .hero-mark{color:var(--
 /* Abyss serpent artwork: pre-cut the black canvas once, then tint with the active theme. */
 .loading-brand-logo,.abyss-logo,.abyss-hero-logo{visibility:hidden;filter:hue-rotate(var(--logo-hue,0deg)) drop-shadow(0 0 16px color-mix(in srgb,var(--accent) 48%,transparent));}
 .loading-brand-logo.logo-cutout-ready,.abyss-logo.logo-cutout-ready,.abyss-hero-logo.logo-cutout-ready{visibility:visible;}
+/* Owner-only spectrum themes animate the serpent's accent color as well. */
+body.logo-spectrum .loading-brand-logo,body.logo-spectrum .abyss-logo,body.logo-spectrum .abyss-hero-logo{animation:abyssLogoSpectrum 9s linear infinite;}
+@keyframes abyssLogoSpectrum{
+  from{filter:hue-rotate(0deg) drop-shadow(0 0 16px color-mix(in srgb,var(--accent) 48%,transparent));}
+  to{filter:hue-rotate(360deg) drop-shadow(0 0 16px color-mix(in srgb,var(--accent) 48%,transparent));}
+}
 .loading-brand-logo{display:block;width:76px;height:76px;object-fit:contain;margin:0 auto 16px;}
 .abyss-logo{display:block;object-fit:contain;border-radius:9px;}
 .abyss-hero-logo{width:clamp(112px,17vw,156px);height:clamp(112px,17vw,156px);margin:0 auto 8px;object-fit:contain;}
@@ -1370,6 +1376,7 @@ body.theme-solarflare .brand .logo,body.theme-solarflare .hero-mark{color:var(--
     let logoHue=0;
     if(logoDelta){if(logoMax===logoRgb[0])logoHue=60*(((logoRgb[1]-logoRgb[2])/logoDelta)%6);else if(logoMax===logoRgb[1])logoHue=60*((logoRgb[2]-logoRgb[0])/logoDelta+2);else logoHue=60*((logoRgb[0]-logoRgb[1])/logoDelta+4);}
     root.style.setProperty("--logo-hue",((logoHue+360)%360)+"deg");
+    document.body.classList.toggle("logo-spectrum",selectedTheme==="rainbow"||selectedTheme==="neonrainbow");
     root.style.setProperty("--accent",accent);
     root.style.setProperty("--accent-hi",accentHi);
     root.style.setProperty("--accent-deep",accentDeep);
