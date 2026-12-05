@@ -503,6 +503,103 @@ body.theme-owner-glossy .nav a.active{
   body.theme-owner-glossy .feature-card{backdrop-filter:none;-webkit-backdrop-filter:none;background-color:var(--panel)}
 }
 
+
+/* Solar Flare — dedicated premium amber/obsidian interface */
+body.theme-solarflare{
+  --sf-gold:#ffd477;--sf-amber:#ff922e;--sf-orange:#f05a19;--sf-ember:#8f2c0d;
+  --sf-glass:rgba(30,15,8,.76);--sf-edge:rgba(255,183,91,.27);
+}
+body.theme-solarflare #bg{filter:saturate(1.45) contrast(1.08) brightness(.78)}
+body.theme-solarflare .vignette{
+  background:
+    radial-gradient(ellipse at 50% -8%,rgba(255,157,54,.29),transparent 48%),
+    radial-gradient(ellipse at 4% 54%,rgba(255,103,24,.13),transparent 34%),
+    radial-gradient(ellipse at 96% 82%,rgba(255,194,91,.12),transparent 38%),
+    linear-gradient(180deg,rgba(9,5,3,.12),rgba(8,4,2,.68));
+}
+body.theme-solarflare .topbar{
+  background:linear-gradient(100deg,rgba(30,15,8,.9),rgba(13,9,7,.82));
+  border-bottom:1px solid var(--sf-edge);
+  box-shadow:0 10px 38px rgba(0,0,0,.34),0 1px 0 rgba(255,207,135,.08);
+}
+body.theme-solarflare .brand .logo,
+body.theme-solarflare .hero-mark{color:var(--sf-gold);filter:drop-shadow(0 0 12px rgba(255,139,43,.55))}
+body.theme-solarflare .brand-name b,
+body.theme-solarflare .hero h1{color:var(--sf-gold);text-shadow:0 0 34px rgba(255,135,34,.24)}
+body.theme-solarflare .hero-kicker{
+  color:#ffe0a2;border-color:rgba(255,174,79,.42);
+  background:linear-gradient(110deg,rgba(255,143,43,.2),rgba(255,207,126,.055));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 24px rgba(255,124,28,.12);
+}
+body.theme-solarflare .panel,
+body.theme-solarflare .feature-card,
+body.theme-solarflare .theme-control,
+body.theme-solarflare .server-entry{
+  position:relative;overflow:hidden;
+  background:linear-gradient(145deg,rgba(55,29,14,.88),rgba(25,13,8,.88) 54%,rgba(13,9,7,.94));
+  border:1px solid rgba(255,177,89,.25);
+  box-shadow:inset 0 1px 0 rgba(255,228,181,.14),inset 0 -1px 0 rgba(0,0,0,.35),
+    0 18px 48px rgba(0,0,0,.4),0 0 30px rgba(255,112,26,.075);
+  backdrop-filter:blur(20px) saturate(1.25);-webkit-backdrop-filter:blur(20px) saturate(1.25);
+}
+body.theme-solarflare .panel::before,
+body.theme-solarflare .feature-card::before{
+  content:"";position:absolute;inset:0 0 auto;height:46%;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(180deg,rgba(255,226,177,.095),rgba(255,173,83,.025) 46%,transparent);
+}
+body.theme-solarflare .panel::after{
+  content:"";position:absolute;left:0;top:18px;bottom:18px;width:2px;pointer-events:none;
+  background:linear-gradient(180deg,transparent,var(--sf-amber),var(--sf-gold),transparent);
+  opacity:.72;box-shadow:0 0 12px rgba(255,146,46,.35);
+}
+body.theme-solarflare .feature-card{transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+body.theme-solarflare .feature-card:hover{
+  transform:translateY(-3px);border-color:rgba(255,198,119,.52);
+  box-shadow:inset 0 1px 0 rgba(255,235,198,.2),0 22px 46px rgba(0,0,0,.48),0 0 28px rgba(255,129,36,.15);
+}
+body.theme-solarflare .feature-icon{
+  color:#ffe0a1;background:linear-gradient(145deg,rgba(255,174,77,.26),rgba(159,58,15,.18));
+  border:1px solid rgba(255,190,112,.24);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 5px 18px rgba(255,112,24,.1);
+}
+body.theme-solarflare .nav a{transition:all .2s ease}
+body.theme-solarflare .nav a:hover{color:#ffe3b1;background:rgba(255,151,51,.1)}
+body.theme-solarflare .nav a.active{
+  color:#fff0cf;border:1px solid rgba(255,190,112,.35);
+  background:linear-gradient(110deg,rgba(255,133,37,.26),rgba(255,199,108,.09));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 0 22px rgba(255,123,31,.14);
+}
+body.theme-solarflare .btn,
+body.theme-solarflare .play{
+  color:#241006;border:1px solid rgba(255,222,166,.52);
+  background:linear-gradient(180deg,#ffd98b 0%,#ffad4d 42%,#ed701f 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.58),inset 0 -3px 0 rgba(116,43,7,.2),
+    0 8px 24px rgba(255,112,24,.22),0 0 26px rgba(255,163,67,.12);
+  text-shadow:0 1px 0 rgba(255,255,255,.22);
+}
+body.theme-solarflare .btn:hover,
+body.theme-solarflare .play:hover{
+  filter:brightness(1.1);transform:translateY(-2px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 12px 30px rgba(255,112,24,.3),0 0 34px rgba(255,163,67,.2);
+}
+body.theme-solarflare .page-title,
+body.theme-solarflare h2,
+body.theme-solarflare h3{color:#ffe0ad}
+body.theme-solarflare .hero-kicker:before{background:var(--sf-gold);box-shadow:0 0 12px var(--sf-amber)}
+body.theme-solarflare input,
+body.theme-solarflare select,
+body.theme-solarflare textarea{
+  color:#fff0d9;background:rgba(12,7,4,.78);border-color:rgba(255,174,91,.27);
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.055);
+}
+body.theme-solarflare .notice{
+  border-color:rgba(255,170,84,.3);
+  background:linear-gradient(110deg,rgba(255,139,43,.12),rgba(28,14,8,.62));
+}
+body.theme-solarflare a{color:#ffc777}
+@media(prefers-reduced-motion:reduce){
+  body.theme-solarflare .feature-card,body.theme-solarflare .btn,body.theme-solarflare .play{transition:none}
+}
+
 </style>
 </head>
 <body>
@@ -1287,6 +1384,7 @@ body.theme-owner-glossy .nav a.active{
     document.body.classList.toggle("theme-aurora",selectedTheme==="aurora");
     document.body.classList.toggle("theme-neonrainbow",selectedTheme==="neonrainbow");
     document.body.classList.toggle("theme-owner-glossy",isAbyssOwner&&ownerOnlyThemes.includes(selectedTheme));
+    document.body.classList.toggle("theme-solarflare",selectedTheme==="solarflare");
     if(ui.theme)ui.theme.value=selectedTheme;
     if(ui.accent)ui.accent.value=accent;
     if(ui.themeStyle)ui.themeStyle.value=settings.themeStyle||"glass";
