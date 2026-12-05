@@ -606,6 +606,13 @@ body.theme-solarflare a{color:#ffc777}
 .logo{filter:drop-shadow(0 0 9px color-mix(in srgb,var(--accent) 55%,transparent));}
 .hero-mark{filter:drop-shadow(0 0 24px color-mix(in srgb,var(--accent) 62%,transparent));}
 body.theme-solarflare .brand .logo,body.theme-solarflare .hero-mark{color:var(--sf-gold);}
+
+/* New Abyss serpent artwork — use the repository image for visible brand marks. */
+.loading-brand-logo{display:block;width:76px;height:76px;object-fit:cover;border-radius:16px;margin:0 auto 16px;background:#050507;box-shadow:0 0 28px color-mix(in srgb,var(--accent) 38%,transparent);}
+.abyss-logo{display:block;object-fit:cover;border-radius:9px;background:#050507;box-shadow:0 0 0 1px rgba(255,255,255,.1),0 0 18px color-mix(in srgb,var(--accent) 48%,transparent);}
+.abyss-hero-logo{width:clamp(112px,17vw,156px);height:clamp(112px,17vw,156px);margin:0 auto 8px;border-radius:22px;object-fit:cover;background:#050507;box-shadow:0 0 0 1px rgba(255,255,255,.13),0 16px 52px rgba(0,0,0,.5),0 0 44px color-mix(in srgb,var(--accent) 38%,transparent);}
+.brand .abyss-logo{flex:none;}
+@media(max-width:720px){.abyss-hero-logo{width:116px;height:116px;border-radius:18px;}}
 </style>
 </head>
 <body>
@@ -614,12 +621,7 @@ body.theme-solarflare .brand .logo,body.theme-solarflare .hero-mark{color:var(--
 
 <header class="topbar" id="topbar">
   <button class="brand brand-toggle" id="sidebarToggle" type="button" aria-label="Collapse sidebar" aria-expanded="true" title="Toggle sidebar">
-    <svg class="logo serpent-logo" viewBox="0 0 64 64" role="img" aria-label="Abyss serpent emblem">
-      <path d="M45 13C36 7 22 11 17 22c-6 13 2 27 15 29 11 2 20-6 19-16-1-8-8-13-15-11-7 2-9 10-4 14 3 2 7 1 9-2" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
-      <path d="M40 12 53 8l-4 14-8-4z" fill="var(--accent)"/>
-      <circle cx="47.5" cy="14.5" r="1.8" fill="var(--text)"/>
-      <path d="m15 42-5 9 11-2" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>
+    <img class="logo abyss-logo" src="./rn_image_picker_lib_temp_f8304b7a-53c0-4d2f-ab90-9d05a41c80c0.png" alt="Abyss serpent logo" width="38" height="38">
     <span class="brand-name">Abyss <b>Client</b></span>
   </button>
   <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="nav">
@@ -644,12 +646,7 @@ body.theme-solarflare .brand .logo,body.theme-solarflare .hero-mark{color:var(--
   <!-- HOME -->
   <section class="page" data-page="home">
     <div class="hero">
-      <svg class="hero-mark serpent-logo" viewBox="0 0 64 64" role="img" aria-label="Abyss serpent emblem">
-      <path d="M45 13C36 7 22 11 17 22c-6 13 2 27 15 29 11 2 20-6 19-16-1-8-8-13-15-11-7 2-9 10-4 14 3 2 7 1 9-2" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
-      <path d="M40 12 53 8l-4 14-8-4z" fill="var(--accent)"/>
-      <circle cx="47.5" cy="14.5" r="1.8" fill="var(--text)"/>
-      <path d="m15 42-5 9 11-2" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>
+      <img class="hero-mark abyss-hero-logo" src="./rn_image_picker_lib_temp_f8304b7a-53c0-4d2f-ab90-9d05a41c80c0.png" alt="Abyss serpent logo" width="144" height="144" fetchpriority="high">
       <div class="hero-kicker">ABYSS NETWORK&nbsp; / &nbsp;BROWSER CLIENT</div>
       <h1>Abyss Client</h1>
       <p class="lead">A multi-version launcher for your own compatible Eaglercraft HTML builds. Choose a version, select its client file, and play in your browser.</p>
@@ -987,6 +984,7 @@ body.theme-solarflare .brand .logo,body.theme-solarflare .hero-mark{color:var(--
 <!-- Loading overlay -->
 <div class="overlay" id="loading" hidden role="dialog" aria-modal="true" aria-labelledby="loadTitle">
   <div class="load-card">
+    <img class="loading-brand-logo" src="./rn_image_picker_lib_temp_f8304b7a-53c0-4d2f-ab90-9d05a41c80c0.png" alt="" width="76" height="76">
     <div class="spinner" aria-hidden="true"><i></i><i></i><i></i></div>
     <h2 id="loadTitle">Starting client</h2>
     <p id="loadText">Reading file…</p>
