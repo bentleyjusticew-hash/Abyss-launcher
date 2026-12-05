@@ -678,7 +678,7 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
       <div class="feature-card"><strong id="adminServerCount">—</strong><span>Community servers</span></div>
       <div class="feature-card"><strong id="adminStatus">Checking…</strong><span>Admin access</span></div>
     </div>
-    <div class="panel" style="margin-top:16px"><div class="server-list-head"><h3 style="margin:0">Player directory</h3><button class="btn ghost small" id="adminRefresh" type="button">Refresh</button></div><div id="adminPlayers" class="social-list" style="margin-top:12px">Loading…</div></div>
+    <div class="panel" style="margin-top:16px"><div class="server-list-head"><h3 style="margin:0">Player directory &amp; moderation</h3><button class="btn ghost small" id="adminRefresh" type="button">Refresh</button></div><p class="muted">Warn, timeout, ban, or unban accounts. Actions are recorded in the moderation log. Bans apply to Abyss Social; they do not automatically ban someone from a Minecraft server.</p><div id="adminPlayers" class="social-list" style="margin-top:12px">Loading…</div></div>
     <div class="panel" style="margin-top:16px"><h3 style="margin:0 0 10px">Community server moderation</h3><div id="adminServers" class="social-list">Loading…</div></div>
     <p id="adminMessage" class="muted" role="status" style="margin-top:12px"></p>
   </section>
@@ -1749,17 +1749,41 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
   async function loadLauncherAdmin() {
     if(!isAbyssAdmin||!sb)return;
     $("adminStatus").textContent="Authorized"; $("adminMessage").textContent="";
-    const [playersResult,serversResult]=await Promise.all([
+    const [playersResult,serversResult,moderationResult]=await Promise.all([
       sb.from("profiles").select("id,username,created_at,last_seen_at").order("created_at",{ascending:false}).limit(500),
-      sb.from("community_servers").select("*").order("created_at",{ascending:false}).limit(300)
+      sb.from("community_servers").select("*").order("created_at",{ascending:false}).limit(300),
+      sb.from("abyss_player_moderation").select("target_user_id,action,reason,expires_at,updated_at")
     ]);
     const players=playersResult.data||[],servers=serversResult.data||[];
+    const moderation=new Map((moderationResult.data||[]).map(m=>[m.target_user_id,m]));
     $("adminPlayerCount").textContent=playersResult.error?"—":players.length;
     $("adminServerCount").textContent=serversResult.error?"—":servers.length;
     const playerHost=$("adminPlayers"); playerHost.replaceChildren();
     if(playersResult.error) playerHost.textContent=playersResult.error.message;
     else if(!players.length) playerHost.textContent="No player profiles found.";
-    else players.forEach(p=>{const row=document.createElement("div");row.className="server-entry";const info=document.createElement("div");const name=document.createElement("strong");setAbyssPlayerName(name,p.username||"unknown");const meta=document.createElement("small");meta.textContent="Joined "+(p.created_at?new Date(p.created_at).toLocaleDateString():"date unavailable")+" · Last seen "+(p.last_seen_at?new Date(p.last_seen_at).toLocaleString():"unknown");info.append(name,meta);row.append(info);playerHost.append(row);});
+    else players.forEach(p=>{
+      const row=document.createElement("div");row.className="server-entry";
+      const info=document.createElement("div");const name=document.createElement("strong");setAbyssPlayerName(name,p.username||"unknown");
+      const meta=document.createElement("small");meta.textContent="Joined "+(p.created_at?new Date(p.created_at).toLocaleDateString():"date unavailable")+" · Last seen "+(p.last_seen_at?new Date(p.last_seen_at).toLocaleString():"unknown");
+      const state=moderation.get(p.id);const status=document.createElement("small");
+      if(state&&["ban","timeout"].includes(state.action)&&(state.action==="ban"||!state.expires_at||new Date(state.expires_at)>new Date())) status.textContent=" · "+(state.action==="ban"?"BANNED":"TIMED OUT")+(state.reason?" — "+state.reason:"");
+      else status.textContent=" · Active";
+      status.style.color=state?.action==="ban"?"#ff6978":"var(--muted)";info.append(name,meta,status);
+      const actions=document.createElement("div");actions.className="server-actions";
+      const isOwner=(p.username||"").toLowerCase()==="bentley";
+      const addAction=(label,action,kind="ghost")=>{const btn=document.createElement("button");btn.className="btn "+kind+" small";btn.type="button";btn.textContent=label;btn.disabled=isOwner;btn.title=isOwner?"The owner account is protected.":"";btn.onclick=async()=>{
+        const reason=prompt("Reason for "+action+" @"+p.username+" (required):");if(reason===null)return;if(!reason.trim())return toast("Enter a reason first.");
+        let duration=0;if(action==="timeout"){const raw=prompt("Timeout duration in minutes (1–10080):","60");if(raw===null)return;duration=Number(raw);if(!Number.isInteger(duration)||duration<1||duration>10080)return toast("Enter a whole number from 1 to 10080.");}
+        if(!confirm(action.toUpperCase()+" @"+p.username+"?"))return;
+        btn.disabled=true;const {error}=await sb.rpc("abyss_moderate_player",{target_user_id:p.id,moderation_action:action,moderation_reason:reason.trim().slice(0,500),duration_minutes:duration});
+        if(error){$( "adminMessage").textContent="Moderation failed: "+error.message;btn.disabled=false;return;}
+        $( "adminMessage").textContent="@"+p.username+" — "+action+" completed.";await loadLauncherAdmin();
+      };actions.append(btn);};
+      if(state?.action==="ban"){addAction("Unban","unban");}
+      else {addAction("Warn","warn");addAction("Timeout","timeout");addAction("Ban","ban","danger");}
+      if(!isOwner)row.append(info,actions);else row.append(info);
+      playerHost.append(row);
+    });
     const serverHost=$("adminServers");serverHost.replaceChildren();
     if(serversResult.error) serverHost.textContent=serversResult.error.message;
     else if(!servers.length) serverHost.textContent="No community server listings.";
