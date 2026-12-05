@@ -1725,6 +1725,16 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
     const {error}=await sb.from("community_servers").insert({owner_id:sbUser.id,name,address,platform,description:description||null});
     if(error){toast(error.message);return;}e.target.reset();toast("Server shared with all Abyss players!");await loadCommunityServers();
   };
+  function setAbyssPlayerName(node, username, prefix="@") {
+    node.replaceChildren(document.createTextNode(prefix + (username || "player")));
+    if (String(username||"").toLowerCase() === "bentley") {
+      const badge=document.createElement("span");
+      badge.textContent="OWNER";
+      badge.setAttribute("aria-label","Owner");
+      badge.style.cssText="display:inline-block;margin-left:7px;padding:2px 7px;border-radius:5px;background:linear-gradient(135deg,#8f101b,#d52b3b);color:#fff;font-size:.65em;font-weight:800;letter-spacing:.08em;vertical-align:middle";
+      node.append(badge);
+    }
+  }
   let isAbyssAdmin = false;
   async function checkLauncherAdmin() {
     isAbyssAdmin = false;
@@ -1749,7 +1759,7 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
     const playerHost=$("adminPlayers"); playerHost.replaceChildren();
     if(playersResult.error) playerHost.textContent=playersResult.error.message;
     else if(!players.length) playerHost.textContent="No player profiles found.";
-    else players.forEach(p=>{const row=document.createElement("div");row.className="server-entry";const info=document.createElement("div");const name=document.createElement("strong");name.textContent="@"+(p.username||"unknown");const meta=document.createElement("small");meta.textContent="Joined "+(p.created_at?new Date(p.created_at).toLocaleDateString():"date unavailable")+" · Last seen "+(p.last_seen_at?new Date(p.last_seen_at).toLocaleString():"unknown");info.append(name,meta);row.append(info);playerHost.append(row);});
+    else players.forEach(p=>{const row=document.createElement("div");row.className="server-entry";const info=document.createElement("div");const name=document.createElement("strong");setAbyssPlayerName(name,p.username||"unknown");const meta=document.createElement("small");meta.textContent="Joined "+(p.created_at?new Date(p.created_at).toLocaleDateString():"date unavailable")+" · Last seen "+(p.last_seen_at?new Date(p.last_seen_at).toLocaleString():"unknown");info.append(name,meta);row.append(info);playerHost.append(row);});
     const serverHost=$("adminServers");serverHost.replaceChildren();
     if(serversResult.error) serverHost.textContent=serversResult.error.message;
     else if(!servers.length) serverHost.textContent="No community server listings.";
@@ -1761,7 +1771,7 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
     await loadCommunityServers();
     $("socialSetup").hidden=true; $("socialApp").hidden=false;
     const {data:profile}=await sb.from("profiles").select("username").eq("id",sbUser.id).maybeSingle();
-    $("socialIdentity").textContent=profile?.username ? "@"+profile.username : "Abyss account";
+    setAbyssPlayerName($("socialIdentity"),profile?.username||"Abyss account");
     $("accountUsername").value=profile?.username||"";
     $("accountStatus").textContent="Signed in as "+(sbUser.email||"your Abyss account")+". Your email is not shown to other players.";
     $("socialPresence").textContent="Online";
@@ -1781,7 +1791,7 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
     presenceTimer=setInterval(()=>sb.from("profiles").update({last_seen_at:new Date().toISOString()}).eq("id",sbUser.id),60000);
     await sb.from("profiles").update({last_seen_at:new Date().toISOString()}).eq("id",sbUser.id);
   }
-  $("accountSave").onclick=async()=>{const username=$("accountUsername").value.trim();if(!/^[A-Za-z0-9_]{3,20}$/.test(username))return $("accountStatus").textContent="Use 3–20 letters, numbers or underscores.";const {error}=await sb.from("profiles").update({username}).eq("id",sbUser.id);if(error){$("accountStatus").textContent=error.message;return;} $("socialIdentity").textContent="@"+username;$("accountStatus").textContent="Username updated successfully.";};
+  $("accountSave").onclick=async()=>{const username=$("accountUsername").value.trim();if(!/^[A-Za-z0-9_]{3,20}$/.test(username))return $("accountStatus").textContent="Use 3–20 letters, numbers or underscores.";const {error}=await sb.from("profiles").update({username}).eq("id",sbUser.id);if(error){$("accountStatus").textContent=error.message;return;} setAbyssPlayerName($("socialIdentity"),username);$("accountStatus").textContent="Username updated successfully.";};
   $("accountPasswordSave").onclick=async()=>{const password=$("accountNewPassword").value;if(password.length<8)return $("accountStatus").textContent="New password must be at least 8 characters.";const {error}=await sb.auth.updateUser({password});if(error){$("accountStatus").textContent=error.message;return;} $("accountNewPassword").value="";$("accountStatus").textContent="Password updated.";};
   async function loadSocialData() {
     if(!sb||!sbUser)return;
@@ -1790,11 +1800,11 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
       sb.from("friendships").select("user_a,user_b")
     ]);
     const requestHost=$("friendRequests"); requestHost.replaceChildren();
-    (requests||[]).forEach(req=>{const row=document.createElement("div");row.className="social-item";const label=document.createElement("strong");label.textContent="@"+(req.profiles?.username||"player");const accept=document.createElement("button");accept.className="btn small";accept.textContent="Accept";accept.onclick=async()=>{const {error}=await sb.from("friend_requests").update({status:"accepted"}).eq("id",req.id);if(error)toast(error.message);else loadSocialData();};row.append(label,accept);requestHost.append(row);});
+    (requests||[]).forEach(req=>{const row=document.createElement("div");row.className="social-item";const label=document.createElement("strong");setAbyssPlayerName(label,req.profiles?.username||"player");const accept=document.createElement("button");accept.className="btn small";accept.textContent="Accept";accept.onclick=async()=>{const {error}=await sb.from("friend_requests").update({status:"accepted"}).eq("id",req.id);if(error)toast(error.message);else loadSocialData();};row.append(label,accept);requestHost.append(row);});
     if(!requests?.length) requestHost.textContent="No pending requests.";
     const ids=new Set();(friends||[]).forEach(f=>{if(f.user_a===sbUser.id)ids.add(f.user_b);if(f.user_b===sbUser.id)ids.add(f.user_a);});
     const friendHost=$("friendList");friendHost.replaceChildren();
-    if(ids.size){const {data:profiles}=await sb.from("profiles").select("id,username,last_seen_at").in("id",[...ids]);(profiles||[]).forEach(p=>{const row=document.createElement("div");row.className="social-item";const name=document.createElement("strong");name.textContent="@"+p.username;const actions=document.createElement("div");actions.className="server-actions";const open=document.createElement("button");open.className="btn small";open.textContent="Message";open.onclick=()=>openDirectChat(p);const call=document.createElement("button");call.className="btn ghost small";call.textContent="Call";call.onclick=()=>startVoiceCall(p);actions.append(open,call);row.append(name,actions);friendHost.append(row);});}
+    if(ids.size){const {data:profiles}=await sb.from("profiles").select("id,username,last_seen_at").in("id",[...ids]);(profiles||[]).forEach(p=>{const row=document.createElement("div");row.className="social-item";const name=document.createElement("strong");setAbyssPlayerName(name,p.username);const actions=document.createElement("div");actions.className="server-actions";const open=document.createElement("button");open.className="btn small";open.textContent="Message";open.onclick=()=>openDirectChat(p);const call=document.createElement("button");call.className="btn ghost small";call.textContent="Call";call.onclick=()=>startVoiceCall(p);actions.append(open,call);row.append(name,actions);friendHost.append(row);});}
     else friendHost.textContent="No friends yet. Search for a username above.";
   }
   $("friendSearchBtn").onclick=async()=>{
