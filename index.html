@@ -2100,7 +2100,7 @@ body.theme-aurora .btn,body.theme-aurora .play{
   $("themeImportFile").onchange=async()=>{
     const file=$("themeImportFile").files?.[0];if(!file)return;if(file.size>2*1024*1024){toast("Theme file is too large (2 MB maximum).");return;}
     try{const data=JSON.parse(await file.text());if(data.format!=="abyss-theme"||data.version!==1)throw new Error("This is not a supported Abyss theme file.");
-      if(data.theme&&!["abyss","void","ocean","ghost","toxic","galaxy","solarflare","custom"].includes(data.theme))throw new Error("Unknown theme preset.");
+      if(data.theme&&!["abyss","void","ocean","ghost","toxic","galaxy","solarflare","rainbow","aurora","neonrainbow","custom"].includes(data.theme))throw new Error("Unknown theme preset.");
       if(data.accent&&!/^#[0-9a-f]{6}$/i.test(data.accent))throw new Error("Invalid accent colour.");
       if(data.themeBackground&&(!/^data:image\/(png|jpeg|webp);base64,/i.test(data.themeBackground)||data.themeBackground.length>1900000))throw new Error("The background image is invalid or too large.");
       settings.theme=data.theme||"abyss";settings.accent=data.accent||"#e5192d";settings.themeStyle=["glass","solid","minimal"].includes(data.themeStyle)?data.themeStyle:"glass";settings.themeBackground=data.themeBackground||"";saveSettings();applySettings();toast("Theme imported.");
@@ -2135,7 +2135,7 @@ body.theme-aurora .btn,body.theme-aurora .play{
       if(typeof incoming.anim==="boolean")restored.anim=incoming.anim;
       if(Number.isFinite(Number(incoming.glow)))restored.glow=Math.max(0,Math.min(100,Number(incoming.glow)));
       if([0,20,45,90].includes(Number(incoming.timeout)))restored.timeout=Number(incoming.timeout);
-      if(["abyss","void","ocean","ghost","toxic","galaxy","solarflare","custom"].includes(incoming.theme))restored.theme=incoming.theme;
+      if(["abyss","void","ocean","ghost","toxic","galaxy","solarflare","rainbow","aurora","neonrainbow","custom"].includes(incoming.theme))restored.theme=incoming.theme;
       if(typeof incoming.accent==="string"&&/^#[0-9a-f]{6}$/i.test(incoming.accent))restored.accent=incoming.accent;
       if(["glass","solid","minimal"].includes(incoming.themeStyle))restored.themeStyle=incoming.themeStyle;
       if(typeof incoming.themeBackground==="string"&&(!incoming.themeBackground||(/^data:image\/(png|jpeg|webp);base64,/i.test(incoming.themeBackground)&&incoming.themeBackground.length<=1900000)))restored.themeBackground=incoming.themeBackground;
