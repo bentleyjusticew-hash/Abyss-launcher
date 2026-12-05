@@ -1822,8 +1822,13 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
   }
   $("adminRefresh").onclick=()=>loadLauncherAdmin();
   async function onSocialSession(session) {
+    if(!session?.user?.id) throw new Error("Signed-in session has no user ID.");
     sbUser=session.user;
-    const {data:restriction,error:restrictionError}=await sb.from("abyss_player_moderation").select("action,reason,expires_at").eq("target_user_id",sbUser.id).maybeSingle();
+    let accountStep="checking account restrictions";
+    try {
+    const restrictionResult=await sb.from("abyss_player_moderation").select("action,reason,expires_at").eq("target_user_id",sbUser.id).maybeSingle();
+    if(!restrictionResult || !("data" in restrictionResult)) throw new Error("Moderation query returned no response.");
+    const restriction=restrictionResult.data, restrictionError=restrictionResult.error;
     if(!restrictionError&&restriction&&["ban","timeout"].includes(restriction.action)&&(restriction.action==="ban"||!restriction.expires_at||new Date(restriction.expires_at)>new Date())){
       isAbyssRestricted=true;
       const isBan=restriction.action==="ban";
@@ -1854,14 +1859,21 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
       }
       return;
     }
+    accountStep="loading community servers";
     await loadCommunityServers();
     $("socialSetup").hidden=true; $("socialApp").hidden=false;
-    const {data:profile}=await sb.from("profiles").select("username").eq("id",sbUser.id).maybeSingle();
+    accountStep="loading your profile";
+    const profileResult=await sb.from("profiles").select("username").eq("id",sbUser.id).maybeSingle();
+    if(!profileResult || !("data" in profileResult)) throw new Error("Profile query returned no response.");
+    if(profileResult.error) throw new Error("Profile: "+profileResult.error.message);
+    const profile=profileResult.data;
     setAbyssPlayerName($("socialIdentity"),profile?.username||"Abyss account");
     $("accountUsername").value=profile?.username||"";
     $("accountStatus").textContent="Signed in as "+(sbUser.email||"your Abyss account")+". Your email is not shown to other players.";
     $("socialPresence").textContent="Online";
+    accountStep="loading friends and friend requests";
     await loadSocialData();
+    accountStep="checking administrator access";
     await checkLauncherAdmin();
     if(isAbyssAdmin) await loadLauncherAdmin();
     if(realtimeChannel) sb.removeChannel(realtimeChannel);
@@ -1876,15 +1888,19 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
     clearInterval(presenceTimer);
     presenceTimer=setInterval(()=>sb.from("profiles").update({last_seen_at:new Date().toISOString()}).eq("id",sbUser.id),60000);
     await sb.from("profiles").update({last_seen_at:new Date().toISOString()}).eq("id",sbUser.id);
+    } catch(err) { throw new Error("while "+accountStep+": "+(err?.message||String(err))); }
   }
   $("accountSave").onclick=async()=>{const username=$("accountUsername").value.trim();if(!/^[A-Za-z0-9_]{3,20}$/.test(username))return $("accountStatus").textContent="Use 3–20 letters, numbers or underscores.";const {error}=await sb.from("profiles").update({username}).eq("id",sbUser.id);if(error){$("accountStatus").textContent=error.message;return;} setAbyssPlayerName($("socialIdentity"),username);$("accountStatus").textContent="Username updated successfully.";};
   $("accountPasswordSave").onclick=async()=>{const password=$("accountNewPassword").value;if(password.length<8)return $("accountStatus").textContent="New password must be at least 8 characters.";const {error}=await sb.auth.updateUser({password});if(error){$("accountStatus").textContent=error.message;return;} $("accountNewPassword").value="";$("accountStatus").textContent="Password updated.";};
   async function loadSocialData() {
     if(!sb||!sbUser)return;
-    const [{data:requests},{data:friends}] = await Promise.all([
-      sb.from("friend_requests").select("id,sender_id,profiles!friend_requests_sender_id_fkey(username)").eq("receiver_id",sbUser.id).eq("status","pending"),
-      sb.from("friendships").select("user_a,user_b")
-    ]);
+    const requestResult = await sb.from("friend_requests").select("id,sender_id,profiles!friend_requests_sender_id_fkey(username)").eq("receiver_id",sbUser.id).eq("status","pending");
+    if(!requestResult || !("data" in requestResult)) throw new Error("Friend requests query returned no response.");
+    const friendshipResult = await sb.from("friendships").select("user_a,user_b");
+    if(!friendshipResult || !("data" in friendshipResult)) throw new Error("Friendships query returned no response.");
+    if(requestResult.error) throw new Error("Friend requests: "+requestResult.error.message);
+    if(friendshipResult.error) throw new Error("Friendships: "+friendshipResult.error.message);
+    const requests=requestResult.data, friends=friendshipResult.data;
     const requestHost=$("friendRequests"); requestHost.replaceChildren();
     (requests||[]).forEach(req=>{const row=document.createElement("div");row.className="social-item";const label=document.createElement("strong");setAbyssPlayerName(label,req.profiles?.username||"player");const accept=document.createElement("button");accept.className="btn small";accept.textContent="Accept";accept.onclick=async()=>{const {error}=await sb.from("friend_requests").update({status:"accepted"}).eq("id",req.id);if(error)toast(error.message);else loadSocialData();};row.append(label,accept);requestHost.append(row);});
     if(!requests?.length) requestHost.textContent="No pending requests.";
