@@ -238,6 +238,10 @@ input[type=range]{width:150px;accent-color:var(--red)}
 }
 
 
+.voice-panel{margin:10px 0 18px;padding:13px;border:1px solid var(--line);border-radius:11px;background:#09090e}
+.voice-incoming{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;padding:12px;border:1px solid #5a1823;border-radius:9px;background:#180b10}
+.voice-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#voiceRemoteAudio{display:none}
 /* GX premade client catalogue */
 .gx-catalog-panel{margin-top:18px}
 .gx-catalog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
@@ -635,6 +639,13 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
           <h3>Your friends</h3><div id="friendList" class="social-list"><p class="muted">Your friends will appear here.</p></div>
         </section>
         <section class="social-column">
+          <h3>Voice Chat</h3>
+          <div class="voice-panel">
+            <div id="voiceStatus" class="muted" role="status">Choose a friend and start a voice call. Your microphone is used only after you allow it.</div>
+            <div id="incomingVoiceCall" class="voice-incoming" hidden><strong id="incomingVoiceLabel">Incoming call</strong><div class="server-actions"><button class="btn small" id="voiceAccept" type="button">Accept</button><button class="btn danger small" id="voiceDecline" type="button">Decline</button></div></div>
+            <div class="voice-controls"><button class="btn ghost small" id="voiceMute" type="button" disabled>Mute mic</button><button class="btn danger small" id="voiceEnd" type="button" disabled>End call</button></div>
+            <audio id="voiceRemoteAudio" autoplay playsinline></audio>
+          </div>
           <h3>Messages</h3><div id="chatTarget" class="muted">Choose a friend to open a conversation.</div>
           <div id="chatMessages" class="chat-messages" aria-live="polite"></div>
           <form id="chatForm" class="chat-compose"><input id="chatInput" maxlength="2000" placeholder="Write a message…" autocomplete="off" disabled><button class="btn small" type="submit" disabled id="chatSend">Send</button></form>
@@ -1611,6 +1622,8 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
   const SUPABASE_URL = "https://pekfrmcilsqejglzfwmy.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_SCDKvu8NIyDXe5zOGFHR-Q_Bgdi-Z55";
   let sb = null, sbUser = null, activeChat = null, realtimeChannel = null, presenceTimer = null;
+  let voiceChannel=null,voicePc=null,voiceStream=null,voicePeer=null,voicePendingIce=[],voiceMuted=false,voiceCallId=null;
+  const voiceConfig={iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"}]};
   const sbStatus = (message) => { const n=$("sbStatus"); if(n) n.textContent=message; };
   async function connectSupabase(url,key) {
     if (!/^https:\/\/[^/]+\.supabase\.co\/?$/.test(url) || !key) throw new Error("Enter a valid Supabase project URL and anon/public key.");
@@ -1678,6 +1691,10 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
     $("socialPresence").textContent="Online";
     await loadSocialData();
     if(realtimeChannel) sb.removeChannel(realtimeChannel);
+    if(voiceChannel)sb.removeChannel(voiceChannel);
+    voiceChannel=sb.channel("abyss-voice-"+sbUser.id)
+      .on("postgres_changes",{event:"INSERT",schema:"public",table:"voice_signals",filter:"to_id=eq."+sbUser.id},handleVoiceSignal)
+      .subscribe();
     realtimeChannel=sb.channel("abyss-social-"+sbUser.id)
       .on("postgres_changes",{event:"*",schema:"public",table:"friend_requests",filter:"receiver_id=eq."+sbUser.id},loadSocialData)
       .on("postgres_changes",{event:"INSERT",schema:"public",table:"messages"},payload=>{if(activeChat && payload.new.conversation_id===activeChat) loadMessages();})
@@ -1699,7 +1716,7 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
     if(!requests?.length) requestHost.textContent="No pending requests.";
     const ids=new Set();(friends||[]).forEach(f=>{if(f.user_a===sbUser.id)ids.add(f.user_b);if(f.user_b===sbUser.id)ids.add(f.user_a);});
     const friendHost=$("friendList");friendHost.replaceChildren();
-    if(ids.size){const {data:profiles}=await sb.from("profiles").select("id,username,last_seen_at").in("id",[...ids]);(profiles||[]).forEach(p=>{const row=document.createElement("div");row.className="social-item";const name=document.createElement("strong");name.textContent="@"+p.username;const open=document.createElement("button");open.className="btn small";open.textContent="Message";open.onclick=()=>openDirectChat(p);row.append(name,open);friendHost.append(row);});}
+    if(ids.size){const {data:profiles}=await sb.from("profiles").select("id,username,last_seen_at").in("id",[...ids]);(profiles||[]).forEach(p=>{const row=document.createElement("div");row.className="social-item";const name=document.createElement("strong");name.textContent="@"+p.username;const actions=document.createElement("div");actions.className="server-actions";const open=document.createElement("button");open.className="btn small";open.textContent="Message";open.onclick=()=>openDirectChat(p);const call=document.createElement("button");call.className="btn ghost small";call.textContent="Call";call.onclick=()=>startVoiceCall(p);actions.append(open,call);row.append(name,actions);friendHost.append(row);});}
     else friendHost.textContent="No friends yet. Search for a username above.";
   }
   $("friendSearchBtn").onclick=async()=>{
@@ -1721,7 +1738,87 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
     (data||[]).forEach(m=>{const bubble=document.createElement("div");bubble.className="chat-bubble"+(m.sender_id===sbUser.id?" mine":"");const body=document.createElement("div");body.textContent=m.body;const time=document.createElement("small");time.textContent=new Date(m.created_at).toLocaleString();bubble.append(body,time);host.append(bubble);});host.scrollTop=host.scrollHeight;
   }
   $("chatForm").onsubmit=async e=>{e.preventDefault();const body=$("chatInput").value.trim();if(!body||!activeChat)return;const {error}=await sb.from("messages").insert({conversation_id:activeChat,sender_id:sbUser.id,body});if(error)toast(error.message);else{$("chatInput").value="";await loadMessages();}};
-  $("sbSignOut").onclick=async()=>{if(sb)await sb.auth.signOut();sbUser=null;clearInterval(presenceTimer);$("socialApp").hidden=true;$("socialSetup").hidden=false;sbStatus("Signed out.");renderAuthControls();await loadCommunityServers();};
+
+  async function sendVoiceSignal(toId,kind,payload){
+    const {error}=await sb.from("voice_signals").insert({from_id:sbUser.id,to_id:toId,kind,payload});
+    if(error)throw error;
+  }
+  async function ensureVoiceMedia(){
+    if(!navigator.mediaDevices?.getUserMedia)throw new Error("Microphone access requires HTTPS and a supported browser.");
+    return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
+  }
+  async function makeVoicePeer(peerId){
+    const pc=new RTCPeerConnection(voiceConfig);voicePc=pc;voicePeer=peerId;voicePendingIce=[];
+    voiceStream=await ensureVoiceMedia();
+    voiceStream.getTracks().forEach(track=>pc.addTrack(track,voiceStream));
+    pc.ontrack=e=>{const audio=$("voiceRemoteAudio");audio.srcObject=e.streams[0];audio.play().catch(()=>{});};
+    pc.onicecandidate=e=>{if(e.candidate)sendVoiceSignal(peerId,"ice",e.candidate.toJSON()).catch(err=>toast("Voice signal error: "+err.message));};
+    pc.onconnectionstatechange=()=>{if(!voicePc||voicePc!==pc)return;const state=pc.connectionState;$("voiceStatus").textContent=state==="connected"?"Voice connected.":state==="connecting"?"Connecting voice…":state==="failed"?"Connection failed. Some networks require a TURN relay.":state==="disconnected"?"Voice disconnected.":state==="closed"?"Call ended.":"Voice: "+state; if(state==="failed")endVoiceCall(false);};
+    return pc;
+  }
+  async function startVoiceCall(profile){
+    if(!sbUser||!sb)return toast("Sign in to make a voice call.");
+    if(voicePc)return toast("End your current voice call first.");
+    try{
+      $("voiceStatus").textContent="Requesting microphone permission…";
+      const pc=await makeVoicePeer(profile.id);voiceCallId=profile.id;
+      const offer=await pc.createOffer();await pc.setLocalDescription(offer);
+      await sendVoiceSignal(profile.id,"offer",{sdp:pc.localDescription.sdp,type:pc.localDescription.type});
+      $("voiceStatus").textContent="Calling @"+profile.username+"…";
+      $("voiceEnd").disabled=false;$("voiceMute").disabled=false;
+    }catch(err){endVoiceCall(false);$("voiceStatus").textContent=err.message||"Could not start voice call.";toast("Voice call could not start.");}
+  }
+  async function handleVoiceSignal(event){
+    const msg=event.new;if(!sbUser||!msg||msg.from_id===sbUser.id)return;
+    try{
+      if(msg.kind==="offer"){
+        if(voicePc){await sendVoiceSignal(msg.from_id,"busy",{});return;}
+        voicePeer=msg.from_id;voiceCallId=msg.from_id;
+        const {data:profile}=await sb.from("profiles").select("username").eq("id",msg.from_id).maybeSingle();
+        $("incomingVoiceLabel").textContent="Incoming voice call from @"+(profile?.username||"Abyss player");
+        $("incomingVoiceCall").hidden=false;$("voiceStatus").textContent="Incoming call. Accept to enable your microphone.";
+        window.pendingVoiceOffer=msg.payload;
+      }else if(msg.kind==="answer"&&voicePc&&msg.from_id===voicePeer){
+        await voicePc.setRemoteDescription(new RTCSessionDescription(msg.payload));
+        for(const candidate of voicePendingIce.splice(0))await voicePc.addIceCandidate(new RTCIceCandidate(candidate));
+      }else if(msg.kind==="ice"&&voicePc&&msg.from_id===voicePeer){
+        if(voicePc.remoteDescription)await voicePc.addIceCandidate(new RTCIceCandidate(msg.payload));
+        else voicePendingIce.push(msg.payload);
+      }else if(msg.kind==="busy"&&msg.from_id===voicePeer){
+        $("voiceStatus").textContent="That friend is already in a call.";endVoiceCall(false);
+      }else if(msg.kind==="hangup"&&msg.from_id===voicePeer){
+        $("voiceStatus").textContent="The other player ended the call.";endVoiceCall(false);
+      }
+    }catch(err){$("voiceStatus").textContent="Voice setup error: "+err.message;endVoiceCall(false);}
+  }
+  $("voiceAccept").onclick=async()=>{
+    if(!voicePeer||!window.pendingVoiceOffer)return;
+    try{
+      $("incomingVoiceCall").hidden=true;const peer=voicePeer;const pc=await makeVoicePeer(peer);
+      await pc.setRemoteDescription(new RTCSessionDescription(window.pendingVoiceOffer));
+      for(const candidate of voicePendingIce.splice(0))await pc.addIceCandidate(new RTCIceCandidate(candidate));
+      const answer=await pc.createAnswer();await pc.setLocalDescription(answer);
+      await sendVoiceSignal(peer,"answer",{sdp:pc.localDescription.sdp,type:pc.localDescription.type});
+      window.pendingVoiceOffer=null;$("voiceStatus").textContent="Connecting voice…";
+      $("voiceEnd").disabled=false;$("voiceMute").disabled=false;
+    }catch(err){$("voiceStatus").textContent=err.message||"Could not accept call.";endVoiceCall(false);}
+  };
+  $("voiceDecline").onclick=async()=>{if(voicePeer)await sendVoiceSignal(voicePeer,"hangup",{}).catch(()=>{});window.pendingVoiceOffer=null;$("incomingVoiceCall").hidden=true;voicePeer=null;voiceCallId=null;$("voiceStatus").textContent="Call declined.";};
+  $("voiceMute").onclick=()=>{
+    if(!voiceStream)return;voiceMuted=!voiceMuted;voiceStream.getAudioTracks().forEach(t=>t.enabled=!voiceMuted);
+    $("voiceMute").textContent=voiceMuted?"Unmute mic":"Mute mic";$("voiceStatus").textContent=voiceMuted?"Microphone muted.":"Microphone unmuted.";
+  };
+  async function endVoiceCall(notify=true){
+    const peer=voicePeer;if(notify&&peer)await sendVoiceSignal(peer,"hangup",{}).catch(()=>{});
+    if(voicePc){voicePc.ontrack=null;voicePc.onicecandidate=null;voicePc.close();}
+    if(voiceStream)voiceStream.getTracks().forEach(t=>t.stop());
+    voicePc=null;voiceStream=null;voicePeer=null;voiceCallId=null;voicePendingIce=[];voiceMuted=false;window.pendingVoiceOffer=null;
+    $("voiceRemoteAudio").srcObject=null;$("incomingVoiceCall").hidden=true;$("voiceEnd").disabled=true;$("voiceMute").disabled=true;$("voiceMute").textContent="Mute mic";
+    if($("voiceStatus"))$("voiceStatus").textContent="Not in a call.";
+  }
+  $("voiceEnd").onclick=()=>endVoiceCall(true);
+
+    $("sbSignOut").onclick=async()=>{await endVoiceCall(false);if(sb)await sb.auth.signOut();sbUser=null;clearInterval(presenceTimer);if(voiceChannel){sb.removeChannel(voiceChannel);voiceChannel=null;}$("socialApp").hidden=true;$("socialSetup").hidden=false;sbStatus("Signed out.");renderAuthControls();await loadCommunityServers();};
   async function initSocial(){
     try {
       await connectSupabase(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
