@@ -619,14 +619,9 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
   <section class="page" data-page="social" hidden>
     <h2 class="page-title">Abyss Social</h2>
     <div class="panel social-setup" id="socialSetup">
-      <h3 style="margin:0 0 6px;font:600 1.2rem var(--display)">Connect Abyss to Supabase</h3>
-      <p class="muted">This enables real accounts, friend requests, online presence and messaging. Create a Supabase project, run the SQL setup file from this repository, then paste your Project URL and anon/public key here. Never paste a service-role key.</p>
-      <div class="social-form">
-        <label>Supabase Project URL<input id="sbUrl" type="url" placeholder="https://your-project.supabase.co" autocomplete="url"></label>
-        <label>Anon / publishable key<input id="sbKey" type="password" placeholder="sb_publishable_... or legacy anon key" autocomplete="off"></label>
-        <div class="btn-row" style="justify-content:flex-start"><button class="btn" id="sbConnect">Connect</button><button class="btn ghost" id="sbForget">Disconnect</button></div>
-        <p id="sbStatus" class="muted" role="status">Not connected. Your game client and local library still work.</p>
-      </div>
+      <h3 style="margin:0 0 6px;font:600 1.2rem var(--display)">Abyss Account</h3>
+      <p class="muted">Sign in or create an account to use friends, messaging and community features.</p>
+      <p id="sbStatus" class="muted" role="status">Connecting to Abyss Social…</p>
     </div>
     <div class="panel" id="socialApp" hidden style="margin-top:16px">
       <div class="social-head"><div><div id="socialIdentity" class="s-title">Signed in</div><div id="socialPresence" class="muted">Connecting…</div></div><button class="btn ghost small" id="sbSignOut">Sign out</button></div>
@@ -1611,7 +1606,10 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
   $("libraryAdd").onclick = () => { location.hash="#home"; setTimeout(() => el.input.click(), 100); };
   
   /* ---------- Supabase social features ---------- */
-  const SB_CONFIG_KEY = "abyss.supabase.config.v1";
+  // Public browser-safe Supabase configuration for Abyss Social.
+  // Publishable keys are designed to be exposed in client-side applications.
+  const SUPABASE_URL = "https://pekfrmcilsqejglzfwmy.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_SCDKvu8NIyDXe5zOGFHR-Q_Bgdi-Z55";
   let sb = null, sbUser = null, activeChat = null, realtimeChannel = null, presenceTimer = null;
   const sbStatus = (message) => { const n=$("sbStatus"); if(n) n.textContent=message; };
   async function connectSupabase(url,key) {
@@ -1723,12 +1721,15 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
     (data||[]).forEach(m=>{const bubble=document.createElement("div");bubble.className="chat-bubble"+(m.sender_id===sbUser.id?" mine":"");const body=document.createElement("div");body.textContent=m.body;const time=document.createElement("small");time.textContent=new Date(m.created_at).toLocaleString();bubble.append(body,time);host.append(bubble);});host.scrollTop=host.scrollHeight;
   }
   $("chatForm").onsubmit=async e=>{e.preventDefault();const body=$("chatInput").value.trim();if(!body||!activeChat)return;const {error}=await sb.from("messages").insert({conversation_id:activeChat,sender_id:sbUser.id,body});if(error)toast(error.message);else{$("chatInput").value="";await loadMessages();}};
-  $("sbConnect").onclick=async()=>{const url=$("sbUrl").value.trim(),key=$("sbKey").value.trim();try{localStorage.setItem(SB_CONFIG_KEY,JSON.stringify({url,key}));await connectSupabase(url,key);}catch(err){sbStatus("Connection failed: "+err.message);}};
-  $("sbForget").onclick=()=>{localStorage.removeItem(SB_CONFIG_KEY);sb=null;sbUser=null;$("socialApp").hidden=true;renderAuthControls();sbStatus("Disconnected. Configuration cleared from this browser.");};
   $("sbSignOut").onclick=async()=>{if(sb)await sb.auth.signOut();sbUser=null;clearInterval(presenceTimer);$("socialApp").hidden=true;$("socialSetup").hidden=false;sbStatus("Signed out.");renderAuthControls();await loadCommunityServers();};
   async function initSocial(){
-    try{const saved=JSON.parse(localStorage.getItem(SB_CONFIG_KEY)||"null");if(saved){$("sbUrl").value=saved.url;$("sbKey").value=saved.key;await connectSupabase(saved.url,saved.key);}}
-    catch(err){sbStatus("Could not reconnect: "+err.message);renderAuthControls();}
+    try {
+      await connectSupabase(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    } catch(err) {
+      $("socialSetup").hidden = false;
+      $("socialApp").hidden = true;
+      sbStatus("Abyss Social could not connect: " + err.message);
+    }
   }
 
 
