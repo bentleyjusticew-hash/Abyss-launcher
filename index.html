@@ -1748,7 +1748,7 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
     return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
   }
   async function makeVoicePeer(peerId){
-    const pc=new RTCPeerConnection(voiceConfig);voicePc=pc;voicePeer=peerId;voicePendingIce=[];
+    const pc=new RTCPeerConnection(voiceConfig);voicePc=pc;voicePeer=peerId;
     voiceStream=await ensureVoiceMedia();
     voiceStream.getTracks().forEach(track=>pc.addTrack(track,voiceStream));
     pc.ontrack=e=>{const audio=$("voiceRemoteAudio");audio.srcObject=e.streams[0];audio.play().catch(()=>{});};
@@ -1773,7 +1773,7 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
     try{
       if(msg.kind==="offer"){
         if(voicePc){await sendVoiceSignal(msg.from_id,"busy",{});return;}
-        voicePeer=msg.from_id;voiceCallId=msg.from_id;
+        voicePeer=msg.from_id;voiceCallId=msg.from_id;voicePendingIce=[];
         const {data:profile}=await sb.from("profiles").select("username").eq("id",msg.from_id).maybeSingle();
         $("incomingVoiceLabel").textContent="Incoming voice call from @"+(profile?.username||"Abyss player");
         $("incomingVoiceCall").hidden=false;$("voiceStatus").textContent="Incoming call. Accept to enable your microphone.";
@@ -1781,8 +1781,8 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
       }else if(msg.kind==="answer"&&voicePc&&msg.from_id===voicePeer){
         await voicePc.setRemoteDescription(new RTCSessionDescription(msg.payload));
         for(const candidate of voicePendingIce.splice(0))await voicePc.addIceCandidate(new RTCIceCandidate(candidate));
-      }else if(msg.kind==="ice"&&voicePc&&msg.from_id===voicePeer){
-        if(voicePc.remoteDescription)await voicePc.addIceCandidate(new RTCIceCandidate(msg.payload));
+      }else if(msg.kind==="ice"&&msg.from_id===voicePeer){
+        if(voicePc?.remoteDescription)await voicePc.addIceCandidate(new RTCIceCandidate(msg.payload));
         else voicePendingIce.push(msg.payload);
       }else if(msg.kind==="busy"&&msg.from_id===voicePeer){
         $("voiceStatus").textContent="That friend is already in a call.";endVoiceCall(false);
