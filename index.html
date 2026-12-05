@@ -608,11 +608,13 @@ body.theme-solarflare a{color:#ffc777}
 body.theme-solarflare .brand .logo,body.theme-solarflare .hero-mark{color:var(--sf-gold);}
 
 /* New Abyss serpent artwork — use the repository image for visible brand marks. */
-.loading-brand-logo{display:block;width:76px;height:76px;object-fit:cover;border-radius:16px;margin:0 auto 16px;background:#050507;box-shadow:0 0 28px color-mix(in srgb,var(--accent) 38%,transparent);}
-.abyss-logo{display:block;object-fit:cover;border-radius:9px;background:#050507;box-shadow:0 0 0 1px rgba(255,255,255,.1),0 0 18px color-mix(in srgb,var(--accent) 48%,transparent);}
-.abyss-hero-logo{width:clamp(112px,17vw,156px);height:clamp(112px,17vw,156px);margin:0 auto 8px;border-radius:22px;object-fit:cover;background:#050507;box-shadow:0 0 0 1px rgba(255,255,255,.13),0 16px 52px rgba(0,0,0,.5),0 0 44px color-mix(in srgb,var(--accent) 38%,transparent);}
+/* Transparent-looking blend removes the PNG's black canvas; hue follows the active theme accent. */
+.loading-brand-logo,.abyss-logo,.abyss-hero-logo{mix-blend-mode:screen;filter:hue-rotate(var(--logo-hue,0deg)) drop-shadow(0 0 16px color-mix(in srgb,var(--accent) 48%,transparent));}
+.loading-brand-logo{display:block;width:76px;height:76px;object-fit:contain;margin:0 auto 16px;}
+.abyss-logo{display:block;object-fit:contain;border-radius:9px;}
+.abyss-hero-logo{width:clamp(112px,17vw,156px);height:clamp(112px,17vw,156px);margin:0 auto 8px;object-fit:contain;}
 .brand .abyss-logo{flex:none;}
-@media(max-width:720px){.abyss-hero-logo{width:116px;height:116px;border-radius:18px;}}
+@media(max-width:720px){.abyss-hero-logo{width:116px;height:116px;}}
 </style>
 </head>
 <body>
@@ -1362,6 +1364,12 @@ body.theme-solarflare .brand .logo,body.theme-solarflare .hero-mark{color:var(--
     const accent=selectedTheme==="custom"?(settings.accent||"#e5192d"):preset.accent;
     const accentHi=preset.accentHi||accent, accentDeep=preset.accentDeep||accent;
     const root=document.documentElement;
+    // Convert the active accent to a hue rotation so the artwork's red details track every preset/custom theme.
+    const logoRgb=[1,3,5].map(i=>parseInt(accent.slice(i,i+2),16)/255);
+    const logoMax=Math.max(...logoRgb),logoMin=Math.min(...logoRgb),logoDelta=logoMax-logoMin;
+    let logoHue=0;
+    if(logoDelta){if(logoMax===logoRgb[0])logoHue=60*(((logoRgb[1]-logoRgb[2])/logoDelta)%6);else if(logoMax===logoRgb[1])logoHue=60*((logoRgb[2]-logoRgb[0])/logoDelta+2);else logoHue=60*((logoRgb[0]-logoRgb[1])/logoDelta+4);}
+    root.style.setProperty("--logo-hue",((logoHue+360)%360)+"deg");
     root.style.setProperty("--accent",accent);
     root.style.setProperty("--accent-hi",accentHi);
     root.style.setProperty("--accent-deep",accentDeep);
