@@ -696,6 +696,17 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
         <div class="btn-row" style="justify-content:flex-start;margin-top:14px"><button class="btn ghost small" id="themeClearBackground" type="button">Remove background</button><button class="btn ghost small" id="themeExport" type="button">Export theme</button><button class="btn ghost small" id="themeImportBtn" type="button">Import theme</button><input id="themeImportFile" type="file" accept="application/json,.json" hidden><button class="btn ghost small" id="themeReset" type="button">Reset theme</button></div>
         <p class="muted" style="margin:12px 0 0">Background images are stored locally (maximum 1.5 MB). Themes do not change Minecraft itself.</p>
       </div>
+      <div class="setting" style="border:0;padding-bottom:4px">
+        <div><div class="s-title">Backup &amp; Restore</div><div class="s-desc">Export your Abyss settings, saved servers, profiles and recent-launch list, or restore them on another browser.</div></div>
+      </div>
+      <div class="panel" style="padding:16px;margin:8px 0 18px">
+        <div class="btn-row" style="justify-content:flex-start">
+          <button class="btn ghost small" id="backupExport" type="button">Export launcher backup</button>
+          <button class="btn ghost small" id="backupImportBtn" type="button">Import launcher backup</button>
+          <input id="backupImportFile" type="file" accept=".json,application/json" hidden>
+        </div>
+        <p class="muted" id="backupStatus" role="status" style="margin:12px 0 0">Backups include settings, themes, saved servers, profiles and recent launches. Client HTML files and Supabase sign-in details are deliberately excluded.</p>
+      </div>
       <div class="setting last">
         <div><div class="s-title">Reset Abyss</div><div class="s-desc">Clears Abyss settings and any remembered client file. Your game saves are not touched.</div></div>
         <button class="btn danger small" id="resetBtn">Reset</button>
@@ -1763,6 +1774,50 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
       settings.theme=data.theme||"abyss";settings.accent=data.accent||"#e5192d";settings.themeStyle=["glass","solid","minimal"].includes(data.themeStyle)?data.themeStyle:"glass";settings.themeBackground=data.themeBackground||"";saveSettings();applySettings();toast("Theme imported.");
     }catch(error){toast(error.message||"Could not import that theme.");}finally{$("themeImportFile").value="";}
   };
+  /* ---------- Portable launcher backup ---------- */
+  $("backupExport").onclick=()=>{
+    const payload={format:"abyss-launcher-backup",version:1,createdAt:new Date().toISOString(),
+      settings:JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}"),
+      servers:readServers(),profiles:readLocalList(PROFILE_KEY),recent:readLocalList(RECENT_KEY)};
+    const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+    const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;
+    a.download="abyss-launcher-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    $("backupStatus").textContent="Backup exported. Keep the JSON file somewhere safe.";
+  };
+  $("backupImportBtn").onclick=()=>$("backupImportFile").click();
+  $("backupImportFile").onchange=async()=>{
+    const file=$("backupImportFile").files?.[0];if(!file)return;
+    try{
+      if(file.size>8*1024*1024)throw new Error("Backup is too large (8 MB maximum).");
+      const data=JSON.parse(await file.text());
+      if(data.format!=="abyss-launcher-backup"||data.version!==1)throw new Error("This is not a supported Abyss launcher backup.");
+      if(!Array.isArray(data.servers)||!Array.isArray(data.profiles)||!Array.isArray(data.recent)||!data.settings||typeof data.settings!=="object")throw new Error("The backup is missing required data.");
+      if(data.servers.length>500||data.profiles.length>30||data.recent.length>12)throw new Error("The backup contains too many entries.");
+      const servers=data.servers.filter(x=>x&&typeof x.name==="string"&&typeof x.address==="string"&&typeof x.platform==="string").map(x=>({name:x.name.slice(0,48),address:x.address.slice(0,255),platform:x.platform,favorite:!!x.favorite,addedAt:Number(x.addedAt)||Date.now()}));
+      const profiles=data.profiles.filter(x=>x&&typeof x.id==="string"&&typeof x.name==="string"&&typeof x.clientId==="string").map(x=>({id:x.id.slice(0,100),name:x.name.slice(0,60),clientId:x.clientId,clientName:String(x.clientName||"Client").slice(0,255),version:String(x.version||"Unknown").slice(0,40),createdAt:Number(x.createdAt)||Date.now()}));
+      const recent=data.recent.filter(x=>x&&typeof x.name==="string").map(x=>({id:String(x.id||"").slice(0,100),name:x.name.slice(0,255),version:String(x.version||"Unknown").slice(0,40),playedAt:Number(x.playedAt)||Date.now()}));
+      const incoming=data.settings,restored={...DEFAULTS};
+      if(["tab","embed"].includes(incoming.mode))restored.mode=incoming.mode;
+      if(typeof incoming.full==="boolean")restored.full=incoming.full;
+      if(typeof incoming.remember==="boolean")restored.remember=incoming.remember;
+      if(typeof incoming.anim==="boolean")restored.anim=incoming.anim;
+      if(Number.isFinite(Number(incoming.glow)))restored.glow=Math.max(0,Math.min(100,Number(incoming.glow)));
+      if([0,20,45,90].includes(Number(incoming.timeout)))restored.timeout=Number(incoming.timeout);
+      if(["abyss","void","ocean","ghost","toxic","galaxy","custom"].includes(incoming.theme))restored.theme=incoming.theme;
+      if(typeof incoming.accent==="string"&&/^#[0-9a-f]{6}$/i.test(incoming.accent))restored.accent=incoming.accent;
+      if(["glass","solid","minimal"].includes(incoming.themeStyle))restored.themeStyle=incoming.themeStyle;
+      if(typeof incoming.themeBackground==="string"&&(!incoming.themeBackground||(/^data:image\/(png|jpeg|webp);base64,/i.test(incoming.themeBackground)&&incoming.themeBackground.length<=1900000)))restored.themeBackground=incoming.themeBackground;
+      if(!confirm("Restore this backup? Your current Abyss settings, saved servers, profiles and recent-launch list will be replaced."))return;
+      localStorage.setItem(SETTINGS_KEY,JSON.stringify(restored));
+      localStorage.setItem(SERVER_KEY,JSON.stringify(servers));
+      localStorage.setItem(PROFILE_KEY,JSON.stringify(profiles));
+      localStorage.setItem(RECENT_KEY,JSON.stringify(recent));
+      $("backupStatus").textContent="Backup restored. Reloading Abyss…";
+      setTimeout(()=>location.reload(),350);
+    }catch(error){$("backupStatus").textContent=error.message||"Could not import this backup.";}
+    finally{$("backupImportFile").value="";}
+  };
+
 
   /* ---------- Init ---------- */
   applySettings();
