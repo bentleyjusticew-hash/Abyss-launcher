@@ -607,9 +607,9 @@ body.theme-solarflare a{color:#ffc777}
 .hero-mark{filter:drop-shadow(0 0 24px color-mix(in srgb,var(--accent) 62%,transparent));}
 body.theme-solarflare .brand .logo,body.theme-solarflare .hero-mark{color:var(--sf-gold);}
 
-/* New Abyss serpent artwork — use the repository image for visible brand marks. */
-/* Remove the dark square canvas by converting pixel brightness into transparency. */
-.loading-brand-logo,.abyss-logo,.abyss-hero-logo{filter:url(#abyss-cutout) hue-rotate(var(--logo-hue,0deg)) drop-shadow(0 0 16px color-mix(in srgb,var(--accent) 48%,transparent));}
+/* Abyss serpent artwork: pre-cut the black canvas once, then tint with the active theme. */
+.loading-brand-logo,.abyss-logo,.abyss-hero-logo{visibility:hidden;filter:hue-rotate(var(--logo-hue,0deg)) drop-shadow(0 0 16px color-mix(in srgb,var(--accent) 48%,transparent));}
+.loading-brand-logo.logo-cutout-ready,.abyss-logo.logo-cutout-ready,.abyss-hero-logo.logo-cutout-ready{visibility:visible;}
 .loading-brand-logo{display:block;width:76px;height:76px;object-fit:contain;margin:0 auto 16px;}
 .abyss-logo{display:block;object-fit:contain;border-radius:9px;}
 .abyss-hero-logo{width:clamp(112px,17vw,156px);height:clamp(112px,17vw,156px);margin:0 auto 8px;object-fit:contain;}
@@ -618,7 +618,6 @@ body.theme-solarflare .brand .logo,body.theme-solarflare .hero-mark{color:var(--
 </style>
 </head>
 <body>
-<svg aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden"><filter id="abyss-cutout" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0.30 0.59 0.11 0 0"/></filter></svg>
 <canvas id="bg" aria-hidden="true"></canvas>
 <div class="vignette" aria-hidden="true"></div>
 
@@ -2326,6 +2325,37 @@ body.theme-solarflare .brand .logo,body.theme-solarflare .hero-mark{color:var(--
     finally{$("backupImportFile").value="";}
   };
 
+
+  /* Cut the PNG's dark square into real alpha once. Reuse the same processed image everywhere. */
+  (function prepareAbyssLogo(){
+    const marks=[...document.querySelectorAll(".loading-brand-logo,.abyss-logo,.abyss-hero-logo")];
+    if(!marks.length)return;
+    const source=marks[0].getAttribute("src");
+    const image=new Image();
+    image.onload=()=>{
+      try{
+        const canvas=document.createElement("canvas");
+        canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
+        const ctx=canvas.getContext("2d",{willReadFrequently:true});
+        ctx.drawImage(image,0,0);
+        const frame=ctx.getImageData(0,0,canvas.width,canvas.height);
+        const pixels=frame.data;
+        for(let i=0;i<pixels.length;i+=4){
+          const luminance=.2126*pixels[i]+.7152*pixels[i+1]+.0722*pixels[i+2];
+          const keep=Math.max(0,Math.min(1,(luminance-9)/38));
+          pixels[i+3]=Math.round(pixels[i+3]*keep);
+        }
+        ctx.putImageData(frame,0,0);
+        const cutout=canvas.toDataURL("image/png");
+        marks.forEach(mark=>{mark.src=cutout;mark.classList.add("logo-cutout-ready");});
+      }catch(error){
+        /* Keep the original art visible if the browser blocks canvas processing. */
+        marks.forEach(mark=>mark.classList.add("logo-cutout-ready"));
+      }
+    };
+    image.onerror=()=>marks.forEach(mark=>mark.classList.add("logo-cutout-ready"));
+    image.src=new URL(source,document.baseURI).href;
+  })();
 
   /* ---------- Init ---------- */
   applySettings();
