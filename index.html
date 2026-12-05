@@ -1769,7 +1769,9 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
     isAbyssAdmin = false;
     const navItem=$("adminNav"); if(navItem) navItem.hidden=true;
     if(!sb||!sbUser)return false;
-    const {data,error}=await sb.rpc("abyss_is_admin");
+    const adminResult=await sb.rpc("abyss_is_admin");
+    if(!adminResult || !("data" in adminResult)){ $("adminMessage").textContent="Admin check returned no response from Supabase."; return false; }
+    const {data,error}=adminResult;
     if(error){$("adminMessage").textContent="Admin check failed: "+error.message;return false;}
     isAbyssAdmin=data===true;
     if(navItem)navItem.hidden=!isAbyssAdmin;
@@ -1852,7 +1854,10 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
         label.append(input);form.append(label,submit,result);
         form.onsubmit=async e=>{e.preventDefault();submit.disabled=true;result.textContent="Submitting…";const {error}=await sb.rpc("abyss_submit_ban_appeal",{appeal_text:input.value.trim()});submit.disabled=false;result.textContent=error?error.message:"Appeal submitted. Your account remains restricted while an administrator reviews it.";if(!error){input.disabled=true;submit.disabled=true;}};
         $("socialSetup").append(appealTitle,explanation,form);
-        const {data:prior}=await sb.from("abyss_ban_appeals").select("status,created_at,admin_note").eq("user_id",sbUser.id).order("created_at",{ascending:false}).limit(1).maybeSingle();
+        const priorResult=await sb.from("abyss_ban_appeals").select("status,created_at,admin_note").eq("user_id",sbUser.id).order("created_at",{ascending:false}).limit(1).maybeSingle();
+        if(!priorResult || !("data" in priorResult)) throw new Error("Ban appeal lookup returned no response.");
+        if(priorResult.error) throw new Error("Ban appeal lookup: "+priorResult.error.message);
+        const prior=priorResult.data;
         if(prior){if(prior.status==="pending"){input.disabled=true;submit.disabled=true;result.textContent="Your appeal is pending review.";}else{result.textContent="Previous appeal: "+prior.status+(prior.admin_note?" — "+prior.admin_note:"")+". You may submit a new appeal below.";}}
       } else {
         const info=document.createElement("p");info.className="muted";info.textContent="Access will return when the timeout expires. Ban appeals are only available for permanent bans."; $("socialSetup").append(info);
