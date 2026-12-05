@@ -1606,9 +1606,26 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
         const actions=document.createElement("div");actions.className="btn-row";
         const load=document.createElement("button");load.className="btn small";load.textContent="Load";
         load.onclick=()=>{const file=new File([item.file],item.name,{type:"text/html"});location.hash="#home";setFile(file,{fromLibrary:true,clientId:item.id});toast("Loaded "+item.name);};
+        const copy=document.createElement("button");copy.className="btn ghost small";copy.textContent="Copy HTML";
+        copy.title="Copy this client's complete HTML source code";
+        copy.onclick=async()=>{
+          try{
+            const source=await item.file.text();
+            if(navigator.clipboard&&window.isSecureContext){
+              await navigator.clipboard.writeText(source);
+            }else{
+              const area=document.createElement("textarea");
+              area.value=source;area.setAttribute("readonly","");
+              area.style.position="fixed";area.style.opacity="0";document.body.append(area);
+              area.select();const copied=document.execCommand("copy");area.remove();
+              if(!copied)throw new Error("Clipboard access was blocked. Try using HTTPS and allowing clipboard access.");
+            }
+            toast("Copied "+item.name+" HTML source ("+source.length.toLocaleString()+" characters). Paste it into ChatGPT.");
+          }catch(error){toast(error.message||"Could not copy the HTML source.");}
+        };
         const remove=document.createElement("button");remove.className="btn danger small";remove.textContent="Remove";
         remove.onclick=async()=>{if(!confirm("Remove "+item.name+" from this browser's library?"))return;await idb.removeClient(item.id);renderClientLibrary();};
-        actions.append(load,remove);row.append(info,actions);host.append(row);
+        actions.append(load,copy,remove);row.append(info,actions);host.append(row);
       }
     }catch(_){host.textContent="This browser could not open the local client library.";}
   }
