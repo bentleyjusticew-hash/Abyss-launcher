@@ -212,3 +212,33 @@ create policy "Owners remove their own shared servers" on public.community_serve
 do $$ begin
   alter publication supabase_realtime add table public.community_servers;
 exception when duplicate_object then null; when undefined_object then null; end $$;
+
+-- WebRTC voice-call signaling. Audio stays peer-to-peer; Supabase stores only
+-- short-lived connection setup messages (SDP/ICE), never microphone audio.
+create table if not exists public.voice_signals (
+  id uuid primary key default gen_random_uuid(),
+  from_id uuid not null references public.profiles(id) on delete cascade,
+  to_id uuid not null references public.profiles(id) on delete cascade,
+  kind text not null check(kind in ('offer','answer','ice','hangup','busy')),
+  payload jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now(),
+  check(from_id <> to_id)
+);
+create index if not exists abyss_voice_signals_to_created on public.voice_signals(to_id,created_at desc);
+alter table public.voice_signals enable row level security;
+grant select,insert on public.voice_signals to authenticated;
+drop policy if exists "Call participants read voice signals" on public.voice_signals;
+create policy "Call participants read voice signals" on public.voice_signals
+for select to authenticated using(from_id=auth.uid() or to_id=auth.uid());
+drop policy if exists "Friends exchange voice signals" on public.voice_signals;
+create policy "Friends exchange voice signals" on public.voice_signals
+for insert to authenticated with check(
+  from_id=auth.uid() and exists(
+    select 1 from public.friendships f
+    where (f.user_a=auth.uid() and f.user_b=to_id)
+       or (f.user_b=auth.uid() and f.user_a=to_id)
+  )
+);
+do $$ begin
+  alter publication supabase_realtime add table public.voice_signals;
+exception when duplicate_object then null; when undefined_object then null; end $$;
