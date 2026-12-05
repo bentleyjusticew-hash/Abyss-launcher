@@ -600,6 +600,12 @@ body.theme-solarflare a{color:#ffc777}
   body.theme-solarflare .feature-card,body.theme-solarflare .btn,body.theme-solarflare .play{transition:none}
 }
 
+
+/* Classic Abyss serpent mark: white silhouette, theme-driven accent details. */
+.logo,.hero-mark{color:var(--text);}
+.logo{filter:drop-shadow(0 0 9px color-mix(in srgb,var(--accent) 55%,transparent));}
+.hero-mark{filter:drop-shadow(0 0 24px color-mix(in srgb,var(--accent) 62%,transparent));}
+body.theme-solarflare .brand .logo,body.theme-solarflare .hero-mark{color:var(--sf-gold);}
 </style>
 </head>
 <body>
@@ -608,15 +614,11 @@ body.theme-solarflare a{color:#ffc777}
 
 <header class="topbar" id="topbar">
   <button class="brand brand-toggle" id="sidebarToggle" type="button" aria-label="Collapse sidebar" aria-expanded="true" title="Toggle sidebar">
-    <svg class="logo serpent-logo" viewBox="0 0 100 100" role="img" aria-label="Abyss serpent crest">
-      <defs><linearGradient id="abyssCrestMetal" x1="12%" y1="5%" x2="88%" y2="100%"><stop stop-color="currentColor"/><stop offset=".52" stop-color="currentColor" stop-opacity=".82"/><stop offset="1" stop-color="currentColor"/></linearGradient></defs>
-      <path d="M50 5 88 25v29c0 20-15 34-38 41C27 88 12 74 12 54V25L50 5Z" fill="rgba(12,12,16,.22)" stroke="url(#abyssCrestMetal)" stroke-width="3.2" stroke-linejoin="round"/>
-      <path d="M50 13 81 29v24c0 16-11 28-31 36-20-8-31-20-31-36V29l31-16Z" fill="none" stroke="currentColor" stroke-opacity=".2" stroke-width="1.4"/>
-      <path d="M65 25c-8-8-23-7-31 2-8 9-7 22 2 29 7 6 19 6 26-1 5-5 5-13 0-17-4-3-10-2-12 2-2 3 0 7 3 8" fill="none" stroke="url(#abyssCrestMetal)" stroke-width="8" stroke-linecap="round"/>
-      <path d="m58 18 22-7-7 22-15-4-8-7 8-4Z" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/>
-      <path d="m20 63-8 17 20-8" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="m68 17 9-3-3 9" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.5" stroke-linecap="round"/>
-      <circle cx="69" cy="21" r="2.7" fill="#ff3549"/><circle cx="69" cy="21" r="5.2" fill="#ff3549" opacity=".18"/>
+    <svg class="logo serpent-logo" viewBox="0 0 64 64" role="img" aria-label="Abyss serpent emblem">
+      <path d="M45 13C36 7 22 11 17 22c-6 13 2 27 15 29 11 2 20-6 19-16-1-8-8-13-15-11-7 2-9 10-4 14 3 2 7 1 9-2" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+      <path d="M40 12 53 8l-4 14-8-4z" fill="var(--accent)"/>
+      <circle cx="47.5" cy="14.5" r="1.8" fill="var(--text)"/>
+      <path d="m15 42-5 9 11-2" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>
     <span class="brand-name">Abyss <b>Client</b></span>
   </button>
@@ -642,15 +644,11 @@ body.theme-solarflare a{color:#ffc777}
   <!-- HOME -->
   <section class="page" data-page="home">
     <div class="hero">
-      <svg class="hero-mark serpent-logo" viewBox="0 0 100 100" role="img" aria-label="Abyss serpent crest emblem">
-      <defs><linearGradient id="abyssCrestMetal" x1="12%" y1="5%" x2="88%" y2="100%"><stop stop-color="currentColor"/><stop offset=".52" stop-color="currentColor" stop-opacity=".82"/><stop offset="1" stop-color="currentColor"/></linearGradient></defs>
-      <path d="M50 5 88 25v29c0 20-15 34-38 41C27 88 12 74 12 54V25L50 5Z" fill="rgba(12,12,16,.22)" stroke="url(#abyssCrestMetal)" stroke-width="3.2" stroke-linejoin="round"/>
-      <path d="M50 13 81 29v24c0 16-11 28-31 36-20-8-31-20-31-36V29l31-16Z" fill="none" stroke="currentColor" stroke-opacity=".2" stroke-width="1.4"/>
-      <path d="M65 25c-8-8-23-7-31 2-8 9-7 22 2 29 7 6 19 6 26-1 5-5 5-13 0-17-4-3-10-2-12 2-2 3 0 7 3 8" fill="none" stroke="url(#abyssCrestMetal)" stroke-width="8" stroke-linecap="round"/>
-      <path d="m58 18 22-7-7 22-15-4-8-7 8-4Z" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/>
-      <path d="m20 63-8 17 20-8" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="m68 17 9-3-3 9" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.5" stroke-linecap="round"/>
-      <circle cx="69" cy="21" r="2.7" fill="#ff3549"/><circle cx="69" cy="21" r="5.2" fill="#ff3549" opacity=".18"/>
+      <svg class="hero-mark serpent-logo" viewBox="0 0 64 64" role="img" aria-label="Abyss serpent emblem">
+      <path d="M45 13C36 7 22 11 17 22c-6 13 2 27 15 29 11 2 20-6 19-16-1-8-8-13-15-11-7 2-9 10-4 14 3 2 7 1 9-2" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+      <path d="M40 12 53 8l-4 14-8-4z" fill="var(--accent)"/>
+      <circle cx="47.5" cy="14.5" r="1.8" fill="var(--text)"/>
+      <path d="m15 42-5 9 11-2" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>
       <div class="hero-kicker">ABYSS NETWORK&nbsp; / &nbsp;BROWSER CLIENT</div>
       <h1>Abyss Client</h1>
