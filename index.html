@@ -1792,6 +1792,13 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
   $("adminRefresh").onclick=()=>loadLauncherAdmin();
   async function onSocialSession(session) {
     sbUser=session.user;
+    const {data:restriction,error:restrictionError}=await sb.from("abyss_player_moderation").select("action,reason,expires_at").eq("target_user_id",sbUser.id).maybeSingle();
+    if(!restrictionError&&restriction&&["ban","timeout"].includes(restriction.action)&&(restriction.action==="ban"||!restriction.expires_at||new Date(restriction.expires_at)>new Date())){
+      const until=restriction.action==="ban"?"permanently":"until "+new Date(restriction.expires_at).toLocaleString();
+      sbStatus("This Abyss account is "+(restriction.action==="ban"?"banned":"timed out")+" "+until+". Reason: "+(restriction.reason||"Not provided")+".");
+      $( "socialApp").hidden=true;$( "socialSetup").hidden=false;
+      await sb.auth.signOut();sbUser=null;return;
+    }
     await loadCommunityServers();
     $("socialSetup").hidden=true; $("socialApp").hidden=false;
     const {data:profile}=await sb.from("profiles").select("username").eq("id",sbUser.id).maybeSingle();
