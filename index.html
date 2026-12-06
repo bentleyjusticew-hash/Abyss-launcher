@@ -6,6 +6,11 @@
 <title>Abyss Client — Multi-version Eaglercraft Launcher</title>
 <meta name="description" content="Abyss Client launches your own compatible Eaglercraft HTML builds, from Minecraft 1.8.8 onward.">
 <meta name="theme-color" content="#07070a">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="./icons/abyss-512.svg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307070a'/%3E%3Cpath d='M32 10 12 54h9l4-10h14l4 10h9L32 10Zm0 16 5 12H27l5-12Z' fill='%23e5192d'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -80,7 +85,7 @@ main{max-width:1040px}
 }
 .nav a:hover{color:var(--text);background:#16161d}
 .nav a.active{color:#fff;background:linear-gradient(180deg,rgba(229,25,45,.25),rgba(229,25,45,.1));box-shadow:inset 0 0 0 1px rgba(229,25,45,.5)}
-.burger{display:none;background:none;border:1px solid var(--line);border-radius:10px;width:44px;height:44px;padding:0;cursor:pointer;
+.install-app-btn{border:1px solid rgba(229,25,45,.55);background:linear-gradient(135deg,rgba(229,25,45,.2),rgba(110,11,23,.16));color:#fff;border-radius:10px;padding:9px 13px;font:600 .88rem var(--display);cursor:pointer;white-space:nowrap;transition:.18s ease}.install-app-btn:hover{border-color:var(--red-hi);box-shadow:0 0 18px rgba(229,25,45,.2);transform:translateY(-1px)}\n@media(max-width:720px){.install-app-btn{padding:8px 10px;font-size:.78rem}}\n.burger{display:none;background:none;border:1px solid var(--line);border-radius:10px;width:44px;height:44px;padding:0;cursor:pointer;
   flex-direction:column;align-items:center;justify-content:center;gap:5px}
 .burger span{display:block;width:20px;height:2px;background:var(--text);border-radius:2px;transition:transform .2s,opacity .2s}
 .burger[aria-expanded="true"] span:nth-child(1){transform:translateY(7px) rotate(45deg)}
@@ -1234,7 +1239,7 @@ body.interface-outlineplus .btn-row{gap:11px!important;}
     </svg>
     <span class="brand-name">Abyss <b>Client</b></span>
   </button>
-  <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="nav">
+  <button class="install-app-btn" id="installAppBtn" type="button" aria-label="Install Abyss app">↓ Install App</button>\n  <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="nav">
     <span></span><span></span><span></span>
   </button>
   <nav id="nav" class="nav" aria-label="Main">
