@@ -1776,18 +1776,18 @@ body.theme-solarflare .toast{color:#fff0d9;background:linear-gradient(145deg,#3a
     const rand=(a,b)=>a+Math.random()*(b-a);
     function setTheme(bg,accent){themeBg=bg||"#050507";themeAccent=accent||"#e5192d";if(!on)drawStill();}
     function resize(){
-      dpr=Math.min(window.devicePixelRatio||1,1.5);
+      dpr=Math.min(window.devicePixelRatio||1,1.15);
       w=c.width=Math.floor(innerWidth*dpr);h=c.height=Math.floor(innerHeight*dpr);
       const area=innerWidth*innerHeight;
-      stars=Array.from({length:Math.min(240,Math.max(100,Math.floor(area/5200)))},()=>({
+      stars=Array.from({length:Math.min(135,Math.max(55,Math.floor(area/10500)))},()=>({
         x:Math.random()*w,y:Math.random()*h,z:rand(.25,1.2),r:rand(.35,1.35)*dpr,
         phase:rand(0,Math.PI*2),speed:rand(.35,1.5)
       }));
-      embers=Array.from({length:Math.min(76,Math.max(30,Math.floor(area/19000)))},()=>ember(true));
-      dust=Array.from({length:Math.min(110,Math.max(45,Math.floor(area/13000)))},()=>({
+      embers=Array.from({length:Math.min(34,Math.max(14,Math.floor(area/42000)))},()=>ember(true));
+      dust=Array.from({length:Math.min(55,Math.max(22,Math.floor(area/26000)))},()=>({
         x:Math.random()*w,y:Math.random()*h,r:rand(.35,1.2)*dpr,a:rand(.035,.15),v:rand(.08,.3)*dpr,phase:rand(0,6.28)
       }));
-      streaks=Array.from({length:12},()=>({x:Math.random()*w,y:Math.random()*h,len:rand(20,75)*dpr,v:rand(.3,.8)*dpr,phase:rand(0,6.28)}));
+      streaks=Array.from({length:5},()=>({x:Math.random()*w,y:Math.random()*h,len:rand(20,75)*dpr,v:rand(.3,.8)*dpr,phase:rand(0,6.28)}));
     }
     function ember(anywhere){
       return {x:rand(0,w),y:anywhere?rand(0,h):h+rand(8,40)*dpr,r:rand(.7,2.2)*dpr,
@@ -1820,14 +1820,14 @@ body.theme-solarflare .toast{color:#fff0d9;background:linear-gradient(145deg,#3a
       const a=rgb(themeAccent),cx=w*(.5+Math.sin(ts*.00009)*.055),cy=h*(.48+Math.cos(ts*.00008)*.045);
       ctx.save();ctx.globalCompositeOperation="screen";ctx.lineCap="round";
       // Flowing luminous filaments, layered at different scales.
-      for(let k=0;k<7;k++){
+      for(let k=0;k<4;k++){
         const phase=k*1.17,yy=cy+(k-3)*h*.105;
         ctx.beginPath();
         for(let x=-w*.12;x<=w*1.12;x+=Math.max(18,w/38)){
           const nx=x/w, y=yy+Math.sin(nx*7.2+ts*.00016+phase)*h*.075+Math.sin(nx*15-ts*.0001+phase)*h*.018;
           if(x===-w*.12)ctx.moveTo(x,y);else ctx.lineTo(x,y);
         }
-        ctx.strokeStyle="rgba("+a+","+(k%2?.045:.075)+")";ctx.lineWidth=(k%3===0?2.4:1)*dpr;ctx.shadowColor=themeAccent;ctx.shadowBlur=(k%3===0?22:10)*dpr;ctx.stroke();
+        ctx.strokeStyle="rgba("+a+","+(k%2?.045:.075)+")";ctx.lineWidth=(k%3===0?2.4:1)*dpr;ctx.shadowColor=themeAccent;ctx.shadowBlur=0;ctx.stroke();
       }
       // Soft, slow-moving energy core.
       const core=ctx.createRadialGradient(cx,cy,0,cx,cy,Math.min(w,h)*.34);
@@ -1849,7 +1849,7 @@ body.theme-solarflare .toast{color:#fff0d9;background:linear-gradient(145deg,#3a
         const ang=ts*.00012*(i%2?1:-1)+i*1.57,rx=unit*(.3+i*.065),ry=rx*.3;
         const x=Math.cos(ang)*rx,y=Math.sin(ang)*ry;
         ctx.beginPath();ctx.arc(x,y,1.6*dpr,0,Math.PI*2);
-        ctx.fillStyle="rgba("+a+",.75)";ctx.shadowColor=themeAccent;ctx.shadowBlur=12*dpr;ctx.fill();
+        ctx.fillStyle="rgba("+a+",.75)";ctx.shadowBlur=0;ctx.fill();
       }
       ctx.restore();ctx.shadowBlur=0;
     }
@@ -1878,7 +1878,7 @@ body.theme-solarflare .toast{color:#fff0d9;background:linear-gradient(145deg,#3a
         ctx.beginPath();ctx.moveTo(p.x,p.y+p.trail);ctx.lineTo(p.x,p.y);
         ctx.strokeStyle="rgba("+a+","+(p.a*.28*fade)+")";ctx.lineWidth=p.r*.8;ctx.stroke();
         ctx.beginPath();ctx.arc(p.x,p.y,p.r*p.depth,0,Math.PI*2);
-        ctx.fillStyle="rgba("+a+","+(p.a*fade)+")";ctx.shadowColor=themeAccent;ctx.shadowBlur=13*dpr*p.depth;ctx.fill();
+        ctx.fillStyle="rgba("+a+","+(p.a*fade)+")";ctx.shadowBlur=0;ctx.fill();
       }
       ctx.shadowBlur=0;ctx.restore();
     }
@@ -1898,7 +1898,11 @@ body.theme-solarflare .toast{color:#fff0d9;background:linear-gradient(145deg,#3a
       if(!staticFrame){drawStreaks(ts);drawEmbers(ts);}
     }
     function drawStill(){render(t,true);}
-    function frame(ts){t=ts;render(ts,false);raf=requestAnimationFrame(frame);}
+    let lastFrame=0;
+    function frame(ts){
+      if(ts-lastFrame>=40){lastFrame=ts;t=ts;render(ts,false);}
+      raf=requestAnimationFrame(frame);
+    }
     function start(){if(!raf)raf=requestAnimationFrame(frame);}
     function stop(){if(raf)cancelAnimationFrame(raf);raf=0;}
     function enable(v){on=!!v&&!reduce.matches;stop();resize();if(on&&!document.hidden)start();else drawStill();}
