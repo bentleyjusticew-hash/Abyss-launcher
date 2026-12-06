@@ -1024,23 +1024,23 @@ hr{border:0;border-top:1px solid rgba(255,255,255,.09)}
 
 
 /* Each preset has its own identity inside the opened native theme list */
-#themePreset option[value="abyss"]{background:#350b13;color:#ffdce1}
-#themePreset option[value="void"]{background:#241039;color:#ead8ff}
-#themePreset option[value="ocean"]{background:#082b49;color:#d5efff}
-#themePreset option[value="blue"]{background:#102b63;color:#dce8ff}
-#themePreset option[value="bloodmoon"]{background:#4a0715;color:#ffe0e5}
-#themePreset option[value="arctic"]{background:#103b4b;color:#d9f8ff}
-#themePreset option[value="emerald"]{background:#073b2b;color:#d8ffef}
-#themePreset option[value="amethyst"]{background:#382052;color:#f0e0ff}
-#themePreset option[value="sunset"]{background:#54250d;color:#ffe7d2}
-#themePreset option[value="solarflare"]{background:#66300b;color:#fff0c9}
-#themePreset option[value="rainbow"]{background:#40205d;color:#fff0ff}
-#themePreset option[value="aurora"]{background:#07504a;color:#dffff7}
-#themePreset option[value="neonrainbow"]{background:#29205f;color:#f4edff}
-#themePreset option[value="ghost"]{background:#343b48;color:#f0f3fa}
-#themePreset option[value="toxic"]{background:#29420b;color:#efffcf}
-#themePreset option[value="galaxy"]{background:#30114c;color:#f3dcff}
-#themePreset option[value="custom"]{background:#343434;color:#ffffff}
+#themePreset option[value="abyss"]{background:#350b13;color:#ffdce1 !important;-webkit-text-fill-color:#ffdce1 !important}
+#themePreset option[value="void"]{background:#241039;color:#ead8ff !important;-webkit-text-fill-color:#ead8ff !important}
+#themePreset option[value="ocean"]{background:#082b49;color:#d5efff !important;-webkit-text-fill-color:#d5efff !important}
+#themePreset option[value="blue"]{background:#102b63;color:#dce8ff !important;-webkit-text-fill-color:#dce8ff !important}
+#themePreset option[value="bloodmoon"]{background:#4a0715;color:#ffe0e5 !important;-webkit-text-fill-color:#ffe0e5 !important}
+#themePreset option[value="arctic"]{background:#103b4b;color:#d9f8ff !important;-webkit-text-fill-color:#d9f8ff !important}
+#themePreset option[value="emerald"]{background:#073b2b;color:#d8ffef !important;-webkit-text-fill-color:#d8ffef !important}
+#themePreset option[value="amethyst"]{background:#382052;color:#f0e0ff !important;-webkit-text-fill-color:#f0e0ff !important}
+#themePreset option[value="sunset"]{background:#54250d;color:#ffe7d2 !important;-webkit-text-fill-color:#ffe7d2 !important}
+#themePreset option[value="solarflare"]{background:#66300b;color:#fff0c9 !important;-webkit-text-fill-color:#fff0c9 !important}
+#themePreset option[value="rainbow"]{background:#40205d;color:#fff0ff !important;-webkit-text-fill-color:#fff0ff !important}
+#themePreset option[value="aurora"]{background:#07504a;color:#dffff7 !important;-webkit-text-fill-color:#dffff7 !important}
+#themePreset option[value="neonrainbow"]{background:#29205f;color:#f4edff !important;-webkit-text-fill-color:#f4edff !important}
+#themePreset option[value="ghost"]{background:#343b48;color:#f0f3fa !important;-webkit-text-fill-color:#f0f3fa !important}
+#themePreset option[value="toxic"]{background:#29420b;color:#efffcf !important;-webkit-text-fill-color:#efffcf !important}
+#themePreset option[value="galaxy"]{background:#30114c;color:#f3dcff !important;-webkit-text-fill-color:#f3dcff !important}
+#themePreset option[value="custom"]{background:#343434;color:#ffffff !important;-webkit-text-fill-color:#ffffff !important}
 
 /* Theme Studio: preset picker follows the active theme */
 #themePreset,
@@ -1057,12 +1057,9 @@ hr{border:0;border-top:1px solid rgba(255,255,255,.09)}
 }
 #themePreset option,
 .theme-control select#themePreset option{
-  color:var(--text,#f4f1f5) !important;
   background-color:var(--panel,#101016) !important;
-  -webkit-text-fill-color:var(--text,#f4f1f5);
 }
 #themePreset option:checked{
-  color:#fff !important;
   background-color:var(--accent-deep,var(--accent,#e5192d)) !important;
 }
 #themePreset:hover{
