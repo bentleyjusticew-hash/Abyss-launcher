@@ -2581,20 +2581,37 @@ body.interface-outlineplus .btn-row{gap:11px!important;}
     try{return await fetch(url,{...options,signal:controller.signal});}
     finally{clearTimeout(timer);}
   }
-  async function searchModrinth(){
+  let modrinthOffset=0,modrinthTotal=0,modrinthSearchKey="";
+  async function searchModrinth(loadMore=false){
     const token=++modrinthRequest,query=$("modrinthSearch").value.trim(),type=$("modrinthType").value,category=$("modrinthCategory").value;
-    const host=$("modrinthResults");host.replaceChildren();$("modrinthStatus").textContent="Searching Minecraft projects…";$("modrinthCount").textContent="";
-    const loadingNote=modrinthNode("p","muted","Checking project releases…");
+    const searchKey=[query,type,category].join("|");
+    if(!loadMore||searchKey!==modrinthSearchKey){modrinthOffset=0;modrinthTotal=0;modrinthSearchKey=searchKey;}
+    const host=$("modrinthResults");
+    if(!loadMore){host.replaceChildren();$("modrinthStatus").textContent="Searching Minecraft projects…";$("modrinthCount").textContent="";}
+    else $("modrinthStatus").textContent="Loading the next page…";
+    const loadingNote=modrinthNode("p","muted",loadMore?"Loading more projects…":"Checking project releases…");
     host.append(loadingNote);
     try{
-      const params=new URLSearchParams({limit:"12",index:"relevance"});const searchQuery=type==="eagler"?(query?query+" Eaglercraft": "Eaglercraft"):query;if(searchQuery)params.set("query",searchQuery);const facets=[["project_type:"+category]];if(category==="mod"&&type!=="all"&&type!=="eagler"&&type!=="none")facets.push(["categories:"+type]);params.set("facets",JSON.stringify(facets));
-      const response=await fetchWithTimeout(MODRINTH_API+"/search?"+params.toString(),{method:"GET",mode:"cors",cache:"no-store"},8000);
+      const pageSize=50,params=new URLSearchParams({limit:String(pageSize),offset:String(modrinthOffset),index:"relevance"});
+      const searchQuery=type==="eagler"?(query?query+" Eaglercraft":"Eaglercraft"):query;
+      if(searchQuery)params.set("query",searchQuery);
+      const facets=[["project_type:"+category]];
+      if(category==="mod"&&type!=="all"&&type!=="eagler"&&type!=="none")facets.push(["categories:"+type]);
+      params.set("facets",JSON.stringify(facets));
+      const response=await fetchWithTimeout(MODRINTH_API+"/search?"+params.toString(),{method:"GET",mode:"cors",cache:"no-store"},12000);
       if(!response.ok)throw new Error("Modrinth search returned HTTP "+response.status);
       const data=await response.json();if(token!==modrinthRequest)return;
-      const projects=(data.hits||[]).slice(0,12);
-      const versionResults=await Promise.all(projects.map(async project=>{try{const vr=await fetchWithTimeout(MODRINTH_API+"/project/"+encodeURIComponent(project.project_id)+"/version",{mode:"cors"},5000);if(!vr.ok)return null;const versions=await vr.json();const modVersions=versions.filter(version=>(version.files||[]).length>0);return modVersions.length?{project,versions:modVersions}:null;}catch(_){return null;}}));
-      if(token!==modrinthRequest)return;const entries=versionResults.filter(Boolean);host.replaceChildren();
-      if(!entries.length)host.append(modrinthNode("p","muted","No matching projects found. Try another search or category."));
+      modrinthTotal=Number(data.total_hits||0);
+      const projects=data.hits||[];
+      const versionResults=await Promise.all(projects.map(async project=>{try{
+        const vr=await fetchWithTimeout(MODRINTH_API+"/project/"+encodeURIComponent(project.project_id)+"/version",{mode:"cors"},7000);
+        if(!vr.ok)return null;const versions=await vr.json();const usable=versions.filter(version=>(version.files||[]).length>0);
+        return usable.length?{project,versions:usable}:null;
+      }catch(_){return null;}}));
+      if(token!==modrinthRequest)return;
+      const entries=versionResults.filter(Boolean);
+      if(!loadMore)host.replaceChildren();else loadingNote.remove();
+      if(!entries.length&&modrinthOffset===0)host.append(modrinthNode("p","muted","No matching projects with downloadable releases were found."));
       entries.forEach(({project,versions})=>{
         const card=modrinthNode("article","gx-catalog-card modrinth-project-card");card.tabIndex=0;card.setAttribute("role","button");card.setAttribute("aria-label","Open details for "+project.title);
         if(project.icon_url){const image=modrinthNode("img","modrinth-project-icon");image.src=project.icon_url;image.alt="";image.loading="lazy";image.referrerPolicy="no-referrer";image.onerror=()=>image.remove();card.append(image);}else card.append(modrinthNode("div","modrinth-project-icon",""));
@@ -2604,11 +2621,19 @@ body.interface-outlineplus .btn-row{gap:11px!important;}
         card.addEventListener("click",()=>openModrinthProject(project,versions));card.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();openModrinthProject(project,versions);}});
         host.append(card);
       });
-      $("modrinthStatus").textContent="Select a project to view versions, compatibility and downloads."; $("modrinthCount").textContent=entries.length+" project"+(entries.length===1?"":"s");
+      modrinthOffset+=projects.length;
+      const oldMore=host.querySelector("[data-modrinth-more]");if(oldMore)oldMore.remove();
+      const shown=Math.min(modrinthOffset,modrinthTotal);
+      $("modrinthStatus").textContent=modrinthTotal?"Showing "+shown+" of "+modrinthTotal+" Modrinth results.":"No more results.";
+      $("modrinthCount").textContent=shown+" / "+modrinthTotal+" projects";
+      if(modrinthOffset<modrinthTotal&&projects.length){
+        const more=modrinthNode("button","btn","Load more projects");more.type="button";more.dataset.modrinthMore="true";more.style.margin="18px auto";more.style.display="block";more.addEventListener("click",()=>searchModrinth(true));host.append(more);
+      }
     }catch(error){
       if(token!==modrinthRequest)return;const message=error&&error.message?error.message:"Unknown network error";$("modrinthStatus").textContent="Modrinth API request failed: "+message;
       const note=modrinthNode("p","muted","The browser could not reach the Modrinth API. This can happen if the network, browser privacy settings, an extension, or the API is blocking the request.");
-      const fallback=modrinthNode("a","btn small","Open this search on Modrinth ↗");const route=type==="all"||type==="mod"?"mods":type==="modpack"?"modpacks":type==="resourcepack"?"resourcepacks":"shaders";fallback.href="https://modrinth.com/"+route+(query?"?q="+encodeURIComponent(query):"");fallback.target="_blank";fallback.rel="noopener noreferrer";host.replaceChildren(note,fallback);
+      const fallback=modrinthNode("a","btn small","Open this search on Modrinth ↗");const route=type==="all"||type==="mod"?"mods":type==="modpack"?"modpacks":type==="resourcepack"?"resourcepacks":"shaders";fallback.href="https://modrinth.com/"+route+(query?"?q="+encodeURIComponent(query):"");fallback.target="_blank";fallback.rel="noopener noreferrer";
+      if(!loadMore)host.replaceChildren();else loadingNote.remove();host.append(note,fallback);
     }
   }
   $("modrinthSearchForm").addEventListener("submit",e=>{e.preventDefault();modrinthAutoStarted=true;searchModrinth();});
