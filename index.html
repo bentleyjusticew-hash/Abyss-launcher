@@ -1414,7 +1414,10 @@ body.interface-outlineplus .btn-row{gap:11px!important;}
     <p class="muted">Discover Minecraft mods from Modrinth. Check game-version and mod-loader compatibility before downloading.</p>
     <div class="panel">
       <form id="modrinthSearchForm" class="modrinth-tools">
-        <input id="modrinthSearch" type="search" maxlength="100" placeholder="Search mods… (Sodium, Iris, Xaero’s Map)" aria-label="Search Minecraft mods">
+        <input id="modrinthSearch" type="search" maxlength="100" placeholder="Search mods… (Sodium, Iris, Xaero’s Map)" aria-label="Search Minecraft projects">
+        <select id="modrinthCategory" aria-label="Choose project category">
+          <option value="mod">Mods</option><option value="resourcepack">Resource Packs</option><option value="shader">Shaders</option><option value="modpack">Modpacks</option><option value="datapack">Data Packs</option><option value="plugin">Plugins</option>
+        </select>
         <select id="modrinthType" aria-label="Filter mod loader">
           <option value="all">All loaders</option><option value="fabric">Fabric</option><option value="forge">Forge</option><option value="neoforge">NeoForge</option><option value="quilt">Quilt</option>
         </select>
@@ -2579,19 +2582,19 @@ body.interface-outlineplus .btn-row{gap:11px!important;}
     finally{clearTimeout(timer);}
   }
   async function searchModrinth(){
-    const token=++modrinthRequest,query=$("modrinthSearch").value.trim(),type=$("modrinthType").value;
-    const host=$("modrinthResults");host.replaceChildren();$("modrinthStatus").textContent="Searching Minecraft mods…";$("modrinthCount").textContent="";
-    const loadingNote=modrinthNode("p","muted","Checking mod releases…");
+    const token=++modrinthRequest,query=$("modrinthSearch").value.trim(),type=$("modrinthType").value,category=$("modrinthCategory").value;
+    const host=$("modrinthResults");host.replaceChildren();$("modrinthStatus").textContent="Searching Minecraft projects…";$("modrinthCount").textContent="";
+    const loadingNote=modrinthNode("p","muted","Checking project releases…");
     host.append(loadingNote);
     try{
-      const params=new URLSearchParams({limit:"12",index:"relevance"});if(query)params.set("query",query);const facets=[["project_type:mod"]];if(type!=="all")facets.push(["categories:"+type]);params.set("facets",JSON.stringify(facets));
+      const params=new URLSearchParams({limit:"12",index:"relevance"});if(query)params.set("query",query);const facets=[["project_type:"+category]];if(category==="mod"&&type!=="all")facets.push(["categories:"+type]);params.set("facets",JSON.stringify(facets));
       const response=await fetchWithTimeout(MODRINTH_API+"/search?"+params.toString(),{method:"GET",mode:"cors",cache:"no-store"},8000);
       if(!response.ok)throw new Error("Modrinth search returned HTTP "+response.status);
       const data=await response.json();if(token!==modrinthRequest)return;
       const projects=(data.hits||[]).slice(0,12);
       const versionResults=await Promise.all(projects.map(async project=>{try{const vr=await fetchWithTimeout(MODRINTH_API+"/project/"+encodeURIComponent(project.project_id)+"/version",{mode:"cors"},5000);if(!vr.ok)return null;const versions=await vr.json();const modVersions=versions.filter(version=>(version.files||[]).length>0);return modVersions.length?{project,versions:modVersions}:null;}catch(_){return null;}}));
       if(token!==modrinthRequest)return;const entries=versionResults.filter(Boolean);host.replaceChildren();
-      if(!entries.length)host.append(modrinthNode("p","muted","No mod releases found. Try another search."));
+      if(!entries.length)host.append(modrinthNode("p","muted","No matching projects found. Try another search or category."));
       entries.forEach(({project,versions})=>{
         const card=modrinthNode("article","gx-catalog-card modrinth-project-card");card.tabIndex=0;card.setAttribute("role","button");card.setAttribute("aria-label","Open details for "+project.title);
         if(project.icon_url){const image=modrinthNode("img","modrinth-project-icon");image.src=project.icon_url;image.alt="";image.loading="lazy";image.referrerPolicy="no-referrer";image.onerror=()=>image.remove();card.append(image);}else card.append(modrinthNode("div","modrinth-project-icon",""));
@@ -2601,7 +2604,7 @@ body.interface-outlineplus .btn-row{gap:11px!important;}
         card.addEventListener("click",()=>openModrinthProject(project,versions));card.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();openModrinthProject(project,versions);}});
         host.append(card);
       });
-      $("modrinthStatus").textContent="Select a mod to view versions, loaders and downloads."; $("modrinthCount").textContent=entries.length+" project"+(entries.length===1?"":"s");
+      $("modrinthStatus").textContent="Select a project to view versions, compatibility and downloads."; $("modrinthCount").textContent=entries.length+" project"+(entries.length===1?"":"s");
     }catch(error){
       if(token!==modrinthRequest)return;const message=error&&error.message?error.message:"Unknown network error";$("modrinthStatus").textContent="Modrinth API request failed: "+message;
       const note=modrinthNode("p","muted","The browser could not reach the Modrinth API. This can happen if the network, browser privacy settings, an extension, or the API is blocking the request.");
@@ -2610,6 +2613,7 @@ body.interface-outlineplus .btn-row{gap:11px!important;}
   }
   $("modrinthSearchForm").addEventListener("submit",e=>{e.preventDefault();modrinthAutoStarted=true;searchModrinth();});
   let modrinthDebounce;$("modrinthType").addEventListener("change",()=>{modrinthAutoStarted=true;searchModrinth();});
+  $("modrinthCategory").addEventListener("change",()=>{const isMod=$("modrinthCategory").value==="mod";$("modrinthType").disabled=!isMod;$("modrinthSearch").placeholder=isMod?"Search mods… (Sodium, Iris, Xaero’s Map)":"Search "+$("modrinthCategory").selectedOptions[0].text.toLowerCase()+"…";modrinthAutoStarted=true;searchModrinth();});
   $("modrinthSearch").addEventListener("input",()=>{modrinthAutoStarted=true;clearTimeout(modrinthDebounce);modrinthDebounce=setTimeout(searchModrinth,450);});
 
   /* ---------- Multi-client library ---------- */
