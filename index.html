@@ -629,7 +629,12 @@ body.logo-spectrum .loading-brand-logo,body.logo-spectrum .abyss-logo,body.logo-
 
 <header class="topbar" id="topbar">
   <button class="brand brand-toggle" id="sidebarToggle" type="button" aria-label="Collapse sidebar" aria-expanded="true" title="Toggle sidebar">
-    <img class="logo abyss-logo" src="./rn_image_picker_lib_temp_f8304b7a-53c0-4d2f-ab90-9d05a41c80c0.png" alt="Abyss serpent logo" width="38" height="38">
+    <svg class="logo serpent-logo" viewBox="0 0 64 64" role="img" aria-label="Abyss serpent emblem">
+      <path d="M45 13C36 7 22 11 17 22c-6 13 2 27 15 29 11 2 20-6 19-16-1-8-8-13-15-11-7 2-9 10-4 14 3 2 7 1 9-2" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+      <path d="M40 12 53 8l-4 14-8-4z" fill="var(--accent)"/>
+      <circle cx="47.5" cy="14.5" r="1.8" fill="var(--text)"/>
+      <path d="m15 42-5 9 11-2" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
     <span class="brand-name">Abyss <b>Client</b></span>
   </button>
   <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="nav">
@@ -654,7 +659,12 @@ body.logo-spectrum .loading-brand-logo,body.logo-spectrum .abyss-logo,body.logo-
   <!-- HOME -->
   <section class="page" data-page="home">
     <div class="hero">
-      <img class="hero-mark abyss-hero-logo" src="./rn_image_picker_lib_temp_f8304b7a-53c0-4d2f-ab90-9d05a41c80c0.png" alt="Abyss serpent logo" width="144" height="144" fetchpriority="high">
+      <svg class="hero-mark serpent-logo" viewBox="0 0 64 64" role="img" aria-label="Abyss serpent emblem">
+      <path d="M45 13C36 7 22 11 17 22c-6 13 2 27 15 29 11 2 20-6 19-16-1-8-8-13-15-11-7 2-9 10-4 14 3 2 7 1 9-2" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+      <path d="M40 12 53 8l-4 14-8-4z" fill="var(--accent)"/>
+      <circle cx="47.5" cy="14.5" r="1.8" fill="var(--text)"/>
+      <path d="m15 42-5 9 11-2" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
       <div class="hero-kicker">ABYSS NETWORK&nbsp; / &nbsp;BROWSER CLIENT</div>
       <h1>Abyss Client</h1>
       <p class="lead">A multi-version launcher for your own compatible Eaglercraft HTML builds. Choose a version, select its client file, and play in your browser.</p>
@@ -992,7 +1002,12 @@ body.logo-spectrum .loading-brand-logo,body.logo-spectrum .abyss-logo,body.logo-
 <!-- Loading overlay -->
 <div class="overlay" id="loading" hidden role="dialog" aria-modal="true" aria-labelledby="loadTitle">
   <div class="load-card">
-    <img class="loading-brand-logo" src="./rn_image_picker_lib_temp_f8304b7a-53c0-4d2f-ab90-9d05a41c80c0.png" alt="" width="76" height="76">
+    <svg class="loading-brand-logo serpent-logo" viewBox="0 0 64 64" role="img" aria-label="Abyss serpent emblem">
+      <path d="M45 13C36 7 22 11 17 22c-6 13 2 27 15 29 11 2 20-6 19-16-1-8-8-13-15-11-7 2-9 10-4 14 3 2 7 1 9-2" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+      <path d="M40 12 53 8l-4 14-8-4z" fill="var(--accent)"/>
+      <circle cx="47.5" cy="14.5" r="1.8" fill="var(--text)"/>
+      <path d="m15 42-5 9 11-2" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
     <div class="spinner" aria-hidden="true"><i></i><i></i><i></i></div>
     <h2 id="loadTitle">Starting client</h2>
     <p id="loadText">Reading file…</p>
@@ -2332,37 +2347,6 @@ body.logo-spectrum .loading-brand-logo,body.logo-spectrum .abyss-logo,body.logo-
     finally{$("backupImportFile").value="";}
   };
 
-
-  /* Cut the PNG's dark square into real alpha once. Reuse the same processed image everywhere. */
-  (function prepareAbyssLogo(){
-    const marks=[...document.querySelectorAll(".loading-brand-logo,.abyss-logo,.abyss-hero-logo")];
-    if(!marks.length)return;
-    const source=marks[0].getAttribute("src");
-    const image=new Image();
-    image.onload=()=>{
-      try{
-        const canvas=document.createElement("canvas");
-        canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
-        const ctx=canvas.getContext("2d",{willReadFrequently:true});
-        ctx.drawImage(image,0,0);
-        const frame=ctx.getImageData(0,0,canvas.width,canvas.height);
-        const pixels=frame.data;
-        for(let i=0;i<pixels.length;i+=4){
-          const luminance=.2126*pixels[i]+.7152*pixels[i+1]+.0722*pixels[i+2];
-          const keep=Math.max(0,Math.min(1,(luminance-9)/38));
-          pixels[i+3]=Math.round(pixels[i+3]*keep);
-        }
-        ctx.putImageData(frame,0,0);
-        const cutout=canvas.toDataURL("image/png");
-        marks.forEach(mark=>{mark.src=cutout;mark.classList.add("logo-cutout-ready");});
-      }catch(error){
-        /* Keep the original art visible if the browser blocks canvas processing. */
-        marks.forEach(mark=>mark.classList.add("logo-cutout-ready"));
-      }
-    };
-    image.onerror=()=>marks.forEach(mark=>mark.classList.add("logo-cutout-ready"));
-    image.src=new URL(source,document.baseURI).href;
-  })();
 
   /* ---------- Init ---------- */
   applySettings();
