@@ -6,7 +6,7 @@
 <title>Abyss Client — Multi-version Eaglercraft Launcher</title>
 <meta name="description" content="Abyss Client launches your own compatible Eaglercraft HTML builds, from Minecraft 1.8.8 onward.">
 <meta name="theme-color" content="#07070a">
-<meta name="abyss-version" content="1.0.0">
+<meta name="abyss-version" content="1.0.1">
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1670,6 +1670,7 @@ body.interface-outlineplus .btn-row{gap:11px!important;}
   let deferredInstallPrompt = null;
   let appRegistration = null;
   let updateReloading = false;
+  let updateAvailable = false;
   const installButton = document.getElementById("installAppBtn");
   const versionStatus = document.getElementById("appVersionStatus");
   const APP_VERSION = document.querySelector('meta[name="abyss-version"]')?.content || "1.0.0";
@@ -1681,8 +1682,8 @@ body.interface-outlineplus .btn-row{gap:11px!important;}
   };
   const updateInstallButton = () => {
     if (!installButton) return;
-    installButton.textContent = isStandalone() ? "↻ Check Updates" : "↓ Install App";
-    installButton.setAttribute("aria-label", isStandalone() ? "Check for Abyss updates" : "Install Abyss app");
+    installButton.textContent = updateAvailable ? "⬆ Update Abyss" : (isStandalone() ? "↻ Check Updates" : "↓ Install App");
+    installButton.setAttribute("aria-label", updateAvailable ? "Update Abyss" : (isStandalone() ? "Check for Abyss updates" : "Install Abyss app"));
     if (versionStatus) versionStatus.textContent = "Abyss v" + APP_VERSION + (isStandalone() ? " · Installed" : "");
   };
   async function checkAbyssUpdates(applyUpdate = false) {
@@ -1698,7 +1699,9 @@ body.interface-outlineplus .btn-row{gap:11px!important;}
       return;
     }
     const latestVersion = String(latest.version || APP_VERSION);
-    if (latestVersion === APP_VERSION) {
+    updateAvailable = latestVersion !== APP_VERSION;
+    updateInstallButton();
+    if (!updateAvailable) {
       if (versionStatus) versionStatus.textContent = "Abyss v" + APP_VERSION + " · Up to date";
       if (applyUpdate) showAppToast("Abyss is already up to date (v" + APP_VERSION + ").");
       return;
@@ -1734,7 +1737,7 @@ body.interface-outlineplus .btn-row{gap:11px!important;}
   window.addEventListener("beforeinstallprompt", event => { event.preventDefault(); deferredInstallPrompt = event; });
   window.addEventListener("appinstalled", () => { deferredInstallPrompt = null; updateInstallButton(); showAppToast("Abyss was installed successfully."); });
   if (installButton) installButton.addEventListener("click", async () => {
-    if (isStandalone()) { await checkAbyssUpdates(true); return; }
+    if (isStandalone() || updateAvailable) { await checkAbyssUpdates(true); return; }
     if (deferredInstallPrompt) {
       deferredInstallPrompt.prompt();
       await deferredInstallPrompt.userChoice;
