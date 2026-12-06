@@ -523,7 +523,13 @@ body.theme-solarflare .topbar{
   box-shadow:0 10px 38px rgba(0,0,0,.34),0 1px 0 rgba(255,207,135,.08);
 }
 body.theme-solarflare .brand .logo,
-body.theme-solarflare .hero-mark{color:var(--sf-gold);filter:hue-rotate(calc(var(--logo-hue,24deg) + 18deg)) saturate(1.55) drop-shadow(0 0 14px rgba(255,160,55,.72))}
+body.theme-solarflare .hero-mark,
+body.theme-solarflare .loading-brand-logo{color:var(--sf-gold);filter:drop-shadow(0 0 7px rgba(255,211,119,.62)) drop-shadow(0 0 18px rgba(255,112,31,.55))}
+body.theme-solarflare .serpent-shield{stroke:#ffd477;filter:drop-shadow(0 0 3px rgba(255,178,76,.72))}
+body.theme-solarflare .serpent-shield-inner{stroke:#ff8f32}
+.serpent-shield,.serpent-shield-inner{vector-effect:non-scaling-stroke;transition:stroke .25s ease,filter .25s ease}
+body.theme-solarflare .hero-mark{animation:solarSerpentPulse 4.8s ease-in-out infinite}
+@keyframes solarSerpentPulse{50%{filter:drop-shadow(0 0 12px rgba(255,211,119,.78)) drop-shadow(0 0 28px rgba(255,112,31,.68));transform:scale(1.025)}}
 body.theme-solarflare .brand-name b,
 body.theme-solarflare .hero h1{color:var(--sf-gold);text-shadow:0 0 34px rgba(255,135,34,.24)}
 body.theme-solarflare .hero-kicker{
@@ -605,7 +611,11 @@ body.theme-solarflare a{color:#ffc777}
 .logo,.hero-mark{color:var(--text);}
 .logo{filter:drop-shadow(0 0 9px color-mix(in srgb,var(--accent) 55%,transparent));}
 .hero-mark{filter:drop-shadow(0 0 24px color-mix(in srgb,var(--accent) 62%,transparent));}
-body.theme-solarflare .brand .logo,body.theme-solarflare .hero-mark{color:var(--sf-gold);filter:hue-rotate(calc(var(--logo-hue,24deg) + 18deg)) saturate(1.55) drop-shadow(0 0 14px rgba(255,160,55,.72));}
+body.theme-solarflare .brand .logo,body.theme-solarflare .hero-mark,body.theme-solarflare .loading-brand-logo{color:var(--sf-gold);filter:drop-shadow(0 0 7px rgba(255,211,119,.62)) drop-shadow(0 0 18px rgba(255,112,31,.55));}
+
+/* SVG serpent marks are native vector artwork; never hide them behind the retired PNG cutout loader. */
+.loading-brand-logo{visibility:visible!important;}
+body.theme-solarflare .loading-brand-logo{color:var(--sf-gold);filter:drop-shadow(0 0 7px rgba(255,211,119,.62)) drop-shadow(0 0 18px rgba(255,112,31,.55));}
 
 /* Abyss serpent artwork: pre-cut the black canvas once, then tint with the active theme. */
 .loading-brand-logo,.abyss-logo,.abyss-hero-logo{visibility:hidden;filter:hue-rotate(calc(var(--logo-hue,0deg) + 18deg)) saturate(1.45) drop-shadow(0 0 16px color-mix(in srgb,var(--accent) 58%,transparent));}
@@ -630,6 +640,8 @@ body.logo-spectrum .loading-brand-logo,body.logo-spectrum .abyss-logo,body.logo-
 <header class="topbar" id="topbar">
   <button class="brand brand-toggle" id="sidebarToggle" type="button" aria-label="Collapse sidebar" aria-expanded="true" title="Toggle sidebar">
     <svg class="logo serpent-logo" viewBox="0 0 64 64" role="img" aria-label="Abyss serpent emblem">
+      <path class="serpent-shield" d="M32 3.5 55 12v17.2c0 14.3-9.2 25.4-23 31.3C18.2 54.6 9 43.5 9 29.2V12L32 3.5Z" fill="none" stroke="var(--sf-gold,var(--accent))" stroke-width="2.2" stroke-linejoin="round"/>
+      <path class="serpent-shield-inner" d="M32 7.5 51 14.5v14.7c0 11.8-7.3 21.2-19 26.7-11.7-5.5-19-14.9-19-26.7V14.5L32 7.5Z" fill="none" stroke="var(--sf-amber,var(--accent))" stroke-width=".8" opacity=".55" stroke-linejoin="round"/>
       <path d="M45 13C36 7 22 11 17 22c-6 13 2 27 15 29 11 2 20-6 19-16-1-8-8-13-15-11-7 2-9 10-4 14 3 2 7 1 9-2" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
       <path d="M40 12 53 8l-4 14-8-4z" fill="var(--accent)"/>
       <circle cx="47.5" cy="14.5" r="1.8" fill="var(--text)"/>
@@ -660,6 +672,8 @@ body.logo-spectrum .loading-brand-logo,body.logo-spectrum .abyss-logo,body.logo-
   <section class="page" data-page="home">
     <div class="hero">
       <svg class="hero-mark serpent-logo" viewBox="0 0 64 64" role="img" aria-label="Abyss serpent emblem">
+      <path class="serpent-shield" d="M32 3.5 55 12v17.2c0 14.3-9.2 25.4-23 31.3C18.2 54.6 9 43.5 9 29.2V12L32 3.5Z" fill="none" stroke="var(--sf-gold,var(--accent))" stroke-width="2.2" stroke-linejoin="round"/>
+      <path class="serpent-shield-inner" d="M32 7.5 51 14.5v14.7c0 11.8-7.3 21.2-19 26.7-11.7-5.5-19-14.9-19-26.7V14.5L32 7.5Z" fill="none" stroke="var(--sf-amber,var(--accent))" stroke-width=".8" opacity=".55" stroke-linejoin="round"/>
       <path d="M45 13C36 7 22 11 17 22c-6 13 2 27 15 29 11 2 20-6 19-16-1-8-8-13-15-11-7 2-9 10-4 14 3 2 7 1 9-2" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
       <path d="M40 12 53 8l-4 14-8-4z" fill="var(--accent)"/>
       <circle cx="47.5" cy="14.5" r="1.8" fill="var(--text)"/>
@@ -1003,6 +1017,8 @@ body.logo-spectrum .loading-brand-logo,body.logo-spectrum .abyss-logo,body.logo-
 <div class="overlay" id="loading" hidden role="dialog" aria-modal="true" aria-labelledby="loadTitle">
   <div class="load-card">
     <svg class="loading-brand-logo serpent-logo" viewBox="0 0 64 64" role="img" aria-label="Abyss serpent emblem">
+      <path class="serpent-shield" d="M32 3.5 55 12v17.2c0 14.3-9.2 25.4-23 31.3C18.2 54.6 9 43.5 9 29.2V12L32 3.5Z" fill="none" stroke="var(--sf-gold,var(--accent))" stroke-width="2.2" stroke-linejoin="round"/>
+      <path class="serpent-shield-inner" d="M32 7.5 51 14.5v14.7c0 11.8-7.3 21.2-19 26.7-11.7-5.5-19-14.9-19-26.7V14.5L32 7.5Z" fill="none" stroke="var(--sf-amber,var(--accent))" stroke-width=".8" opacity=".55" stroke-linejoin="round"/>
       <path d="M45 13C36 7 22 11 17 22c-6 13 2 27 15 29 11 2 20-6 19-16-1-8-8-13-15-11-7 2-9 10-4 14 3 2 7 1 9-2" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
       <path d="M40 12 53 8l-4 14-8-4z" fill="var(--accent)"/>
       <circle cx="47.5" cy="14.5" r="1.8" fill="var(--text)"/>
