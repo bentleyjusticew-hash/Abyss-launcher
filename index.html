@@ -6,6 +6,7 @@
 <title>Abyss Client — Multi-version Eaglercraft Launcher</title>
 <meta name="description" content="Abyss Client launches your own compatible Eaglercraft HTML builds, from Minecraft 1.8.8 onward.">
 <meta name="theme-color" content="#07070a">
+<meta name="abyss-version" content="1.0.0">
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -85,8 +86,8 @@ main{max-width:1040px}
 }
 .nav a:hover{color:var(--text);background:#16161d}
 .nav a.active{color:#fff;background:linear-gradient(180deg,rgba(229,25,45,.25),rgba(229,25,45,.1));box-shadow:inset 0 0 0 1px rgba(229,25,45,.5)}
-.install-app-btn{border:1px solid rgba(229,25,45,.55);background:linear-gradient(135deg,rgba(229,25,45,.2),rgba(110,11,23,.16));color:#fff;border-radius:10px;padding:9px 13px;font:600 .88rem var(--display);cursor:pointer;white-space:nowrap;transition:.18s ease}.install-app-btn:hover{border-color:var(--red-hi);box-shadow:0 0 18px rgba(229,25,45,.2);transform:translateY(-1px)}
-@media(max-width:720px){.install-app-btn{padding:8px 10px;font-size:.78rem}}
+.app-actions{display:flex;align-items:center;gap:10px}.app-version-status{font:500 .72rem var(--display);color:var(--muted);white-space:nowrap}.install-app-btn{border:1px solid rgba(229,25,45,.55);background:linear-gradient(135deg,rgba(229,25,45,.2),rgba(110,11,23,.16));color:#fff;border-radius:10px;padding:9px 13px;font:600 .88rem var(--display);cursor:pointer;white-space:nowrap;transition:.18s ease}.install-app-btn:hover{border-color:var(--red-hi);box-shadow:0 0 18px rgba(229,25,45,.2);transform:translateY(-1px)}
+@media(max-width:720px){.install-app-btn{padding:8px 10px;font-size:.78rem}.app-version-status{display:none}}
 .burger{display:none;background:none;border:1px solid var(--line);border-radius:10px;width:44px;height:44px;padding:0;cursor:pointer;
   flex-direction:column;align-items:center;justify-content:center;gap:5px}
 .burger span{display:block;width:20px;height:2px;background:var(--text);border-radius:2px;transition:transform .2s,opacity .2s}
@@ -1241,7 +1242,7 @@ body.interface-outlineplus .btn-row{gap:11px!important;}
     </svg>
     <span class="brand-name">Abyss <b>Client</b></span>
   </button>
-  <button class="install-app-btn" id="installAppBtn" type="button" aria-label="Install Abyss app">↓ Install App</button>
+  <div class="app-actions"><span id="appVersionStatus" class="app-version-status" aria-live="polite">Abyss v1.0.0</span><button class="install-app-btn" id="installAppBtn" type="button" aria-label="Install Abyss app">↓ Install App</button></div>
   <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="nav">
     <span></span><span></span><span></span>
   </button>
@@ -1667,12 +1668,73 @@ body.interface-outlineplus .btn-row{gap:11px!important;}
   "use strict";
 
   let deferredInstallPrompt = null;
+  let appRegistration = null;
+  let updateReloading = false;
   const installButton = document.getElementById("installAppBtn");
+  const versionStatus = document.getElementById("appVersionStatus");
+  const APP_VERSION = document.querySelector('meta[name="abyss-version"]')?.content || "1.0.0";
   const isStandalone = () => window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-  const updateInstallButton = () => { if (installButton) installButton.hidden = isStandalone(); };
+  const showAppToast = message => {
+    const toast = document.getElementById("toast");
+    if (toast) { toast.textContent = message; toast.hidden = false; clearTimeout(window.__abyssInstallToast); window.__abyssInstallToast = setTimeout(() => { toast.hidden = true; }, 6500); }
+    else alert(message);
+  };
+  const updateInstallButton = () => {
+    if (!installButton) return;
+    installButton.textContent = isStandalone() ? "↻ Check Updates" : "↓ Install App";
+    installButton.setAttribute("aria-label", isStandalone() ? "Check for Abyss updates" : "Install Abyss app");
+    if (versionStatus) versionStatus.textContent = "Abyss v" + APP_VERSION + (isStandalone() ? " · Installed" : "");
+  };
+  async function checkAbyssUpdates(applyUpdate = false) {
+    if (versionStatus) versionStatus.textContent = "Checking version…";
+    let latest = null;
+    try {
+      const response = await fetch("./version.json?check=" + Date.now(), { cache: "no-store" });
+      if (!response.ok) throw new Error("Version service unavailable");
+      latest = await response.json();
+    } catch (error) {
+      if (versionStatus) versionStatus.textContent = "Abyss v" + APP_VERSION;
+      showAppToast("Couldn't check for updates. Check your internet connection.");
+      return;
+    }
+    const latestVersion = String(latest.version || APP_VERSION);
+    if (latestVersion === APP_VERSION) {
+      if (versionStatus) versionStatus.textContent = "Abyss v" + APP_VERSION + " · Up to date";
+      if (applyUpdate) showAppToast("Abyss is already up to date (v" + APP_VERSION + ").");
+      return;
+    }
+    if (versionStatus) versionStatus.textContent = "Update available · v" + latestVersion;
+    if (!applyUpdate) { showAppToast("Abyss v" + latestVersion + " is available. Click Check Updates to apply it."); return; }
+    if (!("serviceWorker" in navigator)) {
+      showAppToast("An update is available. Close and reopen Abyss to load it.");
+      return;
+    }
+    try {
+      appRegistration = appRegistration || await navigator.serviceWorker.getRegistration("./");
+      if (appRegistration) {
+        await appRegistration.update();
+        if (appRegistration.waiting) appRegistration.waiting.postMessage({ type: "SKIP_WAITING" });
+        else if (appRegistration.installing) {
+          await new Promise(resolve => {
+            const worker = appRegistration.installing;
+            worker.addEventListener("statechange", () => {
+              if (worker.state === "installed" && appRegistration.waiting) appRegistration.waiting.postMessage({ type: "SKIP_WAITING" });
+              if (worker.state === "activated" || worker.state === "redundant") resolve();
+            });
+            setTimeout(resolve, 12000);
+          });
+        }
+      }
+      showAppToast("Abyss update downloaded. Refreshing…");
+      setTimeout(() => location.reload(), 900);
+    } catch (error) {
+      showAppToast("Update check failed. Close and reopen Abyss, then try again.");
+    }
+  }
   window.addEventListener("beforeinstallprompt", event => { event.preventDefault(); deferredInstallPrompt = event; });
-  window.addEventListener("appinstalled", () => { deferredInstallPrompt = null; updateInstallButton(); });
+  window.addEventListener("appinstalled", () => { deferredInstallPrompt = null; updateInstallButton(); showAppToast("Abyss was installed successfully."); });
   if (installButton) installButton.addEventListener("click", async () => {
+    if (isStandalone()) { await checkAbyssUpdates(true); return; }
     if (deferredInstallPrompt) {
       deferredInstallPrompt.prompt();
       await deferredInstallPrompt.userChoice;
@@ -1683,13 +1745,21 @@ body.interface-outlineplus .btn-row{gap:11px!important;}
     const message = /iphone|ipad|ipod/i.test(navigator.userAgent)
       ? "To install: tap Share, then Add to Home Screen."
       : "Open your browser menu and choose Install app or Add to Home Screen. On iPhone, use Share → Add to Home Screen.";
-    const toast = document.getElementById("toast");
-    if (toast) { toast.textContent = message; toast.hidden = false; clearTimeout(window.__abyssInstallToast); window.__abyssInstallToast = setTimeout(() => { toast.hidden = true; }, 6500); }
-    else alert(message);
+    showAppToast(message);
   });
   updateInstallButton();
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
-    window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(error => console.warn("Abyss offline support unavailable:", error)));
+    window.addEventListener("load", async () => {
+      try {
+        appRegistration = await navigator.serviceWorker.register("./service-worker.js");
+        await checkAbyssUpdates(false);
+        navigator.serviceWorker.addEventListener("controllerchange", () => {
+          if (updateReloading) return;
+          updateReloading = true;
+          location.reload();
+        });
+      } catch (error) { console.warn("Abyss offline support unavailable:", error); }
+    });
   }
 
   const $ = (id) => document.getElementById(id);
