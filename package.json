@@ -1,7 +1,7 @@
 {
   "name": "abyss-client",
   "version": "1.0.4",
-  "description": "Abyss Client desktop launcher",
+  "description": "Abyss Client desktop and Android launcher",
   "main": "electron/main.cjs",
   "author": "Abyss",
   "license": "UNLICENSED",
@@ -11,7 +11,8 @@
   },
   "devDependencies": {
     "electron": "39.2.7",
-    "electron-builder": "26.0.12"
+    "electron-builder": "26.0.12",
+    "@capacitor/cli": "^7.4.3"
   },
   "build": {
     "appId": "com.abyss.client",
@@ -44,5 +45,9 @@
       "createStartMenuShortcut": true,
       "shortcutName": "Abyss Client"
     }
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3"
   }
 }
