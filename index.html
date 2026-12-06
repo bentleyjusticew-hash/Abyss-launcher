@@ -1763,84 +1763,146 @@ body.theme-solarflare .toast{color:#fff0d9;background:linear-gradient(145deg,#3a
     settings = { ...DEFAULTS }; saveSettings(); await idb.wipe(); clearFile(); applySettings(); toast("Abyss was reset");
   };
 
-  /* ---------- Animated background: layered nebula, drifting stars and ember currents ---------- */
+  /* ---------- Abyss cinematic background: living nebula, starfield and energy currents ---------- */
   const background = (() => {
     const c = $("bg"), ctx = c.getContext("2d", { alpha: false });
-    let w = 0, h = 0, dpr = 1, stars = [], motes = [], raf = 0, on = false, t = 0;
-    let themeBg = "#050507", themeAccent = "#e5192d";
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const rgb = value => {
-      const hex = /^#[0-9a-f]{6}$/i.test(value || "") ? value : "#e5192d";
+    let w=0,h=0,dpr=1,stars=[],embers=[],dust=[],streaks=[],raf=0,on=false,t=0;
+    let themeBg="#050507",themeAccent="#e5192d";
+    const reduce=window.matchMedia("(prefers-reduced-motion: reduce)");
+    const rgb=value=>{
+      const hex=/^#[0-9a-f]{6}$/i.test(value||"")?value:"#e5192d";
       return [parseInt(hex.slice(1,3),16),parseInt(hex.slice(3,5),16),parseInt(hex.slice(5,7),16)].join(",");
     };
+    const rand=(a,b)=>a+Math.random()*(b-a);
     function setTheme(bg,accent){themeBg=bg||"#050507";themeAccent=accent||"#e5192d";if(!on)drawStill();}
-    function size() {
-      dpr = Math.min(window.devicePixelRatio || 1, 1.6);
-      w = c.width = Math.floor(innerWidth * dpr); h = c.height = Math.floor(innerHeight * dpr);
-      const area = innerWidth * innerHeight;
-      stars = Array.from({length:Math.min(150,Math.max(65,Math.floor(area/8500)))},()=>({
-        x:Math.random()*w,y:Math.random()*h,r:(.35+Math.random()*1.15)*dpr,
-        phase:Math.random()*6.28,speed:.35+Math.random()*1.2,alpha:.18+Math.random()*.58
+    function resize(){
+      dpr=Math.min(window.devicePixelRatio||1,1.5);
+      w=c.width=Math.floor(innerWidth*dpr);h=c.height=Math.floor(innerHeight*dpr);
+      const area=innerWidth*innerHeight;
+      stars=Array.from({length:Math.min(240,Math.max(100,Math.floor(area/5200)))},()=>({
+        x:Math.random()*w,y:Math.random()*h,z:rand(.25,1.2),r:rand(.35,1.35)*dpr,
+        phase:rand(0,Math.PI*2),speed:rand(.35,1.5)
       }));
-      motes = Array.from({length:Math.min(48,Math.max(20,Math.floor(area/26000)))},()=>spawn(true));
+      embers=Array.from({length:Math.min(76,Math.max(30,Math.floor(area/19000)))},()=>ember(true));
+      dust=Array.from({length:Math.min(110,Math.max(45,Math.floor(area/13000)))},()=>({
+        x:Math.random()*w,y:Math.random()*h,r:rand(.35,1.2)*dpr,a:rand(.035,.15),v:rand(.08,.3)*dpr,phase:rand(0,6.28)
+      }));
+      streaks=Array.from({length:12},()=>({x:Math.random()*w,y:Math.random()*h,len:rand(20,75)*dpr,v:rand(.3,.8)*dpr,phase:rand(0,6.28)}));
     }
-    function spawn(anywhere) {
-      return {x:Math.random()*w,y:anywhere?Math.random()*h:h+12*dpr,
-        r:(.7+Math.random()*2.1)*dpr,v:(.12+Math.random()*.34)*dpr,
-        drift:Math.random()*6.28,alpha:.16+Math.random()*.42,depth:.35+Math.random()*.9};
+    function ember(anywhere){
+      return {x:rand(0,w),y:anywhere?rand(0,h):h+rand(8,40)*dpr,r:rand(.7,2.2)*dpr,
+        v:rand(.18,.72)*dpr,drift:rand(0,6.28),a:rand(.15,.58),depth:rand(.4,1.35),trail:rand(5,18)*dpr};
     }
-    function wash(ts) {
-      const accent=rgb(themeAccent), cx=w*(.52+Math.sin(ts*.00011)*.07), cy=h*(.34+Math.cos(ts*.00009)*.05);
-      const glow=ctx.createRadialGradient(cx,cy,0,cx,cy,Math.max(w,h)*.78);
-      glow.addColorStop(0,"rgba("+accent+",.16)");
-      glow.addColorStop(.32,"rgba("+accent+",.065)");
-      glow.addColorStop(1,themeBg);
-      ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
-      const haze=ctx.createRadialGradient(w*.12,h*.88,0,w*.12,h*.88,Math.max(w,h)*.52);
-      haze.addColorStop(0,"rgba("+accent+",.075)");haze.addColorStop(1,"rgba("+accent+",0)");
+    function base(ts){
+      const a=rgb(themeAccent),min=Math.min(w,h);
+      ctx.fillStyle=themeBg;ctx.fillRect(0,0,w,h);
+      // Broad, layered clouds create a deep-space atmosphere rather than a flat colour wash.
+      const clouds=[
+        [w*(.18+Math.sin(ts*.000055)*.08),h*(.28+Math.cos(ts*.00007)*.06),min*.72,.15],
+        [w*(.78+Math.cos(ts*.000045)*.07),h*(.72+Math.sin(ts*.00006)*.07),min*.66,.105],
+        [w*(.52+Math.sin(ts*.000035)*.1),h*.48,min*.9,.065]
+      ];
+      for(const [x,y,r,alpha] of clouds){
+        const g=ctx.createRadialGradient(x,y,0,x,y,r);
+        g.addColorStop(0,"rgba("+a+","+alpha+")");g.addColorStop(.38,"rgba("+a+","+(alpha*.34)+")");g.addColorStop(1,"rgba("+a+",0)");
+        ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+      }
+      // A cool neutral haze gives the scene depth while preserving each theme's accent.
+      const haze=ctx.createRadialGradient(w*.48,h*.52,0,w*.48,h*.52,min*.95);
+      haze.addColorStop(0,"rgba(105,115,150,.055)");haze.addColorStop(1,"rgba(0,0,0,0)");
       ctx.fillStyle=haze;ctx.fillRect(0,0,w,h);
+      // Edge falloff keeps the launcher interface readable.
+      const vignette=ctx.createRadialGradient(w*.5,h*.46,min*.12,w*.5,h*.46,Math.max(w,h)*.78);
+      vignette.addColorStop(0,"rgba(0,0,0,0)");vignette.addColorStop(.68,"rgba(0,0,0,.12)");vignette.addColorStop(1,"rgba(0,0,0,.7)");
+      ctx.fillStyle=vignette;ctx.fillRect(0,0,w,h);
     }
-    function drawRings(ts) {
-      const accent=rgb(themeAccent),cx=w*.52,cy=h*.39,base=Math.min(w,h)*.17;
-      ctx.save();ctx.translate(cx,cy);ctx.rotate(Math.sin(ts*.00012)*.08);
-      for(let i=0;i<5;i++){
-        const pulse=1+Math.sin(ts*.00032+i*.9)*.025;
-        ctx.beginPath();ctx.ellipse(0,0,(base+i*base*.43)*pulse,(base+i*base*.43)*.34*pulse,ts*.000025*(i%2?1:-1),0,Math.PI*2);
-        ctx.strokeStyle="rgba("+accent+","+(0.105-i*.016)+")";ctx.lineWidth=(.7+(i===0?.45:0))*dpr;ctx.stroke();
+    function nebula(ts){
+      const a=rgb(themeAccent),cx=w*(.5+Math.sin(ts*.00009)*.055),cy=h*(.48+Math.cos(ts*.00008)*.045);
+      ctx.save();ctx.globalCompositeOperation="screen";ctx.lineCap="round";
+      // Flowing luminous filaments, layered at different scales.
+      for(let k=0;k<7;k++){
+        const phase=k*1.17,yy=cy+(k-3)*h*.105;
+        ctx.beginPath();
+        for(let x=-w*.12;x<=w*1.12;x+=Math.max(18,w/38)){
+          const nx=x/w, y=yy+Math.sin(nx*7.2+ts*.00016+phase)*h*.075+Math.sin(nx*15-ts*.0001+phase)*h*.018;
+          if(x===-w*.12)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+        }
+        ctx.strokeStyle="rgba("+a+","+(k%2?.045:.075)+")";ctx.lineWidth=(k%3===0?2.4:1)*dpr;ctx.shadowColor=themeAccent;ctx.shadowBlur=(k%3===0?22:10)*dpr;ctx.stroke();
+      }
+      // Soft, slow-moving energy core.
+      const core=ctx.createRadialGradient(cx,cy,0,cx,cy,Math.min(w,h)*.34);
+      core.addColorStop(0,"rgba("+a+",.09)");core.addColorStop(.45,"rgba("+a+",.025)");core.addColorStop(1,"rgba("+a+",0)");
+      ctx.fillStyle=core;ctx.fillRect(0,0,w,h);
+      ctx.restore();ctx.shadowBlur=0;ctx.globalCompositeOperation="source-over";
+    }
+    function geometry(ts){
+      const a=rgb(themeAccent),cx=w*.5,cy=h*.48,unit=Math.min(w,h);
+      ctx.save();ctx.translate(cx,cy);ctx.rotate(Math.sin(ts*.00007)*.055);
+      // Large, barely visible orbital ellipses.
+      for(let i=0;i<6;i++){
+        const rx=unit*(.19+i*.105),ry=rx*(.28+i*.012);
+        ctx.beginPath();ctx.ellipse(0,0,rx,ry,ts*.000018*(i%2?1:-1),0,Math.PI*2);
+        ctx.strokeStyle="rgba("+a+","+(i===1?.105:.035)+")";ctx.lineWidth=(i===1?1.1:.65)*dpr;ctx.stroke();
+      }
+      // A few luminous nodes orbit along the rings.
+      for(let i=0;i<4;i++){
+        const ang=ts*.00012*(i%2?1:-1)+i*1.57,rx=unit*(.3+i*.065),ry=rx*.3;
+        const x=Math.cos(ang)*rx,y=Math.sin(ang)*ry;
+        ctx.beginPath();ctx.arc(x,y,1.6*dpr,0,Math.PI*2);
+        ctx.fillStyle="rgba("+a+",.75)";ctx.shadowColor=themeAccent;ctx.shadowBlur=12*dpr;ctx.fill();
+      }
+      ctx.restore();ctx.shadowBlur=0;
+    }
+    function drawStars(ts){
+      for(const p of stars){
+        const tw=.48+.52*Math.sin(ts*.001*p.speed+p.phase);
+        const alpha=(.22+.62*tw)*Math.min(1,p.z);
+        ctx.beginPath();ctx.fillStyle="rgba(235,241,255,"+alpha+")";ctx.arc(p.x,p.y,p.r*p.z,0,Math.PI*2);ctx.fill();
+        if(p.z>.95&&tw>.94){
+          ctx.strokeStyle="rgba(255,255,255,"+(alpha*.45)+")";ctx.lineWidth=.55*dpr;
+          ctx.beginPath();ctx.moveTo(p.x-4*dpr,p.y);ctx.lineTo(p.x+4*dpr,p.y);ctx.moveTo(p.x,p.y-4*dpr);ctx.lineTo(p.x,p.y+4*dpr);ctx.stroke();
+        }
+      }
+      for(const p of dust){
+        p.y-=p.v;if(p.y<0){p.y=h;p.x=Math.random()*w;}
+        p.x+=Math.sin(ts*.00012+p.phase)*.08*dpr;
+        ctx.fillStyle="rgba(210,218,240,"+p.a+")";ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();
+      }
+    }
+    function drawEmbers(ts){
+      const a=rgb(themeAccent);ctx.save();ctx.globalCompositeOperation="screen";
+      for(let i=0;i<embers.length;i++){
+        const p=embers[i];p.y-=p.v*p.depth;p.x+=Math.sin(p.drift+ts*.00032)*.3*dpr*p.depth;
+        if(p.y < -p.trail)embers[i]=ember(false);
+        const fade=Math.min(1,Math.max(0,(h-p.y)/(h*.18)));
+        ctx.beginPath();ctx.moveTo(p.x,p.y+p.trail);ctx.lineTo(p.x,p.y);
+        ctx.strokeStyle="rgba("+a+","+(p.a*.28*fade)+")";ctx.lineWidth=p.r*.8;ctx.stroke();
+        ctx.beginPath();ctx.arc(p.x,p.y,p.r*p.depth,0,Math.PI*2);
+        ctx.fillStyle="rgba("+a+","+(p.a*fade)+")";ctx.shadowColor=themeAccent;ctx.shadowBlur=13*dpr*p.depth;ctx.fill();
+      }
+      ctx.shadowBlur=0;ctx.restore();
+    }
+    function drawStreaks(ts){
+      const a=rgb(themeAccent);ctx.save();
+      for(const p of streaks){
+        const pulse=.35+.65*(.5+.5*Math.sin(ts*.0007+p.phase));
+        p.x+=p.v;if(p.x>w+p.len){p.x=-p.len;p.y=Math.random()*h;}
+        const g=ctx.createLinearGradient(p.x-p.len,p.y,p.x,p.y);
+        g.addColorStop(0,"rgba("+a+",0)");g.addColorStop(1,"rgba("+a+","+(pulse*.24)+")");
+        ctx.strokeStyle=g;ctx.lineWidth=.7*dpr;ctx.beginPath();ctx.moveTo(p.x-p.len,p.y);ctx.lineTo(p.x,p.y);ctx.stroke();
       }
       ctx.restore();
-      // A faint, slowly rotating orbital arc adds depth without competing with the UI.
-      ctx.save();ctx.translate(cx,cy);ctx.rotate(-ts*.000035);
-      ctx.beginPath();ctx.ellipse(0,0,base*2.45,base*.7,-.18,.25,Math.PI*1.45);
-      ctx.strokeStyle="rgba("+accent+",.12)";ctx.lineWidth=.8*dpr;ctx.stroke();ctx.restore();
     }
-    function drawStill() {
-      ctx.fillStyle=themeBg;ctx.fillRect(0,0,w,h);wash(t);drawRings(t);
-      for(const p of stars){ctx.beginPath();ctx.fillStyle="rgba(255,245,245,"+(p.alpha*.5)+")";ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();}
+    function render(ts,staticFrame=false){
+      t=ts;base(ts);nebula(ts);geometry(ts);drawStars(ts);
+      if(!staticFrame){drawStreaks(ts);drawEmbers(ts);}
     }
-    function frame(ts) {
-      t=ts;ctx.fillStyle=themeBg;ctx.fillRect(0,0,w,h);wash(ts);drawRings(ts);
-      for(const p of stars){
-        const twinkle=.55+.45*Math.sin(ts*.001*p.speed+p.phase);
-        ctx.beginPath();ctx.fillStyle="rgba(255,247,247,"+(p.alpha*twinkle)+")";
-        ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();
-      }
-      const accent=rgb(themeAccent);
-      for(let i=0;i<motes.length;i++){
-        const p=motes[i];p.y-=p.v*p.depth;
-        p.x+=Math.sin(p.drift+ts*.00035)*.22*dpr*p.depth;
-        if(p.y < -14*dpr)motes[i]=spawn(false);
-        const fade=Math.min(1,Math.max(0,(h-p.y)/(h*.22)));
-        ctx.beginPath();ctx.fillStyle="rgba("+accent+","+(p.alpha*fade)+")";
-        ctx.shadowColor=themeAccent;ctx.shadowBlur=10*dpr*p.depth;
-        ctx.arc(p.x,p.y,p.r*p.depth,0,Math.PI*2);ctx.fill();
-      }
-      ctx.shadowBlur=0;raf=requestAnimationFrame(frame);
-    }
+    function drawStill(){render(t,true);}
+    function frame(ts){t=ts;render(ts,false);raf=requestAnimationFrame(frame);}
     function start(){if(!raf)raf=requestAnimationFrame(frame);}
     function stop(){if(raf)cancelAnimationFrame(raf);raf=0;}
-    function enable(v){on=v&&!reduce.matches;stop();size();if(on&&!document.hidden)start();else drawStill();}
-    window.addEventListener("resize",()=>{size();if(!on)drawStill();});
+    function enable(v){on=!!v&&!reduce.matches;stop();resize();if(on&&!document.hidden)start();else drawStill();}
+    window.addEventListener("resize",()=>{resize();if(!on)drawStill();});
     document.addEventListener("visibilitychange",()=>{if(!on)return;document.hidden?stop():start();});
     return {enable,setTheme};
   })();
