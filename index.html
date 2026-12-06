@@ -1921,8 +1921,16 @@ body.interface-outlineplus .btn-row{gap:11px!important;}
   function launchTab() {
     let url;
     try { url = makeBlobUrl(); } catch (e) { return showError("Could not prepare the file: " + e.message); }
-    const w = window.open(url, "_blank");
-    if (!w) return showError("Your browser blocked the new tab. Allow pop-ups for this site, or switch Launch mode to “In this page” in Settings.");
+    let w = null;
+    try { w = window.open(url, "_blank"); } catch (_) {}
+    if (!w) {
+      // Installed PWAs and some mobile app browsers cannot create tabs.
+      // Fall back to the current window instead of leaving the player stuck.
+      recordRecentPlay();
+      try { window.location.assign(url); }
+      catch (e) { showError("Could not open the client: " + (e.message || "This app blocked navigation.")); }
+      return;
+    }
     state.tabWin = w;
     recordRecentPlay();
     setStatus("ready", "Client opened in a new tab. Keep this tab open while you play.");
