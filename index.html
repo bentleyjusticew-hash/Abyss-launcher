@@ -1841,6 +1841,13 @@ body.theme-solarflare .toast{color:#fff0d9;background:linear-gradient(145deg,#3a
       ctx.fillStyle=vignette;ctx.fillRect(0,0,w,h);
     }
     function nebula(ts){
+      if(cloudCanvas){
+        const dx=Math.sin(ts*.000035)*w*.012,dy=Math.cos(ts*.00003)*h*.012;
+        ctx.save();ctx.globalCompositeOperation="screen";ctx.globalAlpha=.72;
+        ctx.drawImage(cloudCanvas,0,0,w,h);
+        ctx.globalAlpha=.18;ctx.drawImage(cloudCanvas,dx,dy,w,h);
+        ctx.restore();
+      }
       const a=rgb(themeAccent),cx=w*(.5+Math.sin(ts*.00009)*.055),cy=h*(.48+Math.cos(ts*.00008)*.045);
       ctx.save();ctx.globalCompositeOperation="screen";ctx.lineCap="round";
       // Flowing luminous filaments, layered at different scales.
