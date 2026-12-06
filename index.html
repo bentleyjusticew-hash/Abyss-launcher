@@ -523,7 +523,7 @@ body.theme-solarflare .topbar{
   box-shadow:0 10px 38px rgba(0,0,0,.34),0 1px 0 rgba(255,207,135,.08);
 }
 body.theme-solarflare .brand .logo,
-body.theme-solarflare .hero-mark{color:var(--sf-gold);filter:hue-rotate(var(--logo-hue,24deg)) drop-shadow(0 0 12px rgba(255,139,43,.55))}
+body.theme-solarflare .hero-mark{color:var(--sf-gold);filter:hue-rotate(calc(var(--logo-hue,24deg) + 18deg)) saturate(1.55) drop-shadow(0 0 14px rgba(255,160,55,.72))}
 body.theme-solarflare .brand-name b,
 body.theme-solarflare .hero h1{color:var(--sf-gold);text-shadow:0 0 34px rgba(255,135,34,.24)}
 body.theme-solarflare .hero-kicker{
@@ -605,10 +605,10 @@ body.theme-solarflare a{color:#ffc777}
 .logo,.hero-mark{color:var(--text);}
 .logo{filter:drop-shadow(0 0 9px color-mix(in srgb,var(--accent) 55%,transparent));}
 .hero-mark{filter:drop-shadow(0 0 24px color-mix(in srgb,var(--accent) 62%,transparent));}
-body.theme-solarflare .brand .logo,body.theme-solarflare .hero-mark{color:var(--sf-gold);filter:hue-rotate(var(--logo-hue,24deg)) drop-shadow(0 0 12px rgba(255,139,43,.55));}
+body.theme-solarflare .brand .logo,body.theme-solarflare .hero-mark{color:var(--sf-gold);filter:hue-rotate(calc(var(--logo-hue,24deg) + 18deg)) saturate(1.55) drop-shadow(0 0 14px rgba(255,160,55,.72));}
 
 /* Abyss serpent artwork: pre-cut the black canvas once, then tint with the active theme. */
-.loading-brand-logo,.abyss-logo,.abyss-hero-logo{visibility:hidden;filter:hue-rotate(var(--logo-hue,0deg)) drop-shadow(0 0 16px color-mix(in srgb,var(--accent) 48%,transparent));}
+.loading-brand-logo,.abyss-logo,.abyss-hero-logo{visibility:hidden;filter:hue-rotate(calc(var(--logo-hue,0deg) + 18deg)) saturate(1.45) drop-shadow(0 0 16px color-mix(in srgb,var(--accent) 58%,transparent));}
 .loading-brand-logo.logo-cutout-ready,.abyss-logo.logo-cutout-ready,.abyss-hero-logo.logo-cutout-ready{visibility:visible;}
 /* Owner-only spectrum themes animate the serpent's accent color as well. */
 body.logo-spectrum .loading-brand-logo,body.logo-spectrum .abyss-logo,body.logo-spectrum .abyss-hero-logo{animation:abyssLogoSpectrum 9s linear infinite;}
