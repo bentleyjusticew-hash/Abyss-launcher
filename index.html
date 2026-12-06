@@ -1419,7 +1419,7 @@ body.interface-outlineplus .btn-row{gap:11px!important;}
           <option value="mod">Mods</option><option value="resourcepack">Resource Packs</option><option value="shader">Shaders</option><option value="modpack">Modpacks</option><option value="datapack">Data Packs</option><option value="plugin">Plugins</option>
         </select>
         <select id="modrinthType" aria-label="Filter mod loader">
-          <option value="all">All loaders</option><option value="fabric">Fabric</option><option value="forge">Forge</option><option value="neoforge">NeoForge</option><option value="quilt">Quilt</option><option value="eagler">Eaglercraft</option>
+          <option value="all">All loaders</option><option value="none">No loader / Vanilla</option><option value="fabric">Fabric</option><option value="forge">Forge</option><option value="neoforge">NeoForge</option><option value="quilt">Quilt</option><option value="eagler">Eaglercraft</option>
         </select>
         <button class="btn" type="submit">Search</button>
       </form>
@@ -2587,7 +2587,7 @@ body.interface-outlineplus .btn-row{gap:11px!important;}
     const loadingNote=modrinthNode("p","muted","Checking project releases…");
     host.append(loadingNote);
     try{
-      const params=new URLSearchParams({limit:"12",index:"relevance"});const searchQuery=type==="eagler"?(query?query+" Eaglercraft": "Eaglercraft"):query;if(searchQuery)params.set("query",searchQuery);const facets=[["project_type:"+category]];if(category==="mod"&&type!=="all"&&type!=="eagler")facets.push(["categories:"+type]);params.set("facets",JSON.stringify(facets));
+      const params=new URLSearchParams({limit:"12",index:"relevance"});const searchQuery=type==="eagler"?(query?query+" Eaglercraft": "Eaglercraft"):query;if(searchQuery)params.set("query",searchQuery);const facets=[["project_type:"+category]];if(category==="mod"&&type!=="all"&&type!=="eagler"&&type!=="none")facets.push(["categories:"+type]);params.set("facets",JSON.stringify(facets));
       const response=await fetchWithTimeout(MODRINTH_API+"/search?"+params.toString(),{method:"GET",mode:"cors",cache:"no-store"},8000);
       if(!response.ok)throw new Error("Modrinth search returned HTTP "+response.status);
       const data=await response.json();if(token!==modrinthRequest)return;
