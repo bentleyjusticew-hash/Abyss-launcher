@@ -1089,6 +1089,24 @@ body.interface-acrylic .panel{box-shadow:0 12px 34px rgba(0,0,0,.2),inset 0 1px 
 #themeStyle option[value="flat"]{color:#e5d8ff!important;-webkit-text-fill-color:#e5d8ff!important}
 #themeStyle:hover{border-color:color-mix(in srgb,var(--accent,#e5192d) 72%,var(--theme-line,#3a252b))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 0 16px color-mix(in srgb,var(--accent,#e5192d) 16%,transparent)!important}
 #themeStyle:focus-visible{outline:2px solid var(--accent,#e5192d);outline-offset:2px}
+/* Expanded menu and interface looks */
+body.interface-cyber .nav a,body.interface-cyber .panel,body.interface-cyber .setting{border-radius:5px;border:1px solid color-mix(in srgb,var(--accent) 55%,var(--line));background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 13%,var(--panel)),var(--panel-2));box-shadow:inset 0 0 18px color-mix(in srgb,var(--accent) 7%,transparent)}
+body.interface-midnight .nav a,body.interface-midnight .panel,body.interface-midnight .setting{background:color-mix(in srgb,var(--bg) 72%,var(--panel));border-color:color-mix(in srgb,var(--accent) 25%,var(--line));box-shadow:0 8px 26px rgba(0,0,0,.28)}
+body.interface-outline .nav a,body.interface-outline .panel,body.interface-outline .setting,body.interface-outline .btn{background:transparent!important;box-shadow:none!important;border:1px solid var(--accent)}
+body.interface-soft .nav a,body.interface-soft .panel,body.interface-soft .setting,body.interface-soft .btn{border-radius:18px;border-color:color-mix(in srgb,var(--accent) 28%,var(--line));box-shadow:0 7px 22px rgba(0,0,0,.16)}
+body.interface-compact .nav a{padding:7px 10px;min-height:34px;border-radius:7px}body.interface-compact .panel{padding:13px!important;border-radius:9px}body.interface-compact .setting{padding:10px 12px}
+body.interface-retro .nav a,body.interface-retro .panel,body.interface-retro .setting,body.interface-retro .btn{border-radius:2px;border:1px solid var(--accent);box-shadow:3px 3px 0 color-mix(in srgb,var(--accent) 30%,transparent)}body.interface-retro .nav a{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.04em}
+body.interface-bevel .nav a,body.interface-bevel .panel,body.interface-bevel .setting,body.interface-bevel .btn{border-radius:10px;border-color:color-mix(in srgb,var(--accent) 42%,white 8%);box-shadow:inset 1px 1px 0 rgba(255,255,255,.12),inset -1px -1px 0 rgba(0,0,0,.35),0 7px 18px rgba(0,0,0,.22)}
+body.interface-translucent .nav a,body.interface-translucent .panel,body.interface-translucent .setting{background:color-mix(in srgb,var(--panel) 58%,transparent);backdrop-filter:blur(28px) saturate(175%);-webkit-backdrop-filter:blur(28px) saturate(175%);border-color:color-mix(in srgb,var(--accent) 38%,transparent)}
+body.interface-cyber .nav a.active,body.interface-midnight .nav a.active,body.interface-outline .nav a.active,body.interface-soft .nav a.active,body.interface-retro .nav a.active,body.interface-bevel .nav a.active{border-color:var(--accent);color:var(--text)}
+#themeStyle option[value="cyber"]{color:#ffb36b!important;-webkit-text-fill-color:#ffb36b!important}
+#themeStyle option[value="midnight"]{color:#b9c8ff!important;-webkit-text-fill-color:#b9c8ff!important}
+#themeStyle option[value="outline"]{color:#ffd5df!important;-webkit-text-fill-color:#ffd5df!important}
+#themeStyle option[value="soft"]{color:#b8f0dc!important;-webkit-text-fill-color:#b8f0dc!important}
+#themeStyle option[value="compact"]{color:#d8e8ff!important;-webkit-text-fill-color:#d8e8ff!important}
+#themeStyle option[value="retro"]{color:#baff9b!important;-webkit-text-fill-color:#baff9b!important}
+#themeStyle option[value="bevel"]{color:#ffe0a8!important;-webkit-text-fill-color:#ffe0a8!important}
+#themeStyle option[value="translucent"]{color:#a8edff!important;-webkit-text-fill-color:#a8edff!important}
 </style>
 </head>
 <body>
@@ -1396,7 +1414,7 @@ body.interface-acrylic .panel{box-shadow:0 12px 34px rgba(0,0,0,.2),inset 0 1px 
           </label>
           <label class="theme-control">Accent colour <input id="themeAccent" type="color" value="#e5192d"></label>
           <label class="theme-control">Interface style
-            <select id="themeStyle"><option value="glass">Glass</option><option value="solid">Solid</option><option value="minimal">Minimal</option><option value="acrylic">Acrylic</option><option value="neon">Neon Edge</option><option value="flat">Flat</option></select>
+            <select id="themeStyle"><option value="glass">Glass</option><option value="solid">Solid</option><option value="minimal">Minimal</option><option value="acrylic">Acrylic</option><option value="neon">Neon Edge</option><option value="flat">Flat</option><option value="cyber">Cyberpunk</option><option value="midnight">Midnight</option><option value="outline">Outline</option><option value="soft">Soft Rounded</option><option value="compact">Compact</option><option value="retro">Retro Terminal</option><option value="bevel">Beveled</option><option value="translucent">Deep Translucent</option></select>
           </label>
           <label class="theme-control">Background image (optional) <input id="themeBackground" type="file" accept="image/png,image/jpeg,image/webp"></label>
         </div>
@@ -1880,7 +1898,7 @@ body.interface-acrylic .panel{box-shadow:0 12px 34px rgba(0,0,0,.2),inset 0 1px 
     root.style.setProperty("--panel-2",settings.themeStyle==="solid"?preset.panel:(preset.panel+"ee"));
     root.style.setProperty("--theme-panel","color-mix(in srgb,"+preset.panel+" 78%,"+accent+" 22%)");
     root.style.setProperty("--theme-line",preset.line);
-    ["glass","solid","minimal","acrylic","neon","flat"].forEach(style=>document.body.classList.toggle("interface-"+style,settings.themeStyle===style));
+    ["glass","solid","minimal","acrylic","neon","flat","cyber","midnight","outline","soft","compact","retro","bevel","translucent"].forEach(style=>document.body.classList.toggle("interface-"+style,settings.themeStyle===style));
     document.body.classList.toggle("theme-solid",settings.themeStyle==="solid");
     document.body.classList.toggle("theme-minimal",settings.themeStyle==="minimal");
     root.style.setProperty("--line",preset.line);
@@ -2898,7 +2916,7 @@ body.interface-acrylic .panel{box-shadow:0 12px 34px rgba(0,0,0,.2),inset 0 1px 
       if(data.theme&&!["abyss","void","ocean","ghost","toxic","galaxy","solarflare","rainbow","aurora","neonrainbow","custom"].includes(data.theme))throw new Error("Unknown theme preset.");
       if(data.accent&&!/^#[0-9a-f]{6}$/i.test(data.accent))throw new Error("Invalid accent colour.");
       if(data.themeBackground&&(!/^data:image\/(png|jpeg|webp);base64,/i.test(data.themeBackground)||data.themeBackground.length>1900000))throw new Error("The background image is invalid or too large.");
-      settings.theme=data.theme||"abyss";settings.accent=data.accent||"#e5192d";settings.themeStyle=["glass","solid","minimal","acrylic","neon","flat"].includes(data.themeStyle)?data.themeStyle:"glass";settings.themeBackground=data.themeBackground||"";saveSettings();applySettings();toast("Theme imported.");
+      settings.theme=data.theme||"abyss";settings.accent=data.accent||"#e5192d";settings.themeStyle=["glass","solid","minimal","acrylic","neon","flat","cyber","midnight","outline","soft","compact","retro","bevel","translucent"].includes(data.themeStyle)?data.themeStyle:"glass";settings.themeBackground=data.themeBackground||"";saveSettings();applySettings();toast("Theme imported.");
     }catch(error){toast(error.message||"Could not import that theme.");}finally{$("themeImportFile").value="";}
   };
   /* ---------- Portable launcher backup ---------- */
