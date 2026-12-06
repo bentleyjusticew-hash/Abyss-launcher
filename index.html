@@ -1047,8 +1047,9 @@ hr{border:0;border-top:1px solid rgba(255,255,255,.09)}
 .theme-control select#themePreset{
   color:var(--text,#f4f1f5) !important;
   background:linear-gradient(135deg,
-    color-mix(in srgb,var(--accent,#e5192d) 17%,var(--panel,#101016)),
-    var(--panel-2,var(--panel,#101016))) !important;
+    color-mix(in srgb,var(--accent,#e5192d) 28%,var(--bg,#08080c)),
+    color-mix(in srgb,var(--accent-deep,var(--accent,#e5192d)) 22%,var(--panel-2,var(--panel,#101016)))) !important;
+  background-color:var(--panel-2,var(--panel,#101016)) !important;
   border:1px solid color-mix(in srgb,var(--accent,#e5192d) 72%,var(--theme-line,#3a252b)) !important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 0 16px color-mix(in srgb,var(--accent,#e5192d) 16%,transparent);
   color-scheme:dark;
@@ -1057,7 +1058,7 @@ hr{border:0;border-top:1px solid rgba(255,255,255,.09)}
 }
 #themePreset option,
 .theme-control select#themePreset option{
-  background-color:var(--panel,#101016) !important;
+  background-color:var(--theme-panel,var(--panel,#101016)) !important;
 }
 #themePreset option:checked{
   background-color:var(--accent-deep,var(--accent,#e5192d)) !important;
