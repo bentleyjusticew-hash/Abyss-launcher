@@ -1021,6 +1021,31 @@ hr{border:0;border-top:1px solid rgba(255,255,255,.09)}
 .server-featured-badge{background:rgba(255,190,80,.12);border-color:rgba(255,190,80,.35);color:#ffd28a}.server-address{width:fit-content;max-width:100%;overflow-wrap:anywhere;color:var(--muted);font-size:.82rem;background:rgba(0,0,0,.2);padding:5px 8px;border-radius:7px}.server-card-info small{color:var(--muted);font-size:.72rem}
 .server-empty{display:grid;justify-items:center;text-align:center;gap:8px;padding:34px 16px;border:1px dashed var(--line);border-radius:15px;color:var(--muted)}
 @media(max-width:720px){.server-form{grid-template-columns:1fr}.server-card{grid-template-columns:44px minmax(0,1fr);gap:12px}.server-card-emblem{width:42px;height:42px}.server-card .server-actions{grid-column:1/-1;justify-content:flex-start}.server-card .server-actions .btn{flex:1}}
+
+/* Theme Studio: keep preset dropdown readable before hover/focus */
+#themePreset,
+.theme-control select#themePreset{
+  color:#f4f1f5 !important;
+  background-color:#101016 !important;
+  border:1px solid var(--theme-line,#3a252b) !important;
+  color-scheme:dark;
+  -webkit-text-fill-color:#f4f1f5;
+}
+#themePreset option,
+.theme-control select#themePreset option{
+  color:#f4f1f5 !important;
+  background:#101016 !important;
+  -webkit-text-fill-color:#f4f1f5;
+}
+#themePreset option:checked{
+  color:#fff !important;
+  background:#29202a !important;
+}
+#themePreset:focus-visible{
+  outline:2px solid var(--accent,#e5192d);
+  outline-offset:2px;
+}
+
 </style>
 </head>
 <body>
