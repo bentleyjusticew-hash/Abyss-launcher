@@ -2229,9 +2229,9 @@ hr{border:0;border-top:1px solid rgba(255,255,255,.09)}
     if(sort==="added")visible.sort((a,b)=>(b.server.addedAt||0)-(a.server.addedAt||0));
     if(!visible.length){host.innerHTML='<p class="muted">No servers match those filters.</p>';return;}
     visible.forEach(({server,index})=>{
-      const row=document.createElement("div");row.className="server-entry";
-      const info=document.createElement("div"),name=document.createElement("strong"),meta=document.createElement("small");
-      name.textContent=server.name;meta.textContent=server.address+" · "+server.platform;info.append(name,meta);
+      const row=document.createElement("div");row.className="server-entry server-card";
+      const emblem=document.createElement("div");emblem.className="server-card-emblem";emblem.textContent=(server.name||"S").trim().charAt(0).toUpperCase();
+      const info=document.createElement("div");info.className="server-card-info";const title=document.createElement("div");title.className="server-card-title";const name=document.createElement("strong");name.textContent=server.name;const badge=document.createElement("span");badge.className="server-platform-badge";badge.textContent=server.platform||"Unknown";title.append(name,badge);if(server.featured){const featured=document.createElement("span");featured.className="server-featured-badge";featured.textContent="FEATURED";title.append(featured);}const meta=document.createElement("code");meta.className="server-address";meta.textContent=server.address;info.append(title,meta);
       const actions=document.createElement("div");actions.className="server-actions";
       const favorite=document.createElement("button");favorite.className="btn ghost small";favorite.textContent=server.favorite?"★ Favorited":"☆ Favorite";favorite.setAttribute("aria-pressed",String(!!server.favorite));
       favorite.onclick=()=>{const next=readServers();next[index]={...next[index],favorite:!next[index].favorite};saveServers(next);renderServers();};
@@ -2239,7 +2239,7 @@ hr{border:0;border-top:1px solid rgba(255,255,255,.09)}
       copy.onclick=async()=>{try{await navigator.clipboard.writeText(server.address);toast("Server address copied.");}catch(_){toast("Clipboard access was blocked by the browser.");}};
       const remove=document.createElement("button");remove.className="btn danger small";remove.textContent="Remove";
       remove.onclick=()=>{const next=readServers();next.splice(index,1);saveServers(next);renderServers();};
-      actions.append(favorite,copy,remove);row.append(info,actions);host.append(row);
+      actions.append(favorite,copy,remove);row.append(emblem,info,actions);host.append(row);
     });
   }
   ["serverSearch","serverFilter","serverSort"].forEach(id=>$(id)?.addEventListener(id==="serverSearch"?"input":"change",renderServers));
@@ -2350,7 +2350,7 @@ hr{border:0;border-top:1px solid rgba(255,255,255,.09)}
   }
   async function searchModrinth(){
     const token=++modrinthRequest,query=$("modrinthSearch").value.trim(),type=$("modrinthType").value;
-    const host=$("modrinthResults");host.replaceChildren();$("modrinthStatus").textContent="Searching Modrinth…";$("modrinthCount").textContent="";
+    const host=$("modrinthResults");host.replaceChildren();$("modrinthStatus").textContent="Searching Minecraft mods…";$("modrinthCount").textContent="";
     const loadingNote=modrinthNode("p","muted","Checking mod releases…");
     host.append(loadingNote);
     try{
@@ -2359,7 +2359,7 @@ hr{border:0;border-top:1px solid rgba(255,255,255,.09)}
       if(!response.ok)throw new Error("Modrinth search returned HTTP "+response.status);
       const data=await response.json();if(token!==modrinthRequest)return;
       const projects=(data.hits||[]).slice(0,12);
-      const versionResults=await Promise.all(projects.map(async project=>{try{const vr=await fetchWithTimeout(MODRINTH_API+"/project/"+encodeURIComponent(project.project_id)+"/version",{mode:"cors"},5000);if(!vr.ok)return null;const versions=await vr.json();const modVersions=versions.map(version=>({...version,files:(version.files||[]).filter(file=>(file.filename||"").toLowerCase().endsWith(".zip"))})).filter(version=>version.files.length);return zipVersions.length?{project,versions:zipVersions}:null;}catch(_){return null;}}));
+      const versionResults=await Promise.all(projects.map(async project=>{try{const vr=await fetchWithTimeout(MODRINTH_API+"/project/"+encodeURIComponent(project.project_id)+"/version",{mode:"cors"},5000);if(!vr.ok)return null;const versions=await vr.json();const modVersions=versions.filter(version=>(version.files||[]).length>0);return modVersions.length?{project,versions:modVersions}:null;}catch(_){return null;}}));
       if(token!==modrinthRequest)return;const entries=versionResults.filter(Boolean);host.replaceChildren();
       if(!entries.length)host.append(modrinthNode("p","muted","No mod releases found. Try another search."));
       entries.forEach(({project,versions})=>{
