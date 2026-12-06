@@ -1812,7 +1812,7 @@ body.theme-solarflare .toast{color:#fff0d9;background:linear-gradient(145deg,#3a
       // A faint, slowly rotating orbital arc adds depth without competing with the UI.
       ctx.save();ctx.translate(cx,cy);ctx.rotate(-ts*.000035);
       ctx.beginPath();ctx.ellipse(0,0,base*2.45,base*.7,-.18,.25,Math.PI*1.45);
-      ctx.strokeStyle="rgba("+accent+",.12)";ctx.lineWidth:.8*dpr;ctx.stroke();ctx.restore();
+      ctx.strokeStyle="rgba("+accent+",.12)";ctx.lineWidth=.8*dpr;ctx.stroke();ctx.restore();
     }
     function drawStill() {
       ctx.fillStyle=themeBg;ctx.fillRect(0,0,w,h);wash(t);drawRings(t);
