@@ -1107,6 +1107,21 @@ body.interface-cyber .nav a.active,body.interface-midnight .nav a.active,body.in
 #themeStyle option[value="retro"]{color:#baff9b!important;-webkit-text-fill-color:#baff9b!important}
 #themeStyle option[value="bevel"]{color:#ffe0a8!important;-webkit-text-fill-color:#ffe0a8!important}
 #themeStyle option[value="translucent"]{color:#a8edff!important;-webkit-text-fill-color:#a8edff!important}
+
+/* Owner-exclusive Outline Sovereign: crisp layered outlines with restrained motion. */
+body.interface-outlineplus{--outline-edge:color-mix(in srgb,var(--accent) 78%,white 10%);--outline-soft:color-mix(in srgb,var(--accent) 24%,transparent);}
+body.interface-outlineplus .panel,body.interface-outlineplus .setting,body.interface-outlineplus .feature-card,body.interface-outlineplus .server-entry,body.interface-outlineplus .theme-control,body.interface-outlineplus .modal,body.interface-outlineplus .dropdown-menu{background:linear-gradient(145deg,color-mix(in srgb,var(--panel) 94%,var(--accent) 6%),var(--bg))!important;border:1px solid var(--outline-edge)!important;border-radius:13px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.075),0 0 0 1px rgba(0,0,0,.24),0 12px 30px rgba(0,0,0,.24),0 0 20px var(--outline-soft)!important;}
+body.interface-outlineplus .nav a,body.interface-outlineplus .btn,body.interface-outlineplus input:not([type=file]),body.interface-outlineplus select,body.interface-outlineplus textarea{border:1px solid color-mix(in srgb,var(--accent) 66%,var(--line))!important;border-radius:9px!important;background:color-mix(in srgb,var(--panel) 90%,var(--bg))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.045)!important;}
+body.interface-outlineplus .nav a{position:relative;transition:border-color .18s ease,background .18s ease,transform .18s ease;}
+body.interface-outlineplus .nav a.active{border-color:var(--accent-hi)!important;background:linear-gradient(100deg,color-mix(in srgb,var(--accent) 22%,var(--panel)),var(--panel))!important;box-shadow:inset 3px 0 0 var(--accent-hi),0 0 18px var(--outline-soft)!important;color:var(--text)!important;}
+body.interface-outlineplus .btn:hover,body.interface-outlineplus .nav a:hover{border-color:var(--accent-hi)!important;background:color-mix(in srgb,var(--accent) 16%,var(--panel))!important;transform:translateY(-1px);}
+body.interface-outlineplus .btn:focus-visible,body.interface-outlineplus .nav a:focus-visible,body.interface-outlineplus input:focus-visible,body.interface-outlineplus select:focus-visible,body.interface-outlineplus textarea:focus-visible{outline:2px solid var(--accent-hi)!important;outline-offset:3px;}
+body.interface-outlineplus .btn.primary,body.interface-outlineplus .btn.danger,body.interface-outlineplus .play{border-color:var(--accent-hi)!important;box-shadow:0 0 0 1px var(--outline-soft),0 0 18px var(--outline-soft)!important;}
+body.interface-outlineplus .panel h2,body.interface-outlineplus .panel h3,body.interface-outlineplus .s-title{letter-spacing:.015em;text-shadow:0 0 16px var(--outline-soft);}
+body.interface-outlineplus hr{border:0;border-top:1px solid color-mix(in srgb,var(--accent) 42%,var(--line));}
+body.interface-outlineplus .muted{color:color-mix(in srgb,var(--muted) 88%,var(--text));}
+@media(max-width:720px){body.interface-outlineplus .panel,body.interface-outlineplus .setting,body.interface-outlineplus .feature-card{border-radius:11px!important;box-shadow:0 8px 22px rgba(0,0,0,.22)!important;}body.interface-outlineplus .nav a{min-height:42px;}}
+@media(prefers-reduced-motion:reduce){body.interface-outlineplus .nav a,body.interface-outlineplus .btn{transition:none!important;}}
 </style>
 </head>
 <body>
@@ -1414,7 +1429,7 @@ body.interface-cyber .nav a.active,body.interface-midnight .nav a.active,body.in
           </label>
           <label class="theme-control">Accent colour <input id="themeAccent" type="color" value="#e5192d"></label>
           <label class="theme-control">Interface style
-            <select id="themeStyle"><option value="glass">Glass</option><option value="solid">Solid</option><option value="minimal">Minimal</option><option value="acrylic">Acrylic</option><option value="neon">Neon Edge</option><option value="flat">Flat</option><option value="cyber">Cyberpunk</option><option value="midnight">Midnight</option><option value="outline">Outline</option><option value="soft">Soft Rounded</option><option value="compact">Compact</option><option value="retro">Retro Terminal</option><option value="bevel">Beveled</option><option value="translucent">Deep Translucent</option></select>
+            <select id="themeStyle"><option value="glass">Glass</option><option value="solid">Solid</option><option value="minimal">Minimal</option><option value="acrylic">Acrylic</option><option value="neon">Neon Edge</option><option value="flat">Flat</option><option value="cyber">Cyberpunk</option><option value="midnight">Midnight</option><option value="outline">Outline</option><option value="outlineplus" hidden>Outline Sovereign · OWNER</option><option value="soft">Soft Rounded</option><option value="compact">Compact</option><option value="retro">Retro Terminal</option><option value="bevel">Beveled</option><option value="translucent">Deep Translucent</option></select>
           </label>
           <label class="theme-control">Background image (optional) <input id="themeBackground" type="file" accept="image/png,image/jpeg,image/webp"></label>
         </div>
@@ -1898,7 +1913,7 @@ body.interface-cyber .nav a.active,body.interface-midnight .nav a.active,body.in
     root.style.setProperty("--panel-2",settings.themeStyle==="solid"?preset.panel:(preset.panel+"ee"));
     root.style.setProperty("--theme-panel","color-mix(in srgb,"+preset.panel+" 78%,"+accent+" 22%)");
     root.style.setProperty("--theme-line",preset.line);
-    ["glass","solid","minimal","acrylic","neon","flat","cyber","midnight","outline","soft","compact","retro","bevel","translucent"].forEach(style=>document.body.classList.toggle("interface-"+style,settings.themeStyle===style));
+    const ownerInterfaceStyles=["outlineplus"]; if(ownerInterfaceStyles.includes(settings.themeStyle)&&!isAbyssOwner)settings.themeStyle="glass"; const activeInterfaceStyle=settings.themeStyle||"glass"; ["glass","solid","minimal","acrylic","neon","flat","cyber","midnight","outline","outlineplus","soft","compact","retro","bevel","translucent"].forEach(style=>document.body.classList.toggle("interface-"+style,activeInterfaceStyle===style));
     document.body.classList.toggle("theme-solid",settings.themeStyle==="solid");
     document.body.classList.toggle("theme-minimal",settings.themeStyle==="minimal");
     root.style.setProperty("--line",preset.line);
@@ -1917,11 +1932,11 @@ body.interface-cyber .nav a.active,body.interface-midnight .nav a.active,body.in
     document.body.classList.toggle("theme-solarflare",selectedTheme==="solarflare");
     if(ui.theme)ui.theme.value=selectedTheme;
     if(ui.accent)ui.accent.value=accent;
-    if(ui.themeStyle)ui.themeStyle.value=settings.themeStyle||"glass";
+    if(ui.themeStyle){const ownerStyle=ui.themeStyle.querySelector('option[value="outlineplus"]');if(ownerStyle)ownerStyle.hidden=!isAbyssOwner;ui.themeStyle.value=settings.themeStyle||"glass";}
   }
   ui.theme?.addEventListener("change",()=>{if(["solarflare","rainbow","aurora","neonrainbow"].includes(ui.theme.value)&&!isAbyssOwner){ui.theme.value="abyss";toast("That theme is owner-exclusive.");return;}settings.theme=ui.theme.value;saveSettings();applyTheme();});
   ui.accent?.addEventListener("input",()=>{settings.theme="custom";settings.accent=ui.accent.value;saveSettings();applyTheme();});
-  ui.themeStyle?.addEventListener("change",()=>{settings.themeStyle=ui.themeStyle.value;saveSettings();applyTheme();});
+  ui.themeStyle?.addEventListener("change",()=>{if(ui.themeStyle.value==="outlineplus"&&!isAbyssOwner){ui.themeStyle.value="glass";toast("Outline Sovereign is owner-exclusive.");return;}settings.themeStyle=ui.themeStyle.value;saveSettings();applyTheme();});
   ui.themeBackground?.addEventListener("change",async()=>{
     const file=ui.themeBackground.files?.[0];if(!file)return;
     if(file.size>1.5*1024*1024){toast("Choose an image smaller than 1.5 MB.");ui.themeBackground.value="";return;}
@@ -2721,6 +2736,7 @@ body.interface-cyber .nav a.active,body.interface-midnight .nav a.active,body.in
     if(profileResult.error) throw new Error("Profile: "+profileResult.error.message);
     const profile=profileResult.data;
     isAbyssOwner=String(profile?.username||"").toLowerCase()==="bentley";
+    const outlineSovereignOption=ui.themeStyle?.querySelector('option[value="outlineplus"]');if(outlineSovereignOption)outlineSovereignOption.hidden=!isAbyssOwner;if(!isAbyssOwner&&settings.themeStyle==="outlineplus"){settings.themeStyle="glass";saveSettings();}
     ["solarflare","rainbow","aurora","neonrainbow"].forEach(value=>{const option=ui.theme?.querySelector('option[value="'+value+'"]');if(option)option.hidden=!isAbyssOwner;});
     if(!isAbyssOwner&&["solarflare","rainbow","aurora","neonrainbow"].includes(settings.theme)){settings.theme="abyss";saveSettings();}
     applyTheme();
