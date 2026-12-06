@@ -1745,9 +1745,29 @@ body.interface-outlineplus .btn-row{gap:11px!important;}
       updateInstallButton();
       return;
     }
-    const message = /iphone|ipad|ipod/i.test(navigator.userAgent)
-      ? "To install: tap Share, then Add to Home Screen."
-      : "Open your browser menu and choose Install app or Add to Home Screen. On iPhone, use Share → Add to Home Screen.";
+    const ua = navigator.userAgent;
+    const isOpera = /OPR\//i.test(ua) || /Opera GX/i.test(ua);
+    const isMobile = /android|iphone|ipad|ipod/i.test(ua);
+    if (isOpera && !isMobile && /windows/i.test(ua)) {
+      // Opera GX desktop may not expose the native PWA install prompt.
+      // Offer a Windows Internet Shortcut fallback that opens Abyss in Opera GX.
+      const newline = String.fromCharCode(13, 10);
+      const shortcut = "[InternetShortcut]" + newline + "URL=" + location.origin + location.pathname + newline;
+      const blob = new Blob([shortcut], { type: "application/internet-shortcut" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "Abyss Client.url";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      showAppToast("Abyss shortcut downloaded. Open it to launch Abyss in Opera GX. This is a browser shortcut, not a separate app window.");
+      return;
+    }
+    const message = isMobile
+      ? "To add Abyss in Opera GX, open the browser menu and choose Add to Home screen (if available)."
+      : "Your browser did not provide an install prompt. Use its Install app or Add to Home Screen option if available.";
     showAppToast(message);
   });
   updateInstallButton();
