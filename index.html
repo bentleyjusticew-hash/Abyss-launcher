@@ -1256,6 +1256,7 @@ body.interface-outlineplus .btn-row{gap:11px!important;}
     <a href="#modrinth" data-link="modrinth" data-icon="◇" title="Mods">Mods</a>
     <a href="#social" data-link="social" data-icon="♧" title="Friends & Chat">Friends & Chat</a>
     <a href="#admin" data-link="admin" data-icon="◆" title="Admin Control Center" hidden id="adminNav">Admin</a>
+    <a href="#ai" data-link="ai" data-icon="✦" title="Abyss AI" hidden id="aiNav">Abyss AI</a>
     <a href="#settings" data-link="settings" data-icon="⚙" title="Settings">Settings</a>
     <a href="#about" data-link="about" data-icon="ⓘ" title="About">About</a>
     <a href="#help" data-link="help" data-icon="?" title="Help">Help</a>
@@ -1497,6 +1498,17 @@ body.interface-outlineplus .btn-row{gap:11px!important;}
     <div class="panel" style="margin-top:16px"><div class="server-list-head"><h3 style="margin:0">Player directory &amp; moderation</h3><button class="btn ghost small" id="adminRefresh" type="button">Refresh</button></div><p class="muted">Warn, timeout, ban, or unban accounts. Actions are recorded in the moderation log. Bans apply to Abyss Social; they do not automatically ban someone from a Minecraft server.</p><div id="adminPlayers" class="social-list" style="margin-top:12px">Loading…</div></div>
     <div class="panel" style="margin-top:16px"><h3 style="margin:0 0 10px">Ban appeals</h3><div id="adminAppeals" class="social-list">Loading…</div></div><div class="panel" style="margin-top:16px"><h3 style="margin:0 0 10px">Community server moderation</h3><div id="adminServers" class="social-list">Loading…</div></div>
     <p id="adminMessage" class="muted" role="status" style="margin-top:12px"></p>
+  </section>
+
+  <!-- OWNER-ONLY AI -->
+  <section class="page" data-page="ai" hidden>
+    <h2 class="page-title">Abyss AI</h2>
+    <p class="muted">Private AI assistant for authorized Abyss administrators. Requests use a protected server function; your OpenAI key is never stored in this page.</p>
+    <div class="panel" style="margin-top:16px">
+      <div id="aiMessages" class="chat-messages" style="min-height:240px;max-height:52vh;overflow:auto" aria-live="polite"><p class="muted">Abyss AI is ready. Ask about launcher development, Eaglercraft, troubleshooting, or community management.</p></div>
+      <form id="aiForm" class="chat-compose" style="margin-top:14px"><input id="aiInput" maxlength="6000" autocomplete="off" placeholder="Ask Abyss AI…" aria-label="Message Abyss AI" required><button class="btn small" id="aiSend" type="submit">Send</button></form>
+      <p id="aiStatus" class="muted" role="status" style="margin-top:10px">Waiting for a message.</p>
+    </div>
   </section>
 
   <!-- SETTINGS -->
@@ -1776,7 +1788,7 @@ body.interface-outlineplus .btn-row{gap:11px!important;}
     let id = (location.hash || "#home").slice(1);
     if (!pages.some((p) => p.dataset.page === id)) id = "home";
     if (isAbyssRestricted) { id = "social"; if(location.hash!=="#social") history.replaceState(null,"","#social"); }
-    if (id === "admin" && !isAbyssAdmin) { id = "social"; history.replaceState(null, "", "#social"); }
+    if ((id === "admin" || id === "ai") && !isAbyssAdmin) { id = "social"; history.replaceState(null, "", "#social"); }
     pages.forEach((p) => (p.hidden = p.dataset.page !== id));
     links.forEach((a) => { a.classList.toggle("active", a.dataset.link === id); a.toggleAttribute("aria-current", a.dataset.link === id); });
     closeMenu();
@@ -2800,7 +2812,7 @@ body.interface-outlineplus .btn-row{gap:11px!important;}
   let isAbyssOwner = false;
   async function checkLauncherAdmin() {
     isAbyssAdmin = false;
-    const navItem=$("adminNav"); if(navItem) navItem.hidden=true;
+    const navItem=$("adminNav"), aiItem=$("aiNav"); if(navItem) navItem.hidden=true; if(aiItem) aiItem.hidden=true;
     if(!sb||!sbUser)return false;
     const adminResult=await sb.rpc("abyss_is_admin");
     if(!adminResult || !("data" in adminResult)){ $("adminMessage").textContent="Admin check returned no response from Supabase."; return false; }
@@ -2808,6 +2820,7 @@ body.interface-outlineplus .btn-row{gap:11px!important;}
     if(error){$("adminMessage").textContent="Admin check failed: "+error.message;return false;}
     isAbyssAdmin=data===true;
     if(navItem)navItem.hidden=!isAbyssAdmin;
+    if(aiItem)aiItem.hidden=!isAbyssAdmin;
     return isAbyssAdmin;
   }
   async function loadLauncherAdmin() {
@@ -2857,6 +2870,24 @@ body.interface-outlineplus .btn-row{gap:11px!important;}
     else servers.forEach(s=>{const row=document.createElement("div");row.className="server-entry";const info=document.createElement("div");const name=document.createElement("strong");name.textContent=s.name||"Unnamed server";const meta=document.createElement("small");meta.textContent=(s.address||"No address")+" · "+(s.platform||"Unknown platform");info.append(name,meta);const remove=document.createElement("button");remove.className="btn danger small";remove.type="button";remove.textContent="Remove listing";remove.onclick=async()=>{if(!confirm("Remove this community server listing?"))return;const {error}=await sb.from("community_servers").delete().eq("id",s.id);if(error){$("adminMessage").textContent=error.message;return;}await loadLauncherAdmin();};row.append(info,remove);serverHost.append(row);});
   }
   $("adminRefresh").onclick=()=>loadLauncherAdmin();
+
+  /* ---------- Owner-only Abyss AI ---------- */
+  const aiHistory=[];
+  function addAiMessage(role,content){
+    const host=$("aiMessages");
+    if(host.children.length===1 && host.firstElementChild.tagName==="P" && host.firstElementChild.classList.contains("muted")) host.replaceChildren();
+    const item=document.createElement("div");item.style.cssText="padding:10px 12px;margin:8px 0;border:1px solid var(--line);border-radius:10px;background:"+(role==="user"?"rgba(229,25,45,.09)":"rgba(255,255,255,.035)")+";white-space:pre-wrap;overflow-wrap:anywhere";
+    const label=document.createElement("strong");label.textContent=role==="user"?"You":"Abyss AI";label.style.display="block";label.style.marginBottom="4px";
+    const body=document.createElement("div");body.textContent=content;item.append(label,body);host.append(item);host.scrollTop=host.scrollHeight;
+  }
+  $("aiForm").addEventListener("submit",async event=>{
+    event.preventDefault();const input=$("aiInput"),send=$("aiSend"),message=input.value.trim();if(!message)return;
+    if(!sb||!sbUser||!isAbyssAdmin){$("aiStatus").textContent="Sign in with an authorized Abyss administrator account first.";return;}
+    addAiMessage("user",message);aiHistory.push({role:"user",content:message});input.value="";send.disabled=true;$("aiStatus").textContent="Abyss AI is thinking…";
+    try{const {data,error}=await sb.functions.invoke("abyss-ai",{body:{messages:aiHistory.slice(-20)}});if(error)throw error;const reply=String(data?.reply||"").trim();if(!reply)throw new Error("The AI service returned an empty response.");aiHistory.push({role:"assistant",content:reply});if(aiHistory.length>20)aiHistory.splice(0,aiHistory.length-20);addAiMessage("assistant",reply);$("aiStatus").textContent="Connected to Abyss AI.";}
+    catch(error){$("aiStatus").textContent="Abyss AI is not configured or could not respond: "+(error?.message||String(error));aiHistory.pop();}
+    finally{send.disabled=false;input.focus();}
+  });
   async function onSocialSession(session) {
     if(!session?.user?.id) throw new Error("Signed-in session has no user ID.");
     sbUser=session.user;
@@ -3052,7 +3083,7 @@ body.interface-outlineplus .btn-row{gap:11px!important;}
   }
   $("voiceEnd").onclick=()=>endVoiceCall(true);
 
-    $("sbSignOut").onclick=async()=>{await endVoiceCall(false);if(sb)await sb.auth.signOut();sbUser=null;isAbyssAdmin=false;if($("adminNav"))$("adminNav").hidden=true;clearInterval(presenceTimer);if(voiceChannel){sb.removeChannel(voiceChannel);voiceChannel=null;}$("socialApp").hidden=true;$("socialSetup").hidden=false;sbStatus("Signed out.");renderAuthControls();await loadCommunityServers();};
+    $("sbSignOut").onclick=async()=>{await endVoiceCall(false);if(sb)await sb.auth.signOut();sbUser=null;isAbyssAdmin=false;if($("adminNav"))$("adminNav").hidden=true;if($("aiNav"))$("aiNav").hidden=true;clearInterval(presenceTimer);if(voiceChannel){sb.removeChannel(voiceChannel);voiceChannel=null;}$("socialApp").hidden=true;$("socialSetup").hidden=false;sbStatus("Signed out.");renderAuthControls();await loadCommunityServers();};
   async function initSocial(){
     try {
       await connectSupabase(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
