@@ -1415,7 +1415,6 @@ body.interface-outlineplus .btn-row{gap:11px!important;}
     <div class="panel">
       <form id="modrinthSearchForm" class="modrinth-tools">
         <input id="modrinthSearch" type="search" maxlength="100" placeholder="Search mods… (Sodium, Iris, Xaero’s Map)" aria-label="Search Minecraft projects">
-        <select id="modrinthSource" aria-label="Choose project source"><option value="modrinth">Modrinth</option><option value="curseforge">CurseForge</option></select>
         <select id="modrinthCategory" aria-label="Choose project category">
           <option value="mod">Mods</option><option value="resourcepack">Resource Packs</option><option value="shader">Shaders</option><option value="modpack">Modpacks</option><option value="datapack">Data Packs</option><option value="plugin">Plugins</option>
         </select>
@@ -2592,16 +2591,6 @@ body.interface-outlineplus .btn-row{gap:11px!important;}
     else $("modrinthStatus").textContent="Loading the next page…";
     const loadingNote=modrinthNode("p","muted",loadMore?"Loading more projects…":"Checking project releases…");
     host.append(loadingNote);
-    if($("modrinthSource").value==="curseforge"){
-      if(loadMore){loadingNote.remove();return;}
-      const cfQuery=$("modrinthSearch").value.trim();
-      const categoryPath=category==="mod"?"mc-mods":category==="resourcepack"?"texture-packs":category==="shader"?"shaders":category==="modpack"?"modpacks":category==="datapack"?"data-packs":"mc-mods";
-      const url="https://www.curseforge.com/minecraft/search?class="+encodeURIComponent(categoryPath)+"&search="+encodeURIComponent(cfQuery);
-      host.replaceChildren();
-      host.append(modrinthNode("p","muted","CurseForge search opens on CurseForge. Its downloadable catalog API requires an authorized API key, so Abyss cannot display live CurseForge results directly yet."));
-      const link=modrinthNode("a","btn","Search "+$("modrinthCategory").selectedOptions[0].text+" on CurseForge ↗");link.href=url;link.target="_blank";link.rel="noopener noreferrer";host.append(link);
-      $("modrinthStatus").textContent="CurseForge search ready.";$("modrinthCount").textContent="External search";return;
-    }
     try{
       const pageSize=50,params=new URLSearchParams({limit:String(pageSize),offset:String(modrinthOffset),index:"relevance"});
       const searchQuery=type==="eagler"?(query?query+" Eaglercraft":"Eaglercraft"):query;
@@ -2650,7 +2639,6 @@ body.interface-outlineplus .btn-row{gap:11px!important;}
   $("modrinthSearchForm").addEventListener("submit",e=>{e.preventDefault();modrinthAutoStarted=true;searchModrinth();});
   let modrinthDebounce;$("modrinthType").addEventListener("change",()=>{modrinthAutoStarted=true;searchModrinth();});
   $("modrinthCategory").addEventListener("change",()=>{$("modrinthType").disabled=false;const isMod=$("modrinthCategory").value==="mod";$("modrinthSearch").placeholder=isMod?"Search mods… (Sodium, Iris, Xaero’s Map)":"Search "+$("modrinthCategory").selectedOptions[0].text.toLowerCase()+"…";modrinthAutoStarted=true;searchModrinth();});
-  $("modrinthSource").addEventListener("change",()=>{modrinthAutoStarted=true;searchModrinth();});
   $("modrinthSearch").addEventListener("input",()=>{modrinthAutoStarted=true;clearTimeout(modrinthDebounce);modrinthDebounce=setTimeout(searchModrinth,450);});
 
   /* ---------- Multi-client library ---------- */
