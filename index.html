@@ -1022,27 +1022,35 @@ hr{border:0;border-top:1px solid rgba(255,255,255,.09)}
 .server-empty{display:grid;justify-items:center;text-align:center;gap:8px;padding:34px 16px;border:1px dashed var(--line);border-radius:15px;color:var(--muted)}
 @media(max-width:720px){.server-form{grid-template-columns:1fr}.server-card{grid-template-columns:44px minmax(0,1fr);gap:12px}.server-card-emblem{width:42px;height:42px}.server-card .server-actions{grid-column:1/-1;justify-content:flex-start}.server-card .server-actions .btn{flex:1}}
 
-/* Theme Studio: keep preset dropdown readable before hover/focus */
+/* Theme Studio: preset picker follows the active theme */
 #themePreset,
 .theme-control select#themePreset{
-  color:#f4f1f5 !important;
-  background-color:#101016 !important;
-  border:1px solid var(--theme-line,#3a252b) !important;
+  color:var(--text,#f4f1f5) !important;
+  background:linear-gradient(135deg,
+    color-mix(in srgb,var(--accent,#e5192d) 17%,var(--panel,#101016)),
+    var(--panel-2,var(--panel,#101016))) !important;
+  border:1px solid color-mix(in srgb,var(--accent,#e5192d) 72%,var(--theme-line,#3a252b)) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 0 16px color-mix(in srgb,var(--accent,#e5192d) 16%,transparent);
   color-scheme:dark;
-  -webkit-text-fill-color:#f4f1f5;
+  -webkit-text-fill-color:var(--text,#f4f1f5);
+  transition:background .2s ease,border-color .2s ease,box-shadow .2s ease;
 }
 #themePreset option,
 .theme-control select#themePreset option{
-  color:#f4f1f5 !important;
-  background:#101016 !important;
-  -webkit-text-fill-color:#f4f1f5;
+  color:var(--text,#f4f1f5) !important;
+  background-color:var(--panel,#101016) !important;
+  -webkit-text-fill-color:var(--text,#f4f1f5);
 }
 #themePreset option:checked{
   color:#fff !important;
-  background:#29202a !important;
+  background-color:var(--accent-deep,var(--accent,#e5192d)) !important;
+}
+#themePreset:hover{
+  border-color:var(--accent-hi,var(--accent,#e5192d)) !important;
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--accent,#e5192d) 16%,transparent),0 0 22px color-mix(in srgb,var(--accent,#e5192d) 24%,transparent);
 }
 #themePreset:focus-visible{
-  outline:2px solid var(--accent,#e5192d);
+  outline:2px solid var(--accent-hi,var(--accent,#e5192d));
   outline-offset:2px;
 }
 
