@@ -256,7 +256,7 @@ input[type=range]{width:150px;accent-color:var(--red)}
 .gx-catalog-badge{align-self:flex-start;padding:3px 7px;border-radius:99px;background:#35121a;color:#ff9aa5;font-size:.68rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
 .gx-catalog-note{margin:14px 0 0}
 @media(max-width:520px){.gx-catalog-tools{grid-template-columns:1fr}.gx-catalog-head{flex-direction:column}}
-/* Server browser and Modrinth ZIP catalogue */
+/* Server browser and Modrinth mods catalogue */
 .server-form{display:grid;grid-template-columns:1fr 1.3fr 1fr auto;gap:10px;align-items:end}
 .server-form label{display:grid;gap:6px;color:var(--muted);font-size:.86rem}
 .server-form input,.server-form select,.modrinth-tools input,.modrinth-tools select{width:100%;min-width:0;background:#09090e;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:11px 12px;font:inherit}
@@ -1011,6 +1011,16 @@ hr{border:0;border-top:1px solid rgba(255,255,255,.09)}
   .feature-card,.btn,.nav a,.brand,.file-box,.play:after{transition:none!important}
   .feature-card:hover,.btn:hover,.nav a:hover,.brand:hover,.file-box:hover{transform:none!important}
 }
+
+/* ABYSS SERVER BROWSER REFINEMENT */
+.server-form{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.server-form>button{justify-self:start}
+.server-card{display:grid;grid-template-columns:54px minmax(0,1fr) auto;align-items:center;gap:16px;padding:17px;margin-bottom:10px;border-radius:15px;background:linear-gradient(115deg,rgba(255,255,255,.045),rgba(255,255,255,.012));border-color:rgba(255,255,255,.1);transition:transform .18s,border-color .18s}
+.server-card:hover{transform:translateY(-2px);border-color:var(--accent);background:rgba(255,255,255,.045)}
+.server-card-emblem{width:52px;height:52px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(145deg,var(--accent),#17171e);border:1px solid var(--line);font:800 1.25rem var(--display);color:var(--text)}
+.server-card-info{min-width:0;display:grid;gap:7px}.server-card-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.server-platform-badge,.server-featured-badge{padding:4px 8px;border-radius:99px;font-size:.67rem;font-weight:800;text-transform:uppercase;background:rgba(255,255,255,.08);color:var(--text);border:1px solid var(--line)}
+.server-featured-badge{background:rgba(255,190,80,.12);border-color:rgba(255,190,80,.35);color:#ffd28a}.server-address{width:fit-content;max-width:100%;overflow-wrap:anywhere;color:var(--muted);font-size:.82rem;background:rgba(0,0,0,.2);padding:5px 8px;border-radius:7px}.server-card-info small{color:var(--muted);font-size:.72rem}
+.server-empty{display:grid;justify-items:center;text-align:center;gap:8px;padding:34px 16px;border:1px dashed var(--line);border-radius:15px;color:var(--muted)}
+@media(max-width:720px){.server-form{grid-template-columns:1fr}.server-card{grid-template-columns:44px minmax(0,1fr);gap:12px}.server-card-emblem{width:42px;height:42px}.server-card .server-actions{grid-column:1/-1;justify-content:flex-start}.server-card .server-actions .btn{flex:1}}
 </style>
 </head>
 <body>
@@ -2344,12 +2354,12 @@ hr{border:0;border-top:1px solid rgba(255,255,255,.09)}
     const loadingNote=modrinthNode("p","muted","Checking mod releases…");
     host.append(loadingNote);
     try{
-      const params=new URLSearchParams({limit:"12",index:"relevance"});if(query)params.set("query",query);if(type!=="all")params.set("facets",JSON.stringify([["project_type:"+type]]));
+      const params=new URLSearchParams({limit:"12",index:"relevance"});if(query)params.set("query",query);const facets=[["project_type:mod"]];if(type!=="all")facets.push(["categories:"+type]);params.set("facets",JSON.stringify(facets));
       const response=await fetchWithTimeout(MODRINTH_API+"/search?"+params.toString(),{method:"GET",mode:"cors",cache:"no-store"},8000);
       if(!response.ok)throw new Error("Modrinth search returned HTTP "+response.status);
       const data=await response.json();if(token!==modrinthRequest)return;
       const projects=(data.hits||[]).slice(0,12);
-      const versionResults=await Promise.all(projects.map(async project=>{try{const vr=await fetchWithTimeout(MODRINTH_API+"/project/"+encodeURIComponent(project.project_id)+"/version",{mode:"cors"},5000);if(!vr.ok)return null;const versions=await vr.json();const zipVersions=versions.map(version=>({...version,files:(version.files||[]).filter(file=>(file.filename||"").toLowerCase().endsWith(".zip"))})).filter(version=>version.files.length);return zipVersions.length?{project,versions:zipVersions}:null;}catch(_){return null;}}));
+      const versionResults=await Promise.all(projects.map(async project=>{try{const vr=await fetchWithTimeout(MODRINTH_API+"/project/"+encodeURIComponent(project.project_id)+"/version",{mode:"cors"},5000);if(!vr.ok)return null;const versions=await vr.json();const modVersions=versions.map(version=>({...version,files:(version.files||[]).filter(file=>(file.filename||"").toLowerCase().endsWith(".zip"))})).filter(version=>version.files.length);return zipVersions.length?{project,versions:zipVersions}:null;}catch(_){return null;}}));
       if(token!==modrinthRequest)return;const entries=versionResults.filter(Boolean);host.replaceChildren();
       if(!entries.length)host.append(modrinthNode("p","muted","No mod releases found. Try another search."));
       entries.forEach(({project,versions})=>{
@@ -2361,7 +2371,7 @@ hr{border:0;border-top:1px solid rgba(255,255,255,.09)}
         card.addEventListener("click",()=>openModrinthProject(project,versions));card.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();openModrinthProject(project,versions);}});
         host.append(card);
       });
-      $("modrinthStatus").textContent="Select a project to open its details and ZIP downloads."; $("modrinthCount").textContent=entries.length+" project"+(entries.length===1?"":"s");
+      $("modrinthStatus").textContent="Select a mod to view versions, loaders and downloads."; $("modrinthCount").textContent=entries.length+" project"+(entries.length===1?"":"s");
     }catch(error){
       if(token!==modrinthRequest)return;const message=error&&error.message?error.message:"Unknown network error";$("modrinthStatus").textContent="Modrinth API request failed: "+message;
       const note=modrinthNode("p","muted","The browser could not reach the Modrinth API. This can happen if the network, browser privacy settings, an extension, or the API is blocking the request.");
