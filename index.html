@@ -2884,7 +2884,7 @@ body.interface-outlineplus .btn-row{gap:11px!important;}
     event.preventDefault();const input=$("aiInput"),send=$("aiSend"),message=input.value.trim();if(!message)return;
     if(!sb||!sbUser||!isAbyssAdmin){$("aiStatus").textContent="Sign in with an authorized Abyss administrator account first.";return;}
     addAiMessage("user",message);aiHistory.push({role:"user",content:message});input.value="";send.disabled=true;$("aiStatus").textContent="Abyss AI is thinking…";
-    try{const {data,error}=await sb.functions.invoke("abyss-ai",{body:{messages:aiHistory.slice(-20)}});if(error)throw error;const reply=String(data?.reply||"").trim();if(!reply)throw new Error("The AI service returned an empty response.");aiHistory.push({role:"assistant",content:reply});if(aiHistory.length>20)aiHistory.splice(0,aiHistory.length-20);addAiMessage("assistant",reply);$("aiStatus").textContent="Connected to Abyss AI.";}
+    try{const {data,error}=await sb.functions.invoke("quick-processor",{body:{messages:aiHistory.slice(-20)}});if(error)throw error;const reply=String(data?.reply||"").trim();if(!reply)throw new Error("The AI service returned an empty response.");aiHistory.push({role:"assistant",content:reply});if(aiHistory.length>20)aiHistory.splice(0,aiHistory.length-20);addAiMessage("assistant",reply);$("aiStatus").textContent="Connected to Abyss AI.";}
     catch(error){$("aiStatus").textContent="Abyss AI is not configured or could not respond: "+(error?.message||String(error));aiHistory.pop();}
     finally{send.disabled=false;input.focus();}
   });
