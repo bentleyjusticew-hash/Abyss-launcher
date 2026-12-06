@@ -1072,6 +1072,23 @@ hr{border:0;border-top:1px solid rgba(255,255,255,.09)}
   outline-offset:2px;
 }
 
+/* Interface style variants */
+body.interface-acrylic .panel,body.interface-acrylic .setting,body.interface-acrylic .nav a{backdrop-filter:blur(22px) saturate(155%);-webkit-backdrop-filter:blur(22px) saturate(155%);background-color:color-mix(in srgb,var(--panel) 76%,transparent);border-color:color-mix(in srgb,var(--accent) 34%,var(--line))}
+body.interface-neon .panel,body.interface-neon .setting,body.interface-neon .nav a.active{border-color:color-mix(in srgb,var(--accent) 78%,white 8%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 20%,transparent),0 0 18px color-mix(in srgb,var(--accent) 18%,transparent)}
+body.interface-flat .panel,body.interface-flat .setting,body.interface-flat .btn,body.interface-flat .nav a{box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body.interface-flat .panel{border-radius:7px}
+body.interface-acrylic .panel{box-shadow:0 12px 34px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.08)}
+/* Interface style picker follows the active theme */
+#themeStyle{color:var(--text,#f4f1f5)!important;background:linear-gradient(135deg,color-mix(in srgb,var(--accent,#e5192d) 28%,var(--bg,#08080c)),color-mix(in srgb,var(--accent-deep,var(--accent,#e5192d)) 22%,var(--panel-2,var(--panel,#101016))))!important;background-color:var(--panel-2,var(--panel,#101016))!important;border:1px solid color-mix(in srgb,var(--accent,#e5192d) 72%,var(--theme-line,#3a252b))!important;color-scheme:dark;-webkit-text-fill-color:var(--text,#f4f1f5);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 0 16px color-mix(in srgb,var(--accent,#e5192d) 16%,transparent)}
+#themeStyle option{background:var(--theme-panel,var(--panel,#101016))!important;color:var(--text,#f4f1f5)!important;-webkit-text-fill-color:var(--text,#f4f1f5)!important}
+#themeStyle option[value="glass"]{color:#dcecff!important;-webkit-text-fill-color:#dcecff!important}
+#themeStyle option[value="solid"]{color:#f4f4f4!important;-webkit-text-fill-color:#f4f4f4!important}
+#themeStyle option[value="minimal"]{color:#d8d8d8!important;-webkit-text-fill-color:#d8d8d8!important}
+#themeStyle option[value="acrylic"]{color:#a9f4e5!important;-webkit-text-fill-color:#a9f4e5!important}
+#themeStyle option[value="neon"]{color:#ffe09a!important;-webkit-text-fill-color:#ffe09a!important}
+#themeStyle option[value="flat"]{color:#e5d8ff!important;-webkit-text-fill-color:#e5d8ff!important}
+#themeStyle:hover{border-color:color-mix(in srgb,var(--accent,#e5192d) 72%,var(--theme-line,#3a252b))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 0 16px color-mix(in srgb,var(--accent,#e5192d) 16%,transparent)!important}
+#themeStyle:focus-visible{outline:2px solid var(--accent,#e5192d);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -1379,7 +1396,7 @@ hr{border:0;border-top:1px solid rgba(255,255,255,.09)}
           </label>
           <label class="theme-control">Accent colour <input id="themeAccent" type="color" value="#e5192d"></label>
           <label class="theme-control">Interface style
-            <select id="themeStyle"><option value="glass">Glass</option><option value="solid">Solid</option><option value="minimal">Minimal</option></select>
+            <select id="themeStyle"><option value="glass">Glass</option><option value="solid">Solid</option><option value="minimal">Minimal</option><option value="acrylic">Acrylic</option><option value="neon">Neon Edge</option><option value="flat">Flat</option></select>
           </label>
           <label class="theme-control">Background image (optional) <input id="themeBackground" type="file" accept="image/png,image/jpeg,image/webp"></label>
         </div>
@@ -1863,6 +1880,7 @@ hr{border:0;border-top:1px solid rgba(255,255,255,.09)}
     root.style.setProperty("--panel-2",settings.themeStyle==="solid"?preset.panel:(preset.panel+"ee"));
     root.style.setProperty("--theme-panel",preset.panel);
     root.style.setProperty("--theme-line",preset.line);
+    ["glass","solid","minimal","acrylic","neon","flat"].forEach(style=>document.body.classList.toggle("interface-"+style,settings.themeStyle===style));
     document.body.classList.toggle("theme-solid",settings.themeStyle==="solid");
     document.body.classList.toggle("theme-minimal",settings.themeStyle==="minimal");
     root.style.setProperty("--line",preset.line);
@@ -2880,7 +2898,7 @@ hr{border:0;border-top:1px solid rgba(255,255,255,.09)}
       if(data.theme&&!["abyss","void","ocean","ghost","toxic","galaxy","solarflare","rainbow","aurora","neonrainbow","custom"].includes(data.theme))throw new Error("Unknown theme preset.");
       if(data.accent&&!/^#[0-9a-f]{6}$/i.test(data.accent))throw new Error("Invalid accent colour.");
       if(data.themeBackground&&(!/^data:image\/(png|jpeg|webp);base64,/i.test(data.themeBackground)||data.themeBackground.length>1900000))throw new Error("The background image is invalid or too large.");
-      settings.theme=data.theme||"abyss";settings.accent=data.accent||"#e5192d";settings.themeStyle=["glass","solid","minimal"].includes(data.themeStyle)?data.themeStyle:"glass";settings.themeBackground=data.themeBackground||"";saveSettings();applySettings();toast("Theme imported.");
+      settings.theme=data.theme||"abyss";settings.accent=data.accent||"#e5192d";settings.themeStyle=["glass","solid","minimal","acrylic","neon","flat"].includes(data.themeStyle)?data.themeStyle:"glass";settings.themeBackground=data.themeBackground||"";saveSettings();applySettings();toast("Theme imported.");
     }catch(error){toast(error.message||"Could not import that theme.");}finally{$("themeImportFile").value="";}
   };
   /* ---------- Portable launcher backup ---------- */
