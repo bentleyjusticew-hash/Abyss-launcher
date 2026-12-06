@@ -424,6 +424,18 @@ body.theme-minimal .nav a.active{box-shadow:inset 3px 0 var(--accent);border-rad
 #authControls small{display:block;margin-top:5px}
 
 /* Owner-only spectrum themes */
+
+/* New owner-exclusive premium themes */
+body.theme-liquidgold .btn,body.theme-liquidgold .play{background:linear-gradient(110deg,#8a5b12,#d9a52e 35%,#fff0b5 52%,#c58a1b 72%,#8a5b12);background-size:220% 100%;animation:abyssSpectrumShift 8s linear infinite;color:#160f03}
+body.theme-liquidgold .panel,body.theme-liquidgold .topbar,body.theme-liquidgold .feature-card{border-color:rgba(255,215,112,.36);box-shadow:inset 0 1px 0 rgba(255,238,184,.12),0 12px 36px rgba(0,0,0,.28),0 0 24px rgba(217,165,46,.08)}
+body.theme-solareclipse .vignette{background-image:radial-gradient(circle at 50% 42%,rgba(226,213,255,.12) 0 8%,rgba(115,83,190,.13) 9% 20%,transparent 48%),radial-gradient(ellipse at 50% 100%,rgba(91,61,164,.22),transparent 60%),linear-gradient(180deg,rgba(4,3,12,.18),rgba(4,3,12,.72))}
+body.theme-solareclipse .btn,body.theme-solareclipse .play{background:linear-gradient(110deg,#39266e,#8065c7,#d6c6ff,#6650a8);background-size:220% 100%;animation:abyssSpectrumShift 11s linear infinite}
+body.theme-inferno .vignette{background-image:radial-gradient(ellipse at 18% 90%,rgba(255,74,28,.2),transparent 42%),radial-gradient(ellipse at 82% 100%,rgba(255,150,40,.14),transparent 45%),linear-gradient(180deg,rgba(12,3,2,.18),rgba(12,3,2,.64))}
+body.theme-inferno .btn,body.theme-inferno .play{background:linear-gradient(110deg,#9b160d,#ff4a1c,#ffb347,#ff4a1c);background-size:220% 100%;animation:abyssSpectrumShift 6s linear infinite}
+body.theme-prism .btn,body.theme-prism .play{background:linear-gradient(110deg,#a66bff,#65eaff,#7dffa9,#ffe36b,#ff68c9,#a66bff);background-size:240% 100%;animation:abyssSpectrumShift 8s linear infinite}
+body.theme-prism .panel,body.theme-prism .topbar,body.theme-prism .feature-card{border-color:transparent;background-image:linear-gradient(var(--panel),var(--panel)),linear-gradient(115deg,#a66bff,#65eaff,#7dffa9,#ffe36b,#ff68c9);background-origin:border-box;background-clip:padding-box,border-box}
+@media(prefers-reduced-motion:reduce){body.theme-liquidgold .btn,body.theme-liquidgold .play,body.theme-solareclipse .btn,body.theme-solareclipse .play,body.theme-inferno .btn,body.theme-inferno .play,body.theme-prism .btn,body.theme-prism .play{animation:none}}
+
 @keyframes abyssSpectrumShift{to{background-position:220% 50%}}
 body.theme-rainbow .btn,body.theme-rainbow .play,body.theme-neonrainbow .btn,body.theme-neonrainbow .play{
   background:linear-gradient(110deg,#ff4d6d,#ffad42,#f9ed54,#45df91,#39c5ff,#a879ff,#ff62c8,#ff4d6d);
@@ -1489,7 +1501,7 @@ body.interface-outlineplus .btn-row{gap:11px!important;}
         <div class="theme-preview" id="themePreview" aria-hidden="true"></div>
         <div class="theme-controls">
           <label class="theme-control">Preset theme
-            <select id="themePreset"><option value="abyss">Abyss Red</option><option value="void">Void Purple</option><option value="ocean">Deep Ocean</option><option value="blue">Neon Blue</option><option value="bloodmoon">Blood Moon</option><option value="arctic">Arctic Frost</option><option value="emerald">Emerald</option><option value="amethyst">Amethyst</option><option value="sunset">Solar Sunset</option><option value="solarflare" hidden>Solar Flare — OWNER EXCLUSIVE</option><option value="rainbow" hidden>Prism Rainbow — OWNER EXCLUSIVE</option><option value="aurora" hidden>Aurora Spectrum — OWNER EXCLUSIVE</option><option value="neonrainbow" hidden>Neon Spectrum — OWNER EXCLUSIVE</option><option value="ghost">Ghost</option><option value="toxic">Toxic</option><option value="galaxy">Galaxy</option><option value="custom">Custom</option></select>
+            <select id="themePreset"><option value="abyss">Abyss Red</option><option value="void">Void Purple</option><option value="ocean">Deep Ocean</option><option value="blue">Neon Blue</option><option value="bloodmoon">Blood Moon</option><option value="arctic">Arctic Frost</option><option value="emerald">Emerald</option><option value="amethyst">Amethyst</option><option value="sunset">Solar Sunset</option><option value="solarflare" hidden>Solar Flare — OWNER EXCLUSIVE</option><option value="rainbow" hidden>Prism Rainbow — OWNER EXCLUSIVE</option><option value="aurora" hidden>Aurora Spectrum — OWNER EXCLUSIVE</option><option value="neonrainbow" hidden>Neon Spectrum — OWNER EXCLUSIVE</option><option value="liquidgold" hidden>Liquid Gold — OWNER EXCLUSIVE</option><option value="solareclipse" hidden>Solar Eclipse — OWNER EXCLUSIVE</option><option value="inferno" hidden>Inferno — OWNER EXCLUSIVE</option><option value="prism" hidden>Prism — OWNER EXCLUSIVE</option><option value="ghost">Ghost</option><option value="toxic">Toxic</option><option value="galaxy">Galaxy</option><option value="custom">Custom</option></select>
           </label>
           <label class="theme-control">Accent colour <input id="themeAccent" type="color" value="#e5192d"></label>
           <label class="theme-control">Interface style
@@ -1948,12 +1960,16 @@ body.interface-outlineplus .btn-row{gap:11px!important;}
     rainbow:{accent:"#a855f7",accentHi:"#22d3ee",accentDeep:"#ec4899",bg:"#090611",panel:"#171024",line:"#49305e"},
     aurora:{accent:"#25d9b0",accentHi:"#9b7cff",accentDeep:"#2679d8",bg:"#04100f",panel:"#0d1e20",line:"#24565a"},
     neonrainbow:{accent:"#ff4fd8",accentHi:"#5cf7ff",accentDeep:"#ffe45c",bg:"#080610",panel:"#171024",line:"#55305d"},
+    liquidgold:{accent:"#d9a52e",accentHi:"#ffe9a3",accentDeep:"#8a5b12",bg:"#100c04",panel:"#211807",line:"#72551d"},
+    solareclipse:{accent:"#8c72d9",accentHi:"#e4d9ff",accentDeep:"#38266f",bg:"#05040d",panel:"#100d1d",line:"#40336a"},
+    inferno:{accent:"#ff4a1c",accentHi:"#ffb347",accentDeep:"#9b160d",bg:"#120503",panel:"#260b07",line:"#742318"},
+    prism:{accent:"#a66bff",accentHi:"#65eaff",accentDeep:"#ff68c9",bg:"#090611",panel:"#171022",line:"#553568"},
     ghost:{accent:"#d8e0e8",bg:"#07090c",panel:"#11151a",line:"#343b45"},
     toxic:{accent:"#8bdc28",bg:"#060a05",panel:"#10170c",line:"#31491c"},
     galaxy:{accent:"#d05cff",bg:"#080512",panel:"#151022",line:"#3d2858"}
   };
   function applyTheme(){
-    const ownerOnlyThemes=["solarflare","rainbow","aurora","neonrainbow"];
+    const ownerOnlyThemes=["solarflare","rainbow","aurora","neonrainbow","liquidgold","solareclipse","inferno","prism"];
     const selectedTheme=ownerOnlyThemes.includes(settings.theme)&&!isAbyssOwner?"abyss":settings.theme;
     const preset=themePresets[selectedTheme]||themePresets.abyss;
     const accent=selectedTheme==="custom"?(settings.accent||"#e5192d"):preset.accent;
@@ -1994,11 +2010,15 @@ body.interface-outlineplus .btn-row{gap:11px!important;}
     document.body.classList.toggle("theme-neonrainbow",selectedTheme==="neonrainbow");
     document.body.classList.toggle("theme-owner-glossy",isAbyssOwner&&ownerOnlyThemes.includes(selectedTheme));
     document.body.classList.toggle("theme-solarflare",selectedTheme==="solarflare");
+    document.body.classList.toggle("theme-liquidgold",selectedTheme==="liquidgold");
+    document.body.classList.toggle("theme-solareclipse",selectedTheme==="solareclipse");
+    document.body.classList.toggle("theme-inferno",selectedTheme==="inferno");
+    document.body.classList.toggle("theme-prism",selectedTheme==="prism");
     if(ui.theme)ui.theme.value=selectedTheme;
     if(ui.accent)ui.accent.value=accent;
     if(ui.themeStyle){const ownerStyle=ui.themeStyle.querySelector('option[value="outlineplus"]');if(ownerStyle)ownerStyle.hidden=!isAbyssOwner;ui.themeStyle.value=settings.themeStyle||"glass";}
   }
-  ui.theme?.addEventListener("change",()=>{if(["solarflare","rainbow","aurora","neonrainbow"].includes(ui.theme.value)&&!isAbyssOwner){ui.theme.value="abyss";toast("That theme is owner-exclusive.");return;}settings.theme=ui.theme.value;saveSettings();applyTheme();});
+  ui.theme?.addEventListener("change",()=>{if(["solarflare","rainbow","aurora","neonrainbow","liquidgold","solareclipse","inferno","prism"].includes(ui.theme.value)&&!isAbyssOwner){ui.theme.value="abyss";toast("That theme is owner-exclusive.");return;}settings.theme=ui.theme.value;saveSettings();applyTheme();});
   ui.accent?.addEventListener("input",()=>{settings.theme="custom";settings.accent=ui.accent.value;saveSettings();applyTheme();});
   ui.themeStyle?.addEventListener("change",()=>{if(ui.themeStyle.value==="outlineplus"&&!isAbyssOwner){ui.themeStyle.value="glass";toast("Outline Sovereign is owner-exclusive.");return;}settings.themeStyle=ui.themeStyle.value;saveSettings();applyTheme();});
   ui.themeBackground?.addEventListener("change",async()=>{
@@ -2801,8 +2821,8 @@ body.interface-outlineplus .btn-row{gap:11px!important;}
     const profile=profileResult.data;
     isAbyssOwner=String(profile?.username||"").toLowerCase()==="bentley";
     const outlineSovereignOption=ui.themeStyle?.querySelector('option[value="outlineplus"]');if(outlineSovereignOption)outlineSovereignOption.hidden=!isAbyssOwner;if(!isAbyssOwner&&settings.themeStyle==="outlineplus"){settings.themeStyle="glass";saveSettings();}
-    ["solarflare","rainbow","aurora","neonrainbow"].forEach(value=>{const option=ui.theme?.querySelector('option[value="'+value+'"]');if(option)option.hidden=!isAbyssOwner;});
-    if(!isAbyssOwner&&["solarflare","rainbow","aurora","neonrainbow"].includes(settings.theme)){settings.theme="abyss";saveSettings();}
+    ["solarflare","rainbow","aurora","neonrainbow","liquidgold","solareclipse","inferno","prism"].forEach(value=>{const option=ui.theme?.querySelector('option[value="'+value+'"]');if(option)option.hidden=!isAbyssOwner;});
+    if(!isAbyssOwner&&["solarflare","rainbow","aurora","neonrainbow","liquidgold","solareclipse","inferno","prism"].includes(settings.theme)){settings.theme="abyss";saveSettings();}
     applyTheme();
     setAbyssPlayerName($("socialIdentity"),profile?.username||"Abyss account");
     $("accountUsername").value=profile?.username||"";
