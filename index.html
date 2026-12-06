@@ -1128,6 +1128,64 @@ body.interface-outlineplus .btn.primary,body.interface-outlineplus .play{backgro
 body.interface-outlineplus .btn.danger{background:linear-gradient(115deg,#8f1725,#c72d40)!important;color:#fff!important;}
 body.interface-outlineplus .btn.ghost{background:transparent!important;}
 #themeStyle option[value="outlineplus"]{color:#ffd0a8!important;-webkit-text-fill-color:#ffd0a8!important;}
+
+/* Outline Sovereign: give every bordered control and card comfortable text breathing room. */
+body.interface-outlineplus,
+body.interface-outlineplus *{box-sizing:border-box;}
+body.interface-outlineplus .panel,
+body.interface-outlineplus .modal,
+body.interface-outlineplus .dropdown-menu,
+body.interface-outlineplus .feature-card,
+body.interface-outlineplus .server-entry,
+body.interface-outlineplus .theme-control{
+  padding:20px 22px!important;
+}
+body.interface-outlineplus .setting{
+  padding:17px 20px!important;
+  gap:18px!important;
+}
+body.interface-outlineplus .nav a{
+  padding:12px 17px!important;
+  min-height:44px;
+  line-height:1.45!important;
+}
+body.interface-outlineplus .btn{
+  padding:10px 17px!important;
+  min-height:40px;
+  line-height:1.35!important;
+}
+body.interface-outlineplus input:not([type=file]):not([type=checkbox]):not([type=radio]),
+body.interface-outlineplus select,
+body.interface-outlineplus textarea{
+  padding:10px 13px!important;
+  min-height:40px;
+  line-height:1.4!important;
+}
+body.interface-outlineplus .panel h2,
+body.interface-outlineplus .panel h3,
+body.interface-outlineplus .s-title{
+  margin:0 0 12px!important;
+  line-height:1.4!important;
+}
+body.interface-outlineplus .panel p,
+body.interface-outlineplus .setting .s-desc,
+body.interface-outlineplus .muted{
+  line-height:1.6!important;
+}
+body.interface-outlineplus label,
+body.interface-outlineplus .theme-control{
+  line-height:1.55!important;
+}
+body.interface-outlineplus .btn-row{gap:11px!important;}
+@media(max-width:720px){
+  body.interface-outlineplus .panel,
+  body.interface-outlineplus .modal,
+  body.interface-outlineplus .feature-card,
+  body.interface-outlineplus .server-entry{padding:16px!important;}
+  body.interface-outlineplus .setting{padding:14px 15px!important;}
+  body.interface-outlineplus .nav a{padding:11px 14px!important;}
+}
+
 </style>
 </head>
 <body>
