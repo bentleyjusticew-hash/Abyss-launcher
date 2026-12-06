@@ -1022,6 +1022,26 @@ hr{border:0;border-top:1px solid rgba(255,255,255,.09)}
 .server-empty{display:grid;justify-items:center;text-align:center;gap:8px;padding:34px 16px;border:1px dashed var(--line);border-radius:15px;color:var(--muted)}
 @media(max-width:720px){.server-form{grid-template-columns:1fr}.server-card{grid-template-columns:44px minmax(0,1fr);gap:12px}.server-card-emblem{width:42px;height:42px}.server-card .server-actions{grid-column:1/-1;justify-content:flex-start}.server-card .server-actions .btn{flex:1}}
 
+
+/* Each preset has its own identity inside the opened native theme list */
+#themePreset option[value="abyss"]{background:#350b13;color:#ffdce1}
+#themePreset option[value="void"]{background:#241039;color:#ead8ff}
+#themePreset option[value="ocean"]{background:#082b49;color:#d5efff}
+#themePreset option[value="blue"]{background:#102b63;color:#dce8ff}
+#themePreset option[value="bloodmoon"]{background:#4a0715;color:#ffe0e5}
+#themePreset option[value="arctic"]{background:#103b4b;color:#d9f8ff}
+#themePreset option[value="emerald"]{background:#073b2b;color:#d8ffef}
+#themePreset option[value="amethyst"]{background:#382052;color:#f0e0ff}
+#themePreset option[value="sunset"]{background:#54250d;color:#ffe7d2}
+#themePreset option[value="solarflare"]{background:#66300b;color:#fff0c9}
+#themePreset option[value="rainbow"]{background:#40205d;color:#fff0ff}
+#themePreset option[value="aurora"]{background:#07504a;color:#dffff7}
+#themePreset option[value="neonrainbow"]{background:#29205f;color:#f4edff}
+#themePreset option[value="ghost"]{background:#343b48;color:#f0f3fa}
+#themePreset option[value="toxic"]{background:#29420b;color:#efffcf}
+#themePreset option[value="galaxy"]{background:#30114c;color:#f3dcff}
+#themePreset option[value="custom"]{background:#343434;color:#ffffff}
+
 /* Theme Studio: preset picker follows the active theme */
 #themePreset,
 .theme-control select#themePreset{
