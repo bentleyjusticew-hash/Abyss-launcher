@@ -1,0 +1,15 @@
+{
+  "appId": "com.abyss.client",
+  "appName": "Abyss Client",
+  "webDir": "www",
+  "server": {
+    "url": "https://bentleyjusticew-hash.github.io/Abyss-launcher/",
+    "cleartext": false,
+    "allowNavigation": [
+      "bentleyjusticew-hash.github.io"
+    ]
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
